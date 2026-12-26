@@ -2,6 +2,12 @@ function setupBar(shell) {
   const find = selector => shell.querySelector(selector)
   const bar = find(".topbar")
   const menu = find(".menu")
+  const currentPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/"
+  shell.querySelectorAll("#links a[href]").forEach(link => {
+    const href = (link.getAttribute("href") || "/").replace(/\/+$/, "") || "/"
+    if (href === currentPath) link.setAttribute("aria-current", "page")
+    else link.removeAttribute("aria-current")
+  })
   const backTop = find(".back-top")
   if (backTop) {
     backTop.onclick = () => {

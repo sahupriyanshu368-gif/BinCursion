@@ -1,0 +1,37 @@
+<div class="articles-page">
+  <section class="art-hero">
+    <div class="art-inner">
+      <a class="art-back" href="/" target="_self">← Back to Ward 48 search</a>
+      <span class="art-eyebrow">Resident Field Manual · Evidence &amp; Product Research</span>
+      <h1>FIELD GUIDES &amp; 11-SITE AUDIT</h1>
+      <p>Short practical waste segregation guides backed by SWM Rules 2026 and Battery Rules 2022, paired with our 11-platform gap audit showing what BinCursion solves differently.</p>
+
+      <div class="art-mode-bar" role="tablist" aria-label="Choose view">
+        <button type="button" class="art-mode-btn" role="tab" data-mode="guides" aria-selected="true">Field Guides (6)</button>
+        <button type="button" class="art-mode-btn" role="tab" data-mode="audit" aria-selected="false">11-Platform Gap Matrix</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="art-body">
+    <div class="art-inner">
+      <!-- Mode 1: Field Guides -->
+      <div id="art-guides-panel">
+        <div class="art-filters" id="art-filters" role="group" aria-label="Filter guides by topic"></div>
+        <div class="art-layout">
+          <div class="art-list" id="art-list"></div>
+          <article class="art-reader" id="art-reader" aria-live="polite"></article>
+        </div>
+      </div>
+
+      <!-- Mode 2: 11-Platform Competitor Gap Audit + Live Safety Scorecard -->
+      <div id="art-audit-panel" hidden>
+        <div class="audit-scorecard" id="audit-scorecard"></div>
+        <div class="audit-grid" id="audit-grid"></div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="articles-civic-data">{{civic_json}}</script>
+  <script type="application/json" id="articles-eval-data">{{eval_json}}</script>
+</div>

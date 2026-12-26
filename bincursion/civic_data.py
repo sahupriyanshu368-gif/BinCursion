@@ -255,7 +255,7 @@ ARTICLES: list[dict] = [
         "summary": "Spent batteries leach heavy metals and spark fires inside compactors. India's Battery Waste Management Rules, 2022 require EPR collection instead of regular trash.",
         "takeaways": [
             "Alkaline AA/AAA (BC-W160, BC-W161) and rechargeable NiMH cells (BC-W166) belong in Special care, never Wet or Dry.",
-            "A 'battery charger' is e-waste, not a battery — BinCursion prevents partial-match confusion.",
+            "A 'battery charger' is e-waste, not a battery. BinCursion prevents partial-match confusion.",
             "Store spent cells in a dry rigid container until handing them over to an authorised collector.",
         ],
         "source_label": "CPCB · Battery Waste Management Rules 2022",

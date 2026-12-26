@@ -74,7 +74,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     find("#search").hidden = false
     const aside = find("#search aside")
     if (aside) aside.hidden = false
-    intro.textContent = "Search 60 verified Ward 48 rules in English, Hindi or Hinglish — press Enter or pick a suggestion."
+    intro.textContent = "Search 60 verified Ward 48 rules in English, Hindi or Hinglish. Press Enter or pick a suggestion."
     const wardLabel = find("#ward-label")
     if (wardLabel) wardLabel.textContent = "Ward 48"
     const wardBtn = find("#ward-48")

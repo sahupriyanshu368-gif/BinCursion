@@ -1,0 +1,92 @@
+<div class="schemes-page">
+  <section class="sc-hero">
+    <div class="sc-inner">
+      <a class="sc-back" href="/" target="_self">← Back to Ward 48 search</a>
+      <span class="sc-eyebrow">Official National Frameworks · MoEF&amp;CC &amp; MoHUA</span>
+      <h1>GOVERNMENT SCHEMES &amp; WASTE RULES</h1>
+      <p>Every disposal decision in BinCursion traces back to dated Indian rules. Inspect resident obligations, Polluter Pays mandates, and submit anonymous mis-sort or rule-gap feedback directly to our steward queue.</p>
+
+      <div class="sc-tabs" id="sc-tabs" role="tablist" aria-label="Select government framework"></div>
+    </div>
+  </section>
+
+  <section class="sc-body">
+    <div class="sc-inner sc-grid">
+      <article class="sc-dossier" id="sc-dossier" aria-live="polite">
+        <div class="sc-dossier-top">
+          <span class="sc-code" id="sc-code">SWM Rules, 2026</span>
+          <span class="sc-eff" id="sc-eff">In force from 1 April 2026</span>
+        </div>
+        <h2 id="sc-title">Solid Waste Management Rules, 2026</h2>
+        <p class="sc-agency" id="sc-agency"></p>
+        <p class="sc-summary" id="sc-summary"></p>
+
+        <div class="sc-check-head">
+          <h3>Household compliance checklist</h3>
+          <span class="sc-progress" id="sc-progress">0 / 4 checked</span>
+        </div>
+        <div class="sc-checklist" id="sc-checklist"></div>
+
+        <div class="sc-foot">
+          <a id="sc-source" href="https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81" target="_blank" rel="noopener noreferrer">Official Gazette PDF ↗</a>
+          <a class="sc-try" href="/bins" target="_self">Open 3D bin studio →</a>
+        </div>
+      </article>
+
+      <aside class="sc-feedback-box">
+        <div class="fb-head">
+          <span class="fb-eyebrow">Anonymous Steward Queue</span>
+          <h2>Flag a rule or report a Ward 48 mis-sort</h2>
+          <p>Residents and sanitation workers can log missing items or recurring bin contamination. Zero raw searches, GPS or photos are stored.</p>
+        </div>
+
+        <div class="fb-stats" id="fb-stats">
+          <div><strong id="fb-total">0</strong><span>Total</span></div>
+          <div><strong id="fb-open">0</strong><span>Open</span></div>
+          <div><strong id="fb-worker">0</strong><span>Worker reports</span></div>
+        </div>
+
+        <form id="fb-form">
+          <label>Report type
+            <select id="fb-type">
+              <option value="resident_flag">Resident rule flag</option>
+              <option value="worker_missort">Sanitation worker mis-sort report</option>
+              <option value="unknown_item">Missing / Unknown item</option>
+            </select>
+          </label>
+          <label>Reason
+            <select id="fb-reason">
+              <option value="recurring_missort">Recurring bin mis-sort</option>
+              <option value="missing_item">Item missing from Ward 48 catalog</option>
+              <option value="wrong_category">Possible wrong category</option>
+              <option value="unclear_prep">Unclear preparation instruction</option>
+              <option value="hazard_concern">Hazard or safety concern</option>
+              <option value="local_handover_change">Verified local handover update</option>
+            </select>
+          </label>
+          <div class="fb-row">
+            <label>Stream
+              <select id="fb-stream">
+                <option value="Wet">Wet (Green)</option>
+                <option value="Dry">Dry (Blue)</option>
+                <option value="Sanitary">Sanitary (Red)</option>
+                <option value="Special care">Special care (Black)</option>
+                <option value="Unknown">Unknown</option>
+              </select>
+            </label>
+            <label>Rule ID (optional)
+              <input type="text" id="fb-rule" maxlength="24" placeholder="e.g. BC-W160">
+            </label>
+          </div>
+          <label>Short note (no personal info)
+            <textarea id="fb-note" rows="2" maxlength="220" placeholder="Example: Greasy foil-lined boxes frequently mixed into blue dry bins"></textarea>
+          </label>
+          <button type="submit" class="fb-submit">Submit anonymous report →</button>
+        </form>
+        <div class="fb-status" id="fb-status" aria-live="polite"></div>
+      </aside>
+    </div>
+  </section>
+
+  <script type="application/json" id="schemes-civic-data">{{civic_json}}</script>
+</div>

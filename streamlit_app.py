@@ -1,13 +1,16 @@
 import json
 import os
 from collections import Counter
+from dataclasses import asdict
 from pathlib import Path
 
 import streamlit as st
 
 from bincursion.catalog import catalog_for
 from bincursion.civic_data import civic_payload
-from bincursion.locality import confirm_ward
+from bincursion.evaluation import run_ward48_audit
+from bincursion.feedback import feedback_summary, submit_report
+from bincursion.locality import confirm_ward, resolve_locality
 from bincursion.matcher import suggest
 from ui.components import catalog_view
 
@@ -73,6 +76,10 @@ def catalog_payload_json():
 
 def civic_payload_json():
     return json.dumps(civic_payload(), ensure_ascii=False).replace("</", "<\\/")
+
+
+def eval_payload_json():
+    return json.dumps(asdict(run_ward48_audit()), ensure_ascii=False).replace("</", "<\\/")
 
 
 def hero_stats_html():
@@ -142,9 +149,12 @@ def screen(name):
     elif name == "bins":
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{catalog_json}}", catalog_payload_json())
-    elif name == "rankings":
+    elif name in {"rankings", "map", "schemes"}:
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{civic_json}}", civic_payload_json())
+    elif name == "articles":
+        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
+        body = body.replace("{{civic_json}}", civic_payload_json()).replace("{{eval_json}}", eval_payload_json())
     else:
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
     css_files.append("footer.css")
@@ -160,6 +170,9 @@ def screen(name):
 guide = screen("guide")
 bins_view = screen("bins")
 rankings_view = screen("rankings")
+map_view = screen("map")
+schemes_view = screen("schemes")
+articles_view = screen("articles")
 explorer = screen("components")
 
 
@@ -177,6 +190,43 @@ def response(event):
         result.update(item=selected.item, category=selected.category, sources=selected.sources)
     else:
         result["matches"] = [{"id": rule.id, "item": rule.item} for rule in matches]
+    return result
+
+
+def map_response(event):
+    if not isinstance(event, dict) or "query" not in event:
+        return {}
+    resolved = resolve_locality(event.get("query"))
+    return {
+        "seq": event.get("seq"),
+        "resolution": {
+            "status": resolved.status,
+            "ward": resolved.ward,
+            "label": resolved.label,
+            "message": resolved.message,
+            "candidates": list(resolved.candidates),
+        },
+    }
+
+
+def schemes_response(event):
+    result = {"summary": feedback_summary()}
+    if not isinstance(event, dict) or not event.get("report_type"):
+        return result
+    try:
+        record = submit_report(
+            ward=event.get("ward", "48"),
+            report_type=event.get("report_type"),
+            reason=event.get("reason", "recurring_missort"),
+            rule_id=event.get("rule_id", "UNSPECIFIED"),
+            stream=event.get("stream", "Unknown"),
+            note=event.get("note", ""),
+        )
+        result["seq"] = event.get("seq")
+        result["submitted"] = record
+        result["summary"] = feedback_summary()
+    except ValueError:
+        pass
     return result
 
 
@@ -205,6 +255,23 @@ def rankings_page():
 
 
 @st.fragment
+def map_page():
+    map_view(key="map_page", data=map_response(st.session_state.get("map_page_event")),
+             on_event_change=lambda: update("map_page"))
+
+
+@st.fragment
+def schemes_page():
+    schemes_view(key="schemes_page", data=schemes_response(st.session_state.get("schemes_page_event")),
+                 on_event_change=lambda: update("schemes_page"))
+
+
+@st.fragment
+def articles_page():
+    articles_view(key="articles_page")
+
+
+@st.fragment
 def component_page():
     explorer(key="explorer", data=catalog_view(st.session_state.get("explorer_event", {})),
              on_event_change=lambda: update("explorer"))
@@ -214,6 +281,9 @@ pages = [
     st.Page(resident, title="BinCursion · Bhopal", default=True),
     st.Page(bins_page, title="3D Bins & Categories · BinCursion", url_path="bins"),
     st.Page(rankings_page, title="Swachh Survekshan Rankings · BinCursion", url_path="rankings"),
+    st.Page(map_page, title="Bhopal Ward Map · BinCursion", url_path="map"),
+    st.Page(schemes_page, title="Government Schemes & Feedback · BinCursion", url_path="schemes"),
+    st.Page(articles_page, title="Field Guides & 11-Site Audit · BinCursion", url_path="articles"),
     st.Page(component_page, title="Components · BinCursion", url_path="component"),
 ]
 page = st.navigation(pages, position="hidden")

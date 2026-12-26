@@ -61,3 +61,19 @@ def test_bins_3d_studio_and_rankings_assets_exist():
     assert "{{civic_json}}" in rk_html
     assert (ROOT / "ui" / "rankings.css").exists()
     assert (ROOT / "ui" / "rankings.js").exists()
+
+
+def test_map_schemes_and_articles_page_assets_exist():
+    for name, marker in (
+        ("map", 'id="mp-leaflet"'),
+        ("schemes", 'id="fb-form"'),
+        ("articles", 'id="audit-grid"'),
+    ):
+        html = (ROOT / "ui" / f"{name}.html").read_text(encoding="utf-8")
+        assert marker in html
+        assert (ROOT / "ui" / f"{name}.css").exists()
+        assert (ROOT / "ui" / f"{name}.js").exists()
+
+    nav = (ROOT / "ui" / "navbar.html").read_text(encoding="utf-8")
+    for route in ('href="/"', 'href="/bins"', 'href="/rankings"', 'href="/map"', 'href="/schemes"', 'href="/articles"'):
+        assert route in nav
