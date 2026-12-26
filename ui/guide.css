@@ -1,0 +1,66 @@
+* {box-sizing:border-box}
+[hidden]{display:none!important}
+.page{max-width:1020px;margin:auto;padding:0 28px;color:#123e32;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header,footer,strong,form,.primary,.option{display:flex;align-items:center;justify-content:space-between}
+header{padding:30px 0 44px}
+strong{font-size:24px;letter-spacing:-1px;gap:10px}
+.mark{background:#125f49;color:white;font:30px/42px "Segoe UI Symbol",sans-serif;text-align:center;width:42px;border-radius:14px}
+button,input{font:inherit;color:inherit;border:0;background:transparent}
+button{font-weight:600;cursor:pointer;border-radius:16px;min-height:46px;padding:10px 16px}
+button:hover{background:#def1e6}
+button:focus-visible,form:focus-within{outline:3px solid #187553;outline-offset:3px}
+#area,.quick button{background:white;border:1px solid #dbe6df;font-size:16px}
+#area:hover,.quick button:hover{border-color:#378168}
+main{position:relative;isolation:isolate;border-radius:34px;background:#e1f1e9;overflow:hidden}
+section{position:relative;padding:58px;width:67%;max-width:620px}
+h1{font-size:clamp(46px,5.4vw,72px);line-height:1.03;letter-spacing:-.055em;margin:0;font-weight:700}
+p{margin:20px 0;color:#345d51}
+.primary,.go{background:#105c46;color:white}
+.primary:hover,.go:hover{background:#084534}
+.primary{padding:16px 22px;width:100%;max-width:390px}
+.primary span,.go{font-size:24px;line-height:1}
+.secondary{margin-top:8px;font-size:16px}
+.scene{position:absolute;inset:0 0 0 42%;overflow:hidden;background:linear-gradient(#c7e9e3,#ffefca 68%);mask-image:linear-gradient(90deg,transparent,#000 46%);z-index:-1}
+.scene div,.town i{position:absolute}
+.sun{background:#ffcb79;top:14%;right:22%;width:23%;aspect-ratio:1;border-radius:50%}
+.hill,.ridge{width:130%;height:67%;border-radius:50%;bottom:-10%;left:-38%;background:#96c7ad;transform:rotate(10deg)}
+.ridge{background:#498d79;left:19%;bottom:-9%;transform:rotate(-14deg)}
+.town{right:19%;bottom:29%;width:150px;height:88px}
+.town i{background:#235e51;bottom:0;width:25%;height:50%;border-radius:2px}
+.town i:nth-child(2){left:23%;height:80%;width:43%;border-radius:50% 50% 0 0}
+.town i:nth-child(3){left:67%;height:36%;width:45%}
+.town i:nth-child(4),.town i:nth-child(5){left:15%;width:8%;height:96%;border-radius:50% 50% 0 0}
+.town i:nth-child(5){left:68%}
+.lake{bottom:0;left:0;right:0;height:30%;background:repeating-linear-gradient(177deg,#90c9bb 0 14px,#a7d6c9 15px 16px)}
+.boat{right:23%;bottom:12%;background:#205c51;width:76px;height:12px;border-radius:0 0 50px 50px}
+.boat:before{content:"";position:absolute;bottom:14px;left:14px;border-right:29px solid ivory;border-top:53px solid transparent}
+form{background:white;padding:8px 10px 8px 20px;border-radius:20px;box-shadow:0 6px 20px #16463210;gap:14px}
+input{min-width:0;flex:1;outline:none}
+.lens{border:2px solid #477261;border-radius:50%;width:17px;height:17px;position:relative}
+.lens:after{content:"";position:absolute;width:8px;height:2px;background:#477261;transform:rotate(45deg);left:11px;top:14px}
+#results:not(:empty){margin-top:12px;background:#fffffff5;padding:18px;border-radius:18px}
+#results p{margin:8px 0}
+.option{width:100%;text-align:left;padding:12px 6px;gap:12px}
+.option:after{content:"→"}
+h2{font-size:22px;letter-spacing:-.6px;margin:0 0 12px}
+aside{margin-top:30px}
+.quick{display:flex;flex-wrap:wrap;gap:10px}
+.quick button{padding:14px 18px}
+a{display:inline-block;color:#135943;padding:8px 12px 8px 0}
+footer{border-top:1px solid #d9e3dc;color:#50675e;margin-top:44px;padding:20px 0;font-size:15px;gap:10px;flex-wrap:wrap}
+@media(max-width:740px){
+.page{padding:0 16px}
+header{padding:20px 0 26px}
+strong{font-size:20px;gap:6px}
+.mark{font-size:23px;line-height:34px;width:34px;border-radius:11px}
+#area{font-size:15px;padding:8px}
+section{padding:30px 20px 145px;width:100%}
+.scene{inset:auto 0 0;height:180px;mask-image:linear-gradient(transparent,#000 40%)}
+.sun{width:17%;right:14%}
+.town{transform:scale(.65);transform-origin:bottom;right:28%}
+.boat{transform:scale(.55);bottom:8%}
+.primary{padding:14px;font-size:16px}
+.quick button{flex:1 1 40%;padding:10px}
+footer{margin-top:25px}
+}
+@media(max-width:380px){header{flex-wrap:wrap;gap:10px}h1{font-size:39px}}

@@ -1,0 +1,30 @@
+<div class="page">
+  <header>
+    <strong><span class="mark">♻︎</span> BinCursion</strong>
+    <button id="area">Bhopal · Select ward ⌄</button>
+  </header>
+  <main>
+    <div class="scene" aria-hidden="true">
+      <div class="sun"></div><div class="hill"></div><div class="ridge"></div>
+      <div class="town"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="lake"></div><div class="boat"></div>
+    </div>
+    <section>
+      <h1>Which bin<br>does it go in?</h1>
+      <p id="intro">Confirm your ward to get started.</p>
+      <div id="wards">
+        <button class="primary" id="confirm">Ward 48 · Arera Colony <span>→</span></button>
+        <button class="secondary" id="other">I live in another ward</button>
+      </div>
+      <div id="search" hidden>
+        <form><span class="lens"></span><input type="search" maxlength="100" placeholder="Search for an item" aria-label="Search for an item" autocomplete="off"><button class="go" aria-label="Search">→</button></form>
+        <div id="results" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <aside hidden>
+    <h2>Common items</h2>
+    <div class="quick"></div>
+  </aside>
+  <footer>Bhopal, Madhya Pradesh <span>Ward 48 disposal guide</span></footer>
+</div>
