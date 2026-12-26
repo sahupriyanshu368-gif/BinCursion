@@ -58,4 +58,154 @@
       {{hero_stats}}
     </div>
   </section>
+
+  <!-- Section 2: Interactive Municipal Collection Van Cutout -->
+  <section class="van-band" id="collection-van" aria-label="Collection vehicle compartments">
+    <div class="van-inner">
+      <div class="van-head">
+        <div>
+          <h2>Inside the collection vehicle</h2>
+          <p>Select any compartment on the side-profile cutout to zoom in and check what belongs inside before handover.</p>
+        </div>
+        <span class="van-tag">Side cutout · 3D GLB slot ready</span>
+      </div>
+
+      <div class="van-grid">
+        <div class="van-stage" data-model-slot="van-glb-ready" data-zoom="overview">
+          <div class="van-viewport">
+            <svg class="van-svg" viewBox="0 0 880 420" role="img" aria-label="Side-profile four-compartment municipal waste collection vehicle">
+              <ellipse cx="445" cy="364" rx="340" ry="14" fill="rgba(41,33,30,0.12)" />
+              <line x1="60" y1="364" x2="820" y2="364" stroke="#d8cbc0" stroke-width="2" stroke-linecap="round" />
+
+              <rect x="112" y="294" width="648" height="26" rx="8" fill="#32353d" />
+              <rect x="96" y="304" width="32" height="16" rx="4" fill="#4b505c" />
+              <rect x="742" y="298" width="28" height="20" rx="4" fill="#4b505c" />
+
+              <path d="M584,124 L692,124 C716,124 734,138 744,162 L764,214 C770,228 772,240 772,256 L772,298 L584,298 Z" fill="#fffdfa" stroke="#29211e" stroke-width="3" stroke-linejoin="round" />
+              <path d="M612,146 L686,146 C702,146 714,154 720,168 L734,206 L612,206 Z" fill="#dbe6f2" stroke="#29211e" stroke-width="2.5" stroke-linejoin="round" />
+              <line x1="658" y1="146" x2="658" y2="206" stroke="#29211e" stroke-width="2" />
+              <line x1="602" y1="218" x2="770" y2="218" stroke="#c52e21" stroke-width="6" />
+              <rect x="614" y="232" width="24" height="7" rx="3.5" fill="#29211e" />
+              <rect x="752" y="246" width="18" height="20" rx="4" fill="#f59e0b" stroke="#29211e" stroke-width="2" />
+              <text x="614" y="274" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#29211e">BMC · WARD 48</text>
+
+              <rect x="114" y="106" width="458" height="188" rx="14" fill="#ede4d8" stroke="#29211e" stroke-width="3" />
+              <rect x="122" y="92" width="442" height="18" rx="6" fill="#3a3d45" />
+
+              <g class="van-bay" data-bay="Wet" tabindex="0" role="button" aria-label="Zoom to Wet waste compartment">
+                <rect class="bay-hatch" x="130" y="98" width="142" height="14" rx="4" fill="#116530" />
+                <rect class="bay-body" x="128" y="118" width="146" height="164" rx="10" fill="#15803d" stroke="#0e5428" stroke-width="2.5" />
+                <rect x="142" y="132" width="118" height="112" rx="8" fill="rgba(255,255,255,0.12)" />
+                <circle cx="201" cy="176" r="24" fill="rgba(255,255,255,0.18)" />
+                <text x="201" y="182" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#ffffff">WET</text>
+                <text x="201" y="264" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#e6f7ec">Kitchen &amp; Organic</text>
+              </g>
+
+              <g class="van-bay" data-bay="Dry" tabindex="0" role="button" aria-label="Zoom to Dry waste compartment">
+                <rect class="bay-hatch" x="286" y="98" width="136" height="14" rx="4" fill="#163da8" />
+                <rect class="bay-body" x="284" y="118" width="140" height="164" rx="10" fill="#1d4ed8" stroke="#143596" stroke-width="2.5" />
+                <rect x="298" y="132" width="112" height="112" rx="8" fill="rgba(255,255,255,0.12)" />
+                <circle cx="354" cy="176" r="24" fill="rgba(255,255,255,0.18)" />
+                <text x="354" y="182" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#ffffff">DRY</text>
+                <text x="354" y="264" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13" font-weight="600" fill="#e6eeff">Recyclables</text>
+              </g>
+
+              <g class="van-bay" data-bay="Sanitary" tabindex="0" role="button" aria-label="Zoom to Sanitary waste compartment">
+                <rect class="bay-hatch" x="436" y="98" width="122" height="14" rx="4" fill="#9c2117" />
+                <rect class="bay-body" x="434" y="118" width="126" height="78" rx="9" fill="#c52e21" stroke="#8f1e15" stroke-width="2.5" />
+                <text x="497" y="152" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#ffffff">SANITARY</text>
+                <text x="497" y="174" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#ffe6e3">Wrapped only</text>
+              </g>
+
+              <g class="van-bay" data-bay="Special care" tabindex="0" role="button" aria-label="Zoom to Special care compartment">
+                <rect class="bay-body" x="434" y="204" width="126" height="78" rx="9" fill="#292d34" stroke="#121417" stroke-width="2.5" />
+                <text x="497" y="238" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="13.5" font-weight="700" fill="#ffffff">SPECIAL CARE</text>
+                <text x="497" y="260" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="12" font-weight="500" fill="#d1d5db">Sealed hazard box</text>
+              </g>
+
+              <g>
+                <circle cx="230" cy="322" r="42" fill="#1f2228" />
+                <circle cx="230" cy="322" r="22" fill="#d6cdc2" stroke="#4b505c" stroke-width="4" />
+                <circle cx="230" cy="322" r="7" fill="#29211e" />
+              </g>
+              <g>
+                <circle cx="672" cy="322" r="42" fill="#1f2228" />
+                <circle cx="672" cy="322" r="22" fill="#d6cdc2" stroke="#4b505c" stroke-width="4" />
+                <circle cx="672" cy="322" r="7" fill="#29211e" />
+              </g>
+            </svg>
+          </div>
+
+          <div class="van-controls" role="group" aria-label="Select vehicle compartment">
+            <button type="button" class="van-pill" data-bay-btn="Wet" aria-pressed="false">Wet hopper</button>
+            <button type="button" class="van-pill" data-bay-btn="Dry" aria-pressed="false">Dry hopper</button>
+            <button type="button" class="van-pill" data-bay-btn="Sanitary" aria-pressed="false">Sanitary box</button>
+            <button type="button" class="van-pill" data-bay-btn="Special care" aria-pressed="false">Special care box</button>
+            <button type="button" class="van-reset" id="van-reset" hidden>Reset full view</button>
+          </div>
+        </div>
+
+        <div class="van-detail" id="van-detail" data-stream="overview" aria-live="polite">
+          <span class="van-badge" id="van-badge">Overview</span>
+          <h3 id="van-title">Four separate compartments at pickup</h3>
+          <p id="van-desc">Segregating at home keeps wet kitchen scraps from contaminating clean paper, plastics and hazardous items inside the vehicle.</p>
+          <ul class="van-points" id="van-points">
+            <li>Click any coloured bay on the vehicle to zoom into its compartment.</li>
+            <li>Keep sanitary and domestic hazardous items packed separately.</li>
+            <li>Never mix batteries or expired medicines with wet or dry bins.</li>
+          </ul>
+          <div class="van-caution">
+            <strong>Ward 48 local pickup status</strong>
+            Exact Ward 48 vehicle arrival times and item-specific handover points remain unverified in official records.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3: Compact Radial-Reveal 4-Bin Showcase + Live Composition Graph -->
+  <section class="showcase-band" id="bin-showcase" data-stream="wet" aria-label="Detailed bin guide">
+    <div class="radial-layer" id="radial-layer" aria-hidden="true"></div>
+    <div class="showcase-inner">
+      <div class="showcase-top">
+        <div>
+          <h2>Explore each bin up close</h2>
+          <p>Switch bins for radial spotlighting, sub-category breakdown graphs and direct links to the full category guide.</p>
+        </div>
+        <div class="showcase-tabs" role="tablist" aria-label="Choose a waste bin">
+          <button type="button" class="sc-tab" role="tab" data-sc-bin="Wet" aria-selected="true">Wet</button>
+          <button type="button" class="sc-tab" role="tab" data-sc-bin="Dry" aria-selected="false">Dry</button>
+          <button type="button" class="sc-tab" role="tab" data-sc-bin="Sanitary" aria-selected="false">Sanitary</button>
+          <button type="button" class="sc-tab" role="tab" data-sc-bin="Special care" aria-selected="false">Special care</button>
+        </div>
+      </div>
+
+      <div class="showcase-body">
+        <div class="showcase-visual">
+          <div class="sc-glow" aria-hidden="true"></div>
+          <img id="sc-img" src="/app/static/bins/green.webp" alt="Green bin for wet waste" width="321" height="520" decoding="async">
+          <div class="sc-count" id="sc-count">27 verified Ward 48 items</div>
+        </div>
+
+        <div class="showcase-info">
+          <span class="sc-pill" id="sc-pill">Green bin · Wet waste</span>
+          <h3 id="sc-title">Kitchen peels, leftovers and compostable organics</h3>
+          <p id="sc-copy">Drain excess liquid before placing food scraps, fruit peels, tea leaves and wilted flowers into the green bin. Remove plastic wrappers and foil first.</p>
+
+          <!-- Live sub-category breakdown bar graph -->
+          <div class="sc-graph" id="sc-graph" aria-label="Sub-category breakdown"></div>
+
+          <!-- Compact quick examples -->
+          <div class="sc-chips" id="sc-chips"></div>
+
+          <div class="sc-actions">
+            <a class="sc-open-cat" id="sc-open-cat" href="/bins?stream=Wet" target="_self">Open Wet category page →</a>
+            <a class="sc-source" id="sc-source" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&amp;lang=1&amp;reg=6" target="_blank" rel="noopener noreferrer">Official rules ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="catalog-data">{{catalog_json}}</script>
 </div>

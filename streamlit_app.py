@@ -1,3 +1,4 @@
+import json
 import os
 from collections import Counter
 from pathlib import Path
@@ -21,10 +22,52 @@ STREAM_META = (
     ("Sanitary", "sanitary", "Wrapped diapers, pads and hygiene waste"),
     ("Special care", "special-care", "Batteries, expired medicines and domestic hazards"),
 )
+VALID_STREAMS = {label for label, _, _ in STREAM_META}
 
 
 def asset(filename):
     return (UI / filename).read_text(encoding="utf-8")
+
+
+def item_subgroup(category, item):
+    text = item.lower()
+    if category == "Wet":
+        if any(word in text for word in ("peel", "rind", "core", "skin", "pod")):
+            return "Fruit & vegetable peels"
+        if any(word in text for word in ("tea", "coffee", "flower")):
+            return "Tea, coffee & flowers"
+        return "Cooked leftovers & kitchen"
+    if category == "Dry":
+        if any(word in text for word in ("newspaper", "magazine", "paper", "notebook", "envelope", "box", "carton")):
+            return "Paper & cardboard"
+        if any(word in text for word in ("glass", "metal", "aluminum", "steel", "jar", "can", "cap", "spoon")):
+            return "Glass & metal"
+        return "Plastics & packaging"
+    if category == "Sanitary":
+        if "diaper" in text:
+            return "Diapers"
+        return "Menstrual & hygiene"
+    if "battery" in text:
+        return "Batteries"
+    if any(word in text for word in ("bulb", "tube")):
+        return "Bulbs & tubes"
+    return "Medicines & household hazards"
+
+
+def catalog_payload_json():
+    catalog = catalog_for("48")
+    rules = catalog.rules if catalog else ()
+    payload = [
+        {
+            "id": rule.id,
+            "item": rule.item,
+            "category": rule.category,
+            "group": item_subgroup(rule.category, rule.item),
+            "sources": list(rule.sources),
+        }
+        for rule in rules
+    ]
+    return json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
 
 def hero_stats_html():
@@ -42,13 +85,13 @@ def hero_stats_html():
             f'title="{label}: {count} items ({pct}%)"></span>'
         )
         cards.append(
-            f'<div class="stat-card" data-stream="{key}">'
+            f'<button type="button" class="stat-card" data-stream="{key}" data-jump-stream="{label}">'
             f'<div class="stat-top"><span class="stat-dot" aria-hidden="true"></span>'
             f'<span class="stat-name">{label}</span>'
             f'<span class="stat-pct">{pct}%</span></div>'
             f'<div class="stat-value">{count} <small>rules</small></div>'
             f'<p class="stat-desc">{detail}</p>'
-            f'</div>'
+            f'</button>'
         )
     return (
         '<div class="analytics-head">'
@@ -58,7 +101,7 @@ def hero_stats_html():
         '</div>'
         f'<div class="stat-bar" role="img" aria-label="Verified catalog breakdown across four waste streams">{"".join(segments)}</div>'
         f'<div class="stat-grid">{"".join(cards)}</div>'
-        '<p class="analytics-note">Counts reflect verified Ward 48 catalog entries. Live resident search percentages activate during pilot testing.</p>'
+        '<p class="analytics-note">Counts reflect verified Ward 48 catalog entries. Select any stream card to inspect its breakdown below.</p>'
     )
 
 
@@ -70,23 +113,32 @@ def screen(name):
     header = asset("navbar.html").replace("{{mark}}", mark)
     footer = asset("footer.html").replace("{{mark}}", mark)
     body = asset(name + ".html")
+    css_files = ["navbar.css", name + ".css"]
+    js_files = ["navbar.js", name + ".js"]
     if name == "guide":
         context = asset("ward.html")
-        body = body.replace("{{hero_stats}}", hero_stats_html())
+        body = body.replace("{{hero_stats}}", hero_stats_html()).replace("{{catalog_json}}", catalog_payload_json())
+        css_files.append("sections.css")
+        js_files.append("sections.js")
+    elif name == "bins":
+        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
+        body = body.replace("{{catalog_json}}", catalog_payload_json())
     else:
         mode = "account" if st.query_params.get("view") == "account" else "guest"
         context = f'<span class="mode">{mode.title()} preview</span>'
         body = body.replace("{{mode}}", mode)
+    css_files.append("footer.css")
     launcher = asset("preview.html") if DEV else ""
     return st.components.v2.component(
         f"bincursion_{name}",
         html='<div class="shell">' + header.replace("{{context}}", context) + body + footer + launcher + "</div>",
-        css="\n".join(asset(file) for file in ("navbar.css", name + ".css", "footer.css")),
-        js=asset("navbar.js") + "\n" + asset(name + ".js"),
+        css="\n".join(asset(file) for file in css_files),
+        js="\n".join(asset(file) for file in js_files),
     )
 
 
 guide = screen("guide")
+bins_view = screen("bins")
 if DEV:
     explorer = screen("components")
 
@@ -121,12 +173,22 @@ def resident():
 
 
 @st.fragment
+def bins_page():
+    raw_stream = st.query_params.get("stream", "Wet")
+    stream = raw_stream if raw_stream in VALID_STREAMS else "Wet"
+    bins_view(key="bins_page", data={"stream": stream})
+
+
+@st.fragment
 def component_page():
     explorer(key="explorer", data=catalog_view(st.session_state.get("explorer_event", {})),
              on_event_change=lambda: update("explorer"))
 
 
-pages = [st.Page(resident, title="BinCursion · Bhopal", default=True)]
+pages = [
+    st.Page(resident, title="BinCursion · Bhopal", default=True),
+    st.Page(bins_page, title="Bins & Categories · BinCursion", url_path="bins"),
+]
 if DEV:
     pages.append(st.Page(component_page, title="Components · BinCursion", url_path="component"))
 page = st.navigation(pages, position="hidden")

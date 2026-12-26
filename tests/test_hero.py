@@ -1,10 +1,11 @@
+import json
 from pathlib import Path
 import tomllib
 
 from PIL import Image
 from streamlit.testing.v1 import AppTest
 
-from streamlit_app import hero_stats_html
+from streamlit_app import catalog_payload_json, hero_stats_html
 
 ROOT = Path(__file__).parent.parent
 
@@ -28,11 +29,22 @@ def test_bin_webp_assets_valid_and_transparent():
     assert len(sizes) == 1
 
 
-def test_guide_html_uses_full_hero_bins_and_preserves_controls():
+def test_home_stays_focused_and_links_to_bins_route():
     html = (ROOT / "ui" / "guide.html").read_text(encoding="utf-8")
-    assert 'class="hero-band"' in html
-    assert 'class="analytics-band"' in html
-    assert "{{hero_stats}}" in html
+    for marker in (
+        'class="hero-band"',
+        'class="analytics-band"',
+        'id="collection-van"',
+        'data-model-slot="van-glb-ready"',
+        'id="bin-showcase"',
+        'id="radial-layer"',
+        'id="sc-graph"',
+        'href="/bins?stream=Wet"',
+        "{{hero_stats}}",
+        "{{catalog_json}}",
+    ):
+        assert marker in html
+    assert 'id="category-explorer"' not in html
     for name in ("green", "blue", "red", "black"):
         assert f"/app/static/bins/{name}.webp" in html
     assert 'data-bin="Wet"' in html and "/app/static/bins/green.webp" in html
@@ -45,12 +57,28 @@ def test_guide_html_uses_full_hero_bins_and_preserves_controls():
         assert f'id="{element_id}"' in html
 
 
-def test_hero_stats_reflect_verified_catalog():
+def test_dedicated_bins_route_files_exist():
+    bins_html = (ROOT / "ui" / "bins.html").read_text(encoding="utf-8")
+    assert 'id="bins-switcher"' in bins_html
+    assert 'id="bins-subgrid"' in bins_html
+    assert 'id="bins-gallery"' in bins_html
+    assert "{{catalog_json}}" in bins_html
+    assert (ROOT / "ui" / "bins.css").exists()
+    assert (ROOT / "ui" / "bins.js").exists()
+
+
+def test_hero_stats_and_catalog_payload_reflect_all_60_rules():
     stats = hero_stats_html()
     assert "<strong>60</strong>" in stats
     for label in ("Wet", "Dry", "Sanitary", "Special care"):
         assert label in stats
-    assert "Live resident search percentages activate during pilot testing." in stats
+
+    items = json.loads(catalog_payload_json())
+    assert len(items) == 60
+    assert all(entry["group"] for entry in items)
+    wet_groups = {entry["group"] for entry in items if entry["category"] == "Wet"}
+    assert "Fruit & vegetable peels" in wet_groups
+    assert "Cooked leftovers & kitchen" in wet_groups
 
 
 def test_app_starts_cleanly():
