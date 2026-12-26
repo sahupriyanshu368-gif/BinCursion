@@ -1,37 +1,259 @@
-<main class="catalog">
-  <section class="board" aria-label="Waste categories">
-    <div class="intro">
-      <span class="label">Ward 48 · Bhopal <i>&#xe182;</i></span>
-      <h1>Explore the <em>waste</em><br>catalog <i>&#xe398;</i></h1>
-      <p>Pick a category or look up an item<br>to see where it belongs.</p>
-      <label class="lookup"><i>&#xe30c;</i><input type="search" maxlength="100" aria-label="Search catalog" placeholder="Try battery, केला or roti"></label>
-      <div class="matches" aria-live="polite"></div>
-      <button class="browse">Browse by category ↓</button>
+<div class="ds-workbench" data-ds-root>
+  <header class="ds-topbar">
+    <div class="ds-topbar-left">
+      <button type="button" class="ds-drawer-btn" id="ds-drawer-btn" aria-label="Toggle component menu" aria-expanded="false" aria-controls="ds-sidebar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <a class="ds-brand" href="/" target="_self">{{mark}}<span>BinCursion</span></a>
+      <span class="ds-env-pill">DESIGN SYSTEM · v1.0</span>
     </div>
-    <div class="wing left">
-      <button class="tile"></button><button class="tile"></button>
+    <div class="ds-topbar-center">
+      <label class="ds-search-box" aria-label="Filter design system components">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
+        <input id="ds-filter" type="search" placeholder="Filter ID, token or component (e.g. BC-CARD, sticky, Anton)…" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
     </div>
-    <div class="wing right">
-      <button class="tile"></button><button class="tile"></button>
+    <div class="ds-topbar-right">
+      <a class="ds-back-btn" href="/" target="_self">← Back to app</a>
     </div>
-  </section>
-  <section class="station" aria-label="Rule viewer">
-    <div class="controls"></div>
-    <div class="machine">
-      <div class="screen">
-        <span class="channel"></span>
-        <strong aria-live="polite"></strong>
-        <select aria-label="Choose item"></select>
+  </header>
+
+  <div class="ds-backdrop" id="ds-backdrop" hidden></div>
+
+  <div class="ds-layout">
+    <aside class="ds-sidebar" id="ds-sidebar" aria-label="Design system directory">
+      <div class="ds-side-head">
+        <strong>Component Index</strong>
+        <span>9 sections · 7 routes</span>
       </div>
-      <button class="prev" aria-label="Previous item">←</button>
-      <button class="next" aria-label="Next item">→</button>
-      <article class="receipt" aria-live="polite"></article>
-    </div>
-    <div class="notes">
-      <button class="shuffle"><i>&#xe422;</i> Shuffle</button>
-      <button class="save" hidden></button>
-      <button class="back">↑ Search again</button>
-    </div>
-  </section>
-  <section class="bookmarks" hidden><h2>Saved in this browser</h2><div></div></section>
-</main>
+      <nav class="ds-nav" id="ds-nav" aria-label="Component sections"></nav>
+      <div class="ds-side-note" aria-label="Editing workflow tip">
+        <span class="pin-dot" aria-hidden="true"></span>
+        <b>Global AI Edit Flow</b>
+        <p>Click any <code>BC-*</code> badge to copy its component ID and source file, then tell the agent what to change globally.</p>
+      </div>
+    </aside>
+
+    <main class="ds-main" id="ds-main">
+      <section class="ds-hero" aria-label="Design system overview">
+        <div class="ds-hero-copy">
+          <div class="ds-eyebrow"><span class="live-dot" aria-hidden="true"></span><span>Single Source of Truth · ui/tokens.css</span></div>
+          <h1>BINCURSION<br>COMPONENT STUDIO</h1>
+          <p>Every button, typeface, color token, background surface, card pattern, sticky note, and route powering BinCursion across all seven screens. Edit once in <code>ui/tokens.css</code> to update the entire app.</p>
+        </div>
+        <div class="ds-hero-notes" aria-label="System highlights">
+          <div class="sticky-card tilt-l">
+            <span class="pin-dot" aria-hidden="true"></span>
+            <small>GLOBAL TOKENS</small>
+            <strong>ui/tokens.css</strong>
+            <p>Loaded first on every route.</p>
+          </div>
+          <div class="sticky-card tilt-r">
+            <span class="pin-dot" aria-hidden="true"></span>
+            <small>4-BIN SYSTEM</small>
+            <strong>Wet · Dry · Red · Black</strong>
+            <p>Official Indian stream codes.</p>
+          </div>
+          <div class="sticky-card tilt-s">
+            <span class="pin-dot" aria-hidden="true"></span>
+            <small>REGISTRY</small>
+            <strong>7 Live Routes</strong>
+            <p>Copy any BC-* tag to edit.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 01 · Buttons & Triggers -->
+      <section class="ds-section" id="ds-buttons" tabindex="-1">
+        <div class="ds-sec-head">
+          <span class="ds-sec-num">01</span>
+          <div>
+            <h2>Buttons &amp; Triggers</h2>
+            <p>Interactive actions with tactile active press, focus rings, and distinct semantic hierarchy.</p>
+          </div>
+        </div>
+        <div class="ds-grid-3" id="ds-buttons-grid"></div>
+      </section>
+
+      <!-- 02 · Typography Scale -->
+      <section class="ds-section" id="ds-typography" tabindex="-1">
+        <div class="ds-sec-head">
+          <span class="ds-sec-num">02</span>
+          <div>
+            <h2>Typography Scale</h2>
+            <p>Six paired font families loaded globally via <code>ui/fonts.css</code>. Type below to test live copy across all faces.</p>
+          </div>
+        </div>
+        <div class="ds-type-bar">
+          <label for="ds-type-input">Live Specimen Preview</label>
+          <input id="ds-type-input" type="text" value="Ward 48 · Arera Colony · Know Your Bin" maxlength="90">
+        </div>
+        <div class="ds-type-list" id="ds-type-list"></div>
+      </section>
+
+      <!-- 03 · Colors & Streams -->
+      <section class="ds-section" id="ds-colors" tabindex="-1">
+        <div class="ds-sec-head">
+          <span class="ds-sec-num">03</span>
+          <div>
+            <h2>Colors &amp; Indian 4-Bin Streams</h2>
+            <p>Warm editorial paper neutral ramp paired with official municipal waste stream accents. Click any swatch to copy its CSS variable.</p>
+          </div>
+        </div>
+        <h3 class="ds-subhead">Brand &amp; Paper Neutral Ramp</h3>
+        <div class="ds-swatch-grid" id="ds-brand-swatches"></div>
+        <h3 class="ds-subhead">Official 4-Bin Stream Tokens</h3>
+        <div class="ds-swatch-grid" id="ds-stream-swatches"></div>
+      </section>
+
+      <!-- 04 · Backgrounds & Surfaces -->
+      <section class="ds-section" id="ds-surfaces" tabindex="-1">
+        <div class="ds-sec-head">
+          <span class="ds-sec-num">04</span>
+          <div>
+            <h2>Backgrounds &amp; Surfaces</h2>
+            <p>Every backdrop layer used across BinCursion, from warm paper washes and satellite fades to the 5-strip transition curtain.</p>
+          </div>
+        </div>
+        <div class="ds-grid-2" id="ds-surfaces-grid"></div>
+      </section>
+
+      <!-- 05 · Cards & Sticky Notes -->
+      <section class="ds-section" id="ds-cards" tabindex="-1">
+        <div class="ds-sec-head">
+          <span class="ds-sec-num">05</span>
+          <div>
+            <h2>Cards &amp; Sticky Notes</h2>
+            <p>Signature BinCursion card archetypes: corkboard sticky notes, organic curved tiles, perforated satellite tickets, dark studio cards, and civic dossiers.</p>
+          </div>
+        </div>
+        <div class="ds-grid-2" id="ds-cards-grid"></div>
+      </section>
+
+      <!-- 06 · Core UI Controls -->
+      <section class="ds-section" id="ds-controls" tabindex="-1">
+        <div class="ds-sec-head">
+          <span class="ds-sec-num">06</span>
+          <div>
+            <h2>Core UI Controls</h2>
+            <p>Live interactive micro-components: search combobox, ward dropdown, 3D lid angle control, compliance checklist, verification badges, and 4-bin emblems.</p>
+          </div>
+        </div>
+        <div class="ds-grid-2" id="ds-controls-grid"></div>
+      </section>
+
+      <!-- 07 · Sticky-Note Rule Machine (Live Catalog Inspector) -->
+      <section class="ds-section" id="ds-inspector" tabindex="-1">
+        <div class="ds-sec-head">
+          <span class="ds-sec-num">07</span>
+          <div>
+            <h2>Sticky-Note Rule Machine</h2>
+            <p>Live Python-backed Ward 48 catalog inspector using pinned sticky notes, organic category tiles, and verified CPCB/PIB receipts.</p>
+          </div>
+        </div>
+        <div class="catalog">
+          <section class="board" aria-label="Waste categories">
+            <div class="intro">
+              <span class="label">Ward 48 · Bhopal <i>&#xe182;</i></span>
+              <h3>Explore the <em>waste</em><br>catalog <i>&#xe398;</i></h3>
+              <p>Pick a category or look up an item<br>to inspect its verified rule receipt.</p>
+              <label class="lookup"><i>&#xe30c;</i><input type="search" maxlength="100" aria-label="Search catalog" placeholder="Try battery, केला or roti"></label>
+              <div class="matches" aria-live="polite"></div>
+              <button type="button" class="browse">Browse by category ↓</button>
+            </div>
+            <div class="wing left">
+              <button type="button" class="tile"></button><button type="button" class="tile"></button>
+            </div>
+            <div class="wing right">
+              <button type="button" class="tile"></button><button type="button" class="tile"></button>
+            </div>
+          </section>
+          <section class="station" aria-label="Rule viewer">
+            <div class="controls"></div>
+            <div class="machine">
+              <div class="screen">
+                <span class="channel"></span>
+                <strong aria-live="polite"></strong>
+                <select aria-label="Choose item"></select>
+              </div>
+              <button type="button" class="prev" aria-label="Previous item">←</button>
+              <button type="button" class="next" aria-label="Next item">→</button>
+              <article class="receipt" aria-live="polite"></article>
+            </div>
+            <div class="notes">
+              <button type="button" class="shuffle"><i>&#xe422;</i> Shuffle</button>
+              <button type="button" class="save" hidden></button>
+              <button type="button" class="back">↑ Search again</button>
+            </div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 08 · Global Token Playground -->
+      <section class="ds-section" id="ds-tokens" tabindex="-1">
+        <div class="ds-sec-head">
+          <span class="ds-sec-num">08</span>
+          <div>
+            <h2>Global Token Playground</h2>
+            <p>Preview global accent, canvas warmth, and corner radius overrides live across this studio, then copy the exact CSS block for <code>ui/tokens.css</code>.</p>
+          </div>
+        </div>
+        <div class="ds-playground" id="ds-playground">
+          <div class="pg-controls">
+            <div class="pg-group">
+              <label>Brand Accent (<code>--red</code>)</label>
+              <div class="pg-pills" data-pg="accent">
+                <button type="button" data-val="#c52e21" aria-pressed="true"><i style="background:#c52e21"></i>Vermilion</button>
+                <button type="button" data-val="#15803d" aria-pressed="false"><i style="background:#15803d"></i>Civic Green</button>
+                <button type="button" data-val="#1d4ed8" aria-pressed="false"><i style="background:#1d4ed8"></i>Bhopal Blue</button>
+                <button type="button" data-val="#b45309" aria-pressed="false"><i style="background:#b45309"></i>Terracotta</button>
+              </div>
+            </div>
+            <div class="pg-group">
+              <label>Canvas Surface (<code>--bg</code>)</label>
+              <div class="pg-pills" data-pg="canvas">
+                <button type="button" data-val="#fcfaf5" aria-pressed="true">Warm Paper</button>
+                <button type="button" data-val="#f5f1e6" aria-pressed="false">Archive Cream</button>
+                <button type="button" data-val="#ffffff" aria-pressed="false">Clean White</button>
+              </div>
+            </div>
+            <div class="pg-group">
+              <label>Card Radius (<code>--radius-md</code>)</label>
+              <div class="pg-pills" data-pg="radius">
+                <button type="button" data-val="16px" aria-pressed="true">Default 16px</button>
+                <button type="button" data-val="8px" aria-pressed="false">Crisp 8px</button>
+                <button type="button" data-val="26px" aria-pressed="false">Soft 26px</button>
+              </div>
+            </div>
+            <div class="pg-actions">
+              <button type="button" class="pg-copy" id="pg-copy-css">Copy ui/tokens.css override</button>
+              <button type="button" class="pg-reset" id="pg-reset-css">Reset defaults</button>
+            </div>
+          </div>
+          <pre class="pg-code" id="pg-code-out"></pre>
+        </div>
+      </section>
+
+      <!-- 09 · Application Routes -->
+      <section class="ds-section" id="ds-routes" tabindex="-1">
+        <div class="ds-sec-head">
+          <span class="ds-sec-num">09</span>
+          <div>
+            <h2>Application Routes &amp; Architecture</h2>
+            <p>All seven active routes registered in <code>streamlit_app.py</code> with direct launch links and file ownership.</p>
+          </div>
+        </div>
+        <div class="ds-routes-grid" id="ds-routes-grid"></div>
+      </section>
+
+      <footer class="ds-studio-foot">
+        <span>BinCursion Design System · Bhopal Ward 48 Pilot</span>
+        <a href="/" target="_self">Return to main app ↑</a>
+      </footer>
+    </main>
+  </div>
+
+  <div class="ds-toast" id="ds-toast" role="status" aria-live="polite" hidden></div>
+  <script id="ds-registry-data" type="application/json">{{design_system_json}}</script>
+</div>

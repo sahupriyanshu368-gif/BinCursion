@@ -1,0 +1,48 @@
+/* Global BinCursion Design System Tokens: Single Source of Truth across all routes.
+   Edit values here to update colors, surfaces, typography, radii and motion globally. */
+
+:root,
+.shell {
+  /* Neutral Paper Ramp & Brand Accent */
+  --bg: #fcfaf5;
+  --card: #fffdfa;
+  --paper-tile: #f3f0e9;
+  --paper-warm: #fff7ef;
+  --dark-studio: #14161a;
+  --dark-surface: #1e222a;
+  --ink: #29211e;
+  --muted: #6b5751;
+  --line: #e7dcd4;
+  --dash-line: rgba(41, 33, 30, 0.24);
+  --red: #c52e21;
+  --red-deep: #9c2016;
+  --red-soft: #ffebe3;
+
+  /* Official Indian 4-Bin Stream Tokens */
+  --stream-wet: #15803d;
+  --stream-wet-bg: #eefaf1;
+  --stream-dry: #1d4ed8;
+  --stream-dry-bg: #eff4ff;
+  --stream-sanitary: #b91c1c;
+  --stream-sanitary-bg: #fef0f0;
+  --stream-special: #1f2937;
+  --stream-special-bg: #f3f4f6;
+
+  /* Typography Families */
+  --font-display: 'Anton', Impact, sans-serif;
+  --font-hero: 'Archivo', 'DM Sans', sans-serif;
+  --font-ui: 'DM Sans', system-ui, sans-serif;
+  --font-serif: 'Fraunces', Georgia, serif;
+  --font-italic: 'Instrument Serif', Georgia, serif;
+  --font-hand: 'Caveat', cursive;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  /* Radii & Motion */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-organic: 12% 8% 13% 9% / 24% 30% 20% 27%;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-base: 240ms;
+}

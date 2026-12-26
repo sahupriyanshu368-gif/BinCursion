@@ -2,6 +2,7 @@ function setupBar(shell) {
   const find = selector => shell.querySelector(selector)
   const bar = find(".topbar")
   const menu = find(".menu")
+  if (!bar || !menu) return new AbortController()
   const currentPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/"
   shell.querySelectorAll("#links a[href]").forEach(link => {
     const href = (link.getAttribute("href") || "/").replace(/\/+$/, "") || "/"

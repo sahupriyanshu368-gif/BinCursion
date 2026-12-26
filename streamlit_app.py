@@ -8,6 +8,7 @@ import streamlit as st
 
 from bincursion.catalog import catalog_for
 from bincursion.civic_data import civic_payload
+from bincursion.design_system import design_system_payload
 from bincursion.evaluation import run_ward48_audit
 from bincursion.feedback import feedback_summary, submit_report
 from bincursion.locality import confirm_ward, resolve_locality
@@ -82,6 +83,10 @@ def eval_payload_json():
     return json.dumps(asdict(run_ward48_audit()), ensure_ascii=False).replace("</", "<\\/")
 
 
+def design_system_payload_json():
+    return json.dumps(design_system_payload(), ensure_ascii=False).replace("</", "<\\/")
+
+
 def hero_stats_html():
     catalog = catalog_for("48")
     rules = catalog.rules if catalog else ()
@@ -132,10 +137,20 @@ def transition_html(mark):
 
 def screen(name):
     mark = asset("mark.svg")
+    body = asset(name + ".html").replace("{{mark}}", mark)
+    if name == "components":
+        body = body.replace("{{design_system_json}}", design_system_payload_json())
+        css_files = ["tokens.css", "transition.css", "components.css"]
+        js_files = ["transition.js", "navbar.js", "components.js"]
+        return st.components.v2.component(
+            f"bincursion_{name}",
+            html='<div class="shell">' + transition_html(mark) + body + "</div>",
+            css="\n".join(asset(file) for file in css_files),
+            js="\n".join(asset(file) for file in js_files),
+        )
     header = asset("navbar.html").replace("{{mark}}", mark)
     footer = asset("footer.html").replace("{{mark}}", mark)
-    body = asset(name + ".html").replace("{{mark}}", mark)
-    css_files = ["navbar.css", "transition.css", name + ".css"]
+    css_files = ["tokens.css", "navbar.css", "transition.css", name + ".css"]
     js_files = ["transition.js", "navbar.js", name + ".js"]
     if name == "guide":
         context = asset("ward.html")
@@ -158,7 +173,7 @@ def screen(name):
     else:
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
     css_files.append("footer.css")
-    launcher = asset("preview.html") if name != "components" else ""
+    launcher = asset("preview.html")
     return st.components.v2.component(
         f"bincursion_{name}",
         html='<div class="shell">' + transition_html(mark) + header.replace("{{context}}", context) + body + footer + launcher + "</div>",

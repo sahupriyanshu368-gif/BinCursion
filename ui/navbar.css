@@ -1,10 +1,9 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 .shell{
-  --red:#c52e21;--ink:#29211e;--line:#e7dcd4;--card:#fffdfa;--muted:#6b5751;
-  font:16px/1.5 'DM Sans',sans-serif;color:var(--ink);min-height:100svh;padding-bottom:84px;
+  font:16px/1.5 var(--font-ui,'DM Sans',sans-serif);color:var(--ink,#29211e);min-height:100svh;padding-bottom:84px;
   background:radial-gradient(ellipse 46% 54% at 10% 36%,#ff876415,transparent),
-    radial-gradient(ellipse 46% 55% at 92% 64%,#eb584411,transparent),#fcfaf5;
+    radial-gradient(ellipse 46% 55% at 92% 64%,#eb584411,transparent),var(--bg,#fcfaf5);
 }
 button,input,select{font:inherit;color:inherit}
 button,a{touch-action:manipulation}
