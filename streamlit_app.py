@@ -1,8 +1,10 @@
 import os
+from collections import Counter
 from pathlib import Path
 
 import streamlit as st
 
+from bincursion.catalog import catalog_for
 from bincursion.locality import confirm_ward
 from bincursion.matcher import suggest
 from ui.components import catalog_view
@@ -13,9 +15,51 @@ DEV = os.getenv("BINCURSION_DEV") == "1" and st.get_option("server.address") in 
     "localhost", "127.0.0.1", "::1"
 }
 
+STREAM_META = (
+    ("Wet", "wet", "Food scraps, peels and garden organics"),
+    ("Dry", "dry", "Clean paper, cardboard, plastic, metal and glass"),
+    ("Sanitary", "sanitary", "Wrapped diapers, pads and hygiene waste"),
+    ("Special care", "special-care", "Batteries, expired medicines and domestic hazards"),
+)
+
 
 def asset(filename):
     return (UI / filename).read_text(encoding="utf-8")
+
+
+def hero_stats_html():
+    catalog = catalog_for("48")
+    rules = catalog.rules if catalog else ()
+    total = len(rules)
+    counts = Counter(rule.category for rule in rules)
+    segments = []
+    cards = []
+    for label, key, detail in STREAM_META:
+        count = counts.get(label, 0)
+        pct = round((count / total) * 100) if total else 0
+        segments.append(
+            f'<span class="stat-seg" data-stream="{key}" style="flex:{count or 1}" '
+            f'title="{label}: {count} items ({pct}%)"></span>'
+        )
+        cards.append(
+            f'<div class="stat-card" data-stream="{key}">'
+            f'<div class="stat-top"><span class="stat-dot" aria-hidden="true"></span>'
+            f'<span class="stat-name">{label}</span>'
+            f'<span class="stat-pct">{pct}%</span></div>'
+            f'<div class="stat-value">{count} <small>rules</small></div>'
+            f'<p class="stat-desc">{detail}</p>'
+            f'</div>'
+        )
+    return (
+        '<div class="analytics-head">'
+        '<div><h2>Ward 48 catalog coverage</h2>'
+        '<p>Real distribution across verified Solid Waste Management Rules, 2026 and Battery Rules, 2022 entries.</p></div>'
+        f'<div class="analytics-total"><strong>{total}</strong><span>verified items</span></div>'
+        '</div>'
+        f'<div class="stat-bar" role="img" aria-label="Verified catalog breakdown across four waste streams">{"".join(segments)}</div>'
+        f'<div class="stat-grid">{"".join(cards)}</div>'
+        '<p class="analytics-note">Counts reflect verified Ward 48 catalog entries. Live resident search percentages activate during pilot testing.</p>'
+    )
 
 
 st.html(UI / "fonts.css")
@@ -28,6 +72,7 @@ def screen(name):
     body = asset(name + ".html")
     if name == "guide":
         context = asset("ward.html")
+        body = body.replace("{{hero_stats}}", hero_stats_html())
     else:
         mode = "account" if st.query_params.get("view") == "account" else "guest"
         context = f'<span class="mode">{mode.title()} preview</span>'

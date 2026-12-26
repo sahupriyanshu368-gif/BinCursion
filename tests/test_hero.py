@@ -4,6 +4,8 @@ import tomllib
 from PIL import Image
 from streamlit.testing.v1 import AppTest
 
+from streamlit_app import hero_stats_html
+
 ROOT = Path(__file__).parent.parent
 
 
@@ -26,8 +28,11 @@ def test_bin_webp_assets_valid_and_transparent():
     assert len(sizes) == 1
 
 
-def test_guide_html_uses_bins_and_preserves_controls():
+def test_guide_html_uses_full_hero_bins_and_preserves_controls():
     html = (ROOT / "ui" / "guide.html").read_text(encoding="utf-8")
+    assert 'class="hero-band"' in html
+    assert 'class="analytics-band"' in html
+    assert "{{hero_stats}}" in html
     for name in ("green", "blue", "red", "black"):
         assert f"/app/static/bins/{name}.webp" in html
     assert 'data-bin="Wet"' in html and "/app/static/bins/green.webp" in html
@@ -38,6 +43,14 @@ def test_guide_html_uses_bins_and_preserves_controls():
         assert old_marker not in html
     for element_id in ("wards", "confirm", "other", "search", "results", "intro", "stage-note"):
         assert f'id="{element_id}"' in html
+
+
+def test_hero_stats_reflect_verified_catalog():
+    stats = hero_stats_html()
+    assert "<strong>60</strong>" in stats
+    for label in ("Wet", "Dry", "Sanitary", "Special care"):
+        assert label in stats
+    assert "Live resident search percentages activate during pilot testing." in stats
 
 
 def test_app_starts_cleanly():

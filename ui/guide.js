@@ -1,6 +1,8 @@
 function renderPage({ parentElement, data, setStateValue }) {
   const find = selector => parentElement.querySelector(selector)
   const page = find(".page")
+  const hero = find(".hero-band")
+  const shelf = find(".bin-shelf")
   const input = find("input")
   const results = find("#results")
   const intro = find("#intro")
@@ -10,7 +12,7 @@ function renderPage({ parentElement, data, setStateValue }) {
   const binTiles = Array.from(parentElement.querySelectorAll(".bin-tile"))
   const state = page.guideState ??= { seq: 0, query: "", ward: "", previewBin: "" }
 
-  const DEFAULT_NOTE = "Four household streams for Ward 48. Select a bin or search an item."
+  const DEFAULT_NOTE = "Four household streams for Ward 48. Select a bin or start searching."
   const STREAM_INFO = {
     "Wet": "Wet: food scraps, fruit peels and tea leaves.",
     "Dry": "Dry: clean paper, cardboard and dry packaging.",
@@ -98,6 +100,25 @@ function renderPage({ parentElement, data, setStateValue }) {
 
   if (!state.ready) {
     state.ready = true
+    const shell = parentElement.querySelector(".shell")
+    const scrollSignal = shell?.listeners?.signal
+    if (hero && shelf) {
+      let ticking = false
+      const updateLift = () => {
+        ticking = false
+        const rect = hero.getBoundingClientRect()
+        const scrolled = Math.max(0, -rect.top)
+        const progress = Math.min(1, scrolled / Math.max(rect.height, 1))
+        shelf.style.setProperty("--scroll-lift", `${(-progress * 34).toFixed(1)}px`)
+      }
+      document.addEventListener("scroll", () => {
+        if (!ticking) {
+          ticking = true
+          requestAnimationFrame(updateLift)
+        }
+      }, { signal: scrollSignal, capture: true, passive: true })
+    }
+
     for (const tile of binTiles) {
       tile.onclick = () => {
         const chosen = tile.dataset.bin
