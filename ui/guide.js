@@ -5,12 +5,45 @@ function renderPage({ parentElement, data, setStateValue }) {
   const results = find("#results")
   const intro = find("#intro")
   const area = find("#area")
-  const state = page.guideState ??= { seq: 0, query: "", ward: "" }
+  const stage = find(".hero-stage")
+  const stageNote = find("#stage-note")
+  const binTiles = Array.from(parentElement.querySelectorAll(".bin-tile"))
+  const state = page.guideState ??= { seq: 0, query: "", ward: "", previewBin: "" }
+
+  const DEFAULT_NOTE = "Four household streams for Ward 48. Select a bin or search an item."
+  const STREAM_INFO = {
+    "Wet": "Wet: food scraps, fruit peels and tea leaves.",
+    "Dry": "Dry: clean paper, cardboard and dry packaging.",
+    "Special care": "Special care: keep batteries separate for an authorised collector.",
+    "Sanitary": "Sanitary: wrap used pads securely and keep separate.",
+    "Unknown": "No bin highlighted. Verify before disposing."
+  }
+  const STREAM_KEYS = {
+    "Wet": "wet",
+    "Dry": "dry",
+    "Special care": "special-care",
+    "Sanitary": "sanitary"
+  }
+
+  function setActiveBin(category, noteText) {
+    if (stage) stage.dataset.active = category || ""
+    for (const tile of binTiles) {
+      const selected = Boolean(category) && tile.dataset.bin === category
+      tile.setAttribute("aria-pressed", selected ? "true" : "false")
+    }
+    if (stageNote) {
+      if (noteText) stageNote.textContent = noteText
+      else if (category && STREAM_INFO[category]) stageNote.textContent = STREAM_INFO[category]
+      else stageNote.textContent = DEFAULT_NOTE
+    }
+  }
 
   function clear() {
     clearTimeout(state.timer)
     state.seq++
+    state.previewBin = ""
     results.replaceChildren()
+    setActiveBin("")
   }
 
   function send(extra = {}) {
@@ -18,16 +51,17 @@ function renderPage({ parentElement, data, setStateValue }) {
     setStateValue("event", { seq: state.seq, ward: state.ward, query: state.query, ...extra })
   }
 
-  function element(tag, text) {
+  function make(tag, text, className, parent = results) {
     const node = document.createElement(tag)
-    node.textContent = text
-    results.append(node)
+    if (text !== undefined) node.textContent = text
+    if (className) node.className = className
+    parent.append(node)
     return node
   }
 
-  function action(label, handler, type = "option") {
-    const button = element("button", label)
-    button.className = type
+  function action(label, handler, type = "option", parent = results) {
+    const button = make("button", label, type, parent)
+    button.type = "button"
     button.onclick = handler
     return button
   }
@@ -40,20 +74,42 @@ function renderPage({ parentElement, data, setStateValue }) {
   }
 
   function unknown() {
-    element("h2", "Unknown item")
-    element("p", "We couldn’t verify a disposal rule. Try a more specific name or check with your local waste collector.")
+    setActiveBin("Unknown")
+    const card = make("div", undefined, "result-card")
+    card.dataset.stream = "unknown"
+    const row = make("div", undefined, "stream-row", card)
+    make("span", "Unknown", "stream-badge", row)
+    make("p", "Rule could not be verified", "result-item", card)
+    make("p", "Try a more specific item name or check with your local waste collector before disposing.", "guidance-note", card)
+    const handover = make("div", undefined, "handover-note", card)
+    make("strong", "Local handover", undefined, handover)
+    handover.append("Ward 48 handover point and pickup time are unverified.")
   }
 
   function clarify(match) {
     clear()
-    element("h2", "Does this describe your item?")
-    element("p", match.item)
-    action("Yes, show guidance", () => send({ id: match.id, confirmed: true }), "primary").focus()
-    action("I’m not sure", () => { clear(); unknown() })
+    const card = make("div", undefined, "clarify-card")
+    make("h2", "Does this describe your item?", undefined, card)
+    make("p", match.item, undefined, card)
+    const actions = make("div", undefined, "clarify-actions", card)
+    action("Yes, show guidance", () => send({ id: match.id, confirmed: true }), "primary", actions).focus()
+    action("I’m not sure", () => { clear(); unknown() }, "option", actions)
   }
 
   if (!state.ready) {
     state.ready = true
+    for (const tile of binTiles) {
+      tile.onclick = () => {
+        const chosen = tile.dataset.bin
+        if (state.previewBin === chosen) {
+          state.previewBin = ""
+          setActiveBin("")
+        } else {
+          state.previewBin = chosen
+          setActiveBin(chosen)
+        }
+      }
+    }
     find("#ward-48").onclick = () => {
       area.click()
       if (state.ward === "48") input.focus()
@@ -72,6 +128,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       find("#other").focus()
     }
     find("#other").onclick = () => {
+      clear()
       intro.textContent = "Only Ward 48 in Bhopal is covered right now. Please check with your local waste collector."
     }
     find("#confirm").onclick = () => {
@@ -90,6 +147,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     const quick = find(".quick")
     for (const name of ["Battery", "Banana peel", "Newspaper", "Plastic bottle", "Sanitary pad"]) {
       const button = document.createElement("button")
+      button.type = "button"
       button.textContent = name
       button.onclick = () => { search(name); input.focus() }
       quick.append(button)
@@ -107,23 +165,42 @@ function renderPage({ parentElement, data, setStateValue }) {
   }
   results.replaceChildren()
   if (data.category) {
-    element("h2", data.category)
-    element("p", data.item)
-    if (data.category === "Special care") element("p", "Keep separate from regular waste. Use an authorised collector.")
-    if (data.category === "Sanitary") element("p", "Wrap securely and keep separate.")
-    element("p", "Ward 48 handover point and pickup time are unverified.")
-    data.sources.forEach((url, index) => {
-      const link = element("a", index ? "Battery rules ↗" : "Official source ↗")
-      link.href = url
-      link.target = "_blank"
-      link.rel = "noopener noreferrer"
-    })
-    action("Search again", () => { clear(); search("") })
+    state.previewBin = ""
+    setActiveBin(data.category)
+    const card = make("div", undefined, "result-card")
+    card.dataset.stream = STREAM_KEYS[data.category] || "unknown"
+    const row = make("div", undefined, "stream-row", card)
+    make("span", data.category, "stream-badge", row)
+    make("p", data.item, "result-item", card)
+    if (data.category === "Special care") {
+      make("p", "Keep separate from regular waste. Hand over to an authorised collector.", "guidance-note", card)
+    } else if (data.category === "Sanitary") {
+      make("p", "Wrap securely and keep separate from wet and dry waste.", "guidance-note", card)
+    } else if (STREAM_INFO[data.category]) {
+      make("p", STREAM_INFO[data.category], "guidance-note", card)
+    }
+    const handover = make("div", undefined, "handover-note", card)
+    make("strong", "Local handover", undefined, handover)
+    handover.append("Ward 48 handover point and pickup time are unverified.")
+    if (Array.isArray(data.sources) && data.sources.length) {
+      const links = make("div", undefined, "source-links", card)
+      data.sources.forEach((url, index) => {
+        const link = make("a", index ? "Battery rules ↗" : "Official source ↗", undefined, links)
+        link.href = url
+        link.target = "_blank"
+        link.rel = "noopener noreferrer"
+      })
+    }
+    action("Search again", () => { clear(); search("") }, "reset-btn", card)
   } else if (state.query.trim()) {
     if (!data.matches.length) unknown()
     else {
-      element("h2", "Choose your item")
-      for (const match of data.matches) action(match.item, () => clarify(match))
+      setActiveBin("")
+      make("h2", "Choose your item", "result-heading")
+      const list = make("div", undefined, "option-list")
+      for (const match of data.matches) action(match.item, () => clarify(match), "option", list)
     }
+  } else {
+    setActiveBin("")
   }
 }
