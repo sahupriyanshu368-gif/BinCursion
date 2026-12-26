@@ -2,10 +2,12 @@ function setupBar(shell) {
   const find = selector => shell.querySelector(selector)
   const bar = find(".topbar")
   const menu = find(".menu")
-  const dev = find(".dev")
-  find(".back-top").onclick = () => {
-    shell.scrollIntoView({block:"start", behavior:"smooth"})
-    find(".topbar .brand").focus({preventScroll:true})
+  const backTop = find(".back-top")
+  if (backTop) {
+    backTop.onclick = () => {
+      shell.scrollIntoView({block:"start", behavior:"smooth"})
+      find(".topbar .brand")?.focus({preventScroll:true})
+    }
   }
   let active
   function close(restore = false) {
@@ -34,21 +36,9 @@ function setupBar(shell) {
       find("#" + button.dataset.panel).hidden = false
     }
   })
-  if (dev) {
-    const select = mode => {
-      dev.querySelectorAll("[data-mode]").forEach(button => {
-        button.setAttribute("aria-pressed", button.dataset.mode === mode)
-      })
-      dev.querySelector("a").href = "/component?view=" + mode
-    }
-    dev.querySelectorAll("[data-mode]").forEach(button => {
-      button.onclick = () => select(button.dataset.mode)
-    })
-    select(find(".catalog")?.dataset.view || "guest")
-  }
   const signal = new AbortController()
   document.addEventListener("pointerdown", event => {
-    if (!event.composedPath().includes(bar) && !event.composedPath().includes(dev)) {
+    if (!event.composedPath().includes(bar)) {
       close()
       toggleMenu(false)
     }
@@ -70,6 +60,7 @@ function setupBar(shell) {
 export default function mount(component) {
   const shell = component.parentElement.querySelector(".shell")
   shell.listeners ??= setupBar(shell)
+  if (typeof setupTransitions === "function") setupTransitions(shell)
   renderPage(component)
   return () => {
     if (!shell.isConnected) shell.listeners.abort()

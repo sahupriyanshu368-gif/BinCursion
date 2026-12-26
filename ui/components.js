@@ -74,37 +74,6 @@ function renderPage({parentElement, data, setStateValue}) {
   find(".prev").onclick = () => step(-1)
   find(".next").onclick = () => step(1)
   find(".shuffle").onclick = () => step(1 + Math.floor(Math.random() * (options.length - 1)))
-  if (page.dataset.view === "account") {
-    const list = find(".bookmarks div")
-    save.hidden = false
-    save.disabled = !rule
-    if (!state.saved) {
-      state.saved = []
-      try {
-        const rows = JSON.parse(localStorage.getItem("bc.preview.saved"))
-        if (Array.isArray(rows)) state.saved = rows.filter(row => row && categories.includes(row.category) && typeof row.item === "string")
-      } catch { /* The preview can also run without storage. */ }
-    }
-    function refresh() {
-      const saved = state.saved.some(row => row.id === rule?.id)
-      save.textContent = saved ? "✓ Saved" : "+ Save item"
-      save.setAttribute("aria-pressed", saved)
-      list.replaceChildren()
-      find(".bookmarks").hidden = !state.saved.length
-      for (const row of state.saved) {
-        add(list,"button",row.item).onclick = () => { request(row.category,row.id); scroll(".station") }
-      }
-    }
-    save.onclick = () => {
-      const index = state.saved.findIndex(row => row.id === rule.id)
-      if (index >= 0) state.saved.splice(index,1)
-      else state.saved.push({id:rule.id, item:rule.item, category:rule.category})
-      try { localStorage.setItem("bc.preview.saved", JSON.stringify(state.saved)) }
-      catch { find(".bookmarks h2").textContent = "Saved for this preview" }
-      refresh()
-    }
-    refresh()
-  }
   if (!rule) {
     receipt.textContent = options.length ? "Select the matching description to see its rule." : "No verified rule found."
     return

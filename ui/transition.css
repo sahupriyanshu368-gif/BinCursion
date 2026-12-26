@@ -1,0 +1,76 @@
+/* 5-Strip Tiles Page Transition & First-Load Splash (ported from infiralsV5) */
+.bc-transition {
+  --t-bg: #f3f0e9;
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+}
+
+.bc-transition[data-phase="splash"],
+.bc-transition[data-phase="leave"],
+.bc-transition[data-phase="enter"] {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.bc-tile {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: calc(20% + 1px);
+  background: var(--t-bg);
+  clip-path: inset(0% 100% 0% 0%);
+  overflow: hidden;
+  will-change: clip-path;
+}
+
+.bc-tile:nth-child(1) { top: 0%; --d: 0ms; }
+.bc-tile:nth-child(2) { top: 20%; --d: 60ms; }
+.bc-tile:nth-child(3) { top: 40%; --d: 120ms; }
+.bc-tile:nth-child(4) { top: 60%; --d: 180ms; }
+.bc-tile:nth-child(5) { top: 80%; --d: 240ms; }
+
+.bc-transition[data-phase="splash"] .bc-tile {
+  clip-path: inset(0% 0% 0% 0%);
+}
+
+.bc-transition[data-phase="leave"] .bc-tile {
+  clip-path: inset(0% 0% 0% 0%);
+  transition: clip-path 440ms cubic-bezier(0.77, 0, 0.175, 1) var(--d);
+}
+
+.bc-transition[data-phase="enter"] .bc-tile {
+  clip-path: inset(0% 0% 0% 100%);
+  transition: clip-path 440ms cubic-bezier(0.77, 0, 0.175, 1) var(--d);
+}
+
+.bc-tile-mark {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.bc-tile-mark svg {
+  width: clamp(56px, 8vw, 84px);
+  height: auto;
+}
+
+.bc-tile-word {
+  font: 900 clamp(22px, 3vw, 32px)/1 'Archivo', 'DM Sans', sans-serif;
+  letter-spacing: -0.04em;
+  color: #1f1917;
+}
+
+.bc-tile-sub {
+  font: 700 18px/1 'Caveat', cursive;
+  color: #c52e21;
+}

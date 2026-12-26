@@ -53,13 +53,8 @@ a{color:inherit}
 .panel dt{font-weight:700}.panel dd{margin:0;color:var(--muted)}
 .panel small{font-size:15px;color:var(--muted)}
 .dev{position:fixed;bottom:18px;left:18px;z-index:30;margin:0}
-.dev>button{background:#302522;color:white;font:600 14px 'DM Sans',sans-serif;gap:8px;border-radius:16px;min-height:44px;padding:0 16px;box-shadow:0 4px 13px #35201e1f}
-.dev>button:hover,.dev>button[aria-expanded=true]{background:var(--red)}
-.dev .panel{bottom:55px;left:0;width:min(268px,90vw);display:grid;gap:7px;padding:16px}
-.dev .panel :is(a,button){text-align:left;border-radius:12px;padding:10px 12px;text-decoration:none;font-weight:600}
-.dev .panel button:hover,.dev [aria-pressed=true]{background:#fff0e9}
-.dev [aria-pressed=true]:after{content:"✓";float:right;color:var(--red)}
-.dev .panel a{background:var(--red);color:white}
+.dev .dev-open{display:inline-flex;align-items:center;gap:8px;background:#302522;color:white;text-decoration:none;font:600 14px 'DM Sans',sans-serif;border-radius:16px;min-height:42px;padding:0 16px;box-shadow:0 4px 13px #35201e1f;transition:background-color .18s ease-out,transform .16s ease-out}
+.dev .dev-open:hover{background:var(--red);transform:translateY(-2px)}
 #links span:after,.secondary:after,.browse:after{transition:clip-path .26s ease-out}
 #area .chevron{transition:rotate .18s ease-out}
 .brand svg,.tile{transition:rotate .22s,translate .22s}

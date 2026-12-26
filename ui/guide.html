@@ -2,10 +2,21 @@
   <section class="hero-band">
     <div class="hero-inner">
       <div class="hero-copy">
-        <h1>Which bin does it go in?</h1>
-        <p id="intro" aria-live="polite">Confirm Ward 48 in Bhopal to search 60 verified household disposal rules.</p>
+        <div class="live-eyebrow">
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>BinCursion · Ward 48 is live</span>
+        </div>
+        <h1>
+          <span>KNOW YOUR BIN.</span>
+          <span>SORT AT <span class="stroke-word">THE SOURCE.</span></span>
+        </h1>
+        <p id="intro" aria-live="polite">Verify the right Indian waste bin in seconds across 60 official Ward 48 rules.</p>
         <div id="wards">
-          <button class="primary" id="confirm">Start searching · Ward 48 <span aria-hidden="true">→</span></button>
+          <button class="xskill-cta" id="confirm">
+            <span class="cta-mark" aria-hidden="true">{{mark}}</span>
+            <span class="cta-text">START SORTING</span>
+            <span class="cta-arrow" aria-hidden="true">↗</span>
+          </button>
           <button class="secondary" id="other">I live in another ward</button>
         </div>
         <div id="search" hidden>
@@ -22,33 +33,37 @@
         </div>
       </div>
       <div class="hero-stage" data-active="" aria-label="Four household waste bins">
-        <p class="stage-note" id="stage-note" aria-live="polite">Four household streams for Ward 48. Select a bin or start searching.</p>
         <div class="bin-shelf">
           <button type="button" class="bin-tile" data-bin="Wet" aria-label="Wet waste bin" aria-pressed="false">
-            <span class="bin-label">Wet</span>
             <span class="bin-figure">
               <img src="/app/static/bins/green.webp" alt="Green bin for wet waste" width="321" height="520" decoding="async">
+              <span class="bin-shadow" aria-hidden="true"></span>
             </span>
+            <span class="bin-label">Wet · Green</span>
           </button>
           <button type="button" class="bin-tile" data-bin="Dry" aria-label="Dry waste bin" aria-pressed="false">
-            <span class="bin-label">Dry</span>
             <span class="bin-figure">
               <img src="/app/static/bins/blue.webp" alt="Blue bin for dry waste" width="321" height="520" decoding="async">
+              <span class="bin-shadow" aria-hidden="true"></span>
             </span>
+            <span class="bin-label">Dry · Blue</span>
           </button>
           <button type="button" class="bin-tile" data-bin="Sanitary" aria-label="Sanitary waste bin" aria-pressed="false">
-            <span class="bin-label">Sanitary</span>
             <span class="bin-figure">
               <img src="/app/static/bins/red.webp" alt="Red bin for sanitary waste" width="321" height="520" decoding="async">
+              <span class="bin-shadow" aria-hidden="true"></span>
             </span>
+            <span class="bin-label">Sanitary · Red</span>
           </button>
           <button type="button" class="bin-tile" data-bin="Special care" aria-label="Special care waste bin" aria-pressed="false">
-            <span class="bin-label">Special care</span>
             <span class="bin-figure">
               <img src="/app/static/bins/black.webp" alt="Black bin for special care waste" width="321" height="520" decoding="async">
+              <span class="bin-shadow" aria-hidden="true"></span>
             </span>
+            <span class="bin-label">Special care · Black</span>
           </button>
         </div>
+        <p class="stage-note" id="stage-note" aria-live="polite">Four household streams for Ward 48. Select a bin or start sorting.</p>
       </div>
     </div>
   </section>

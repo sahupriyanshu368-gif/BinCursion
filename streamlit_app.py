@@ -108,13 +108,23 @@ def hero_stats_html():
 st.html(UI / "fonts.css")
 
 
+def transition_html(mark):
+    tile = (
+        '<div class="bc-tile"><div class="bc-tile-mark">'
+        f'{mark}<span class="bc-tile-word">BinCursion</span>'
+        '<span class="bc-tile-sub">Know your bin, right at the source</span>'
+        '</div></div>'
+    )
+    return '<div class="bc-transition" data-phase="idle" aria-hidden="true">' + (tile * 5) + '</div>'
+
+
 def screen(name):
     mark = asset("mark.svg")
     header = asset("navbar.html").replace("{{mark}}", mark)
     footer = asset("footer.html").replace("{{mark}}", mark)
-    body = asset(name + ".html")
-    css_files = ["navbar.css", name + ".css"]
-    js_files = ["navbar.js", name + ".js"]
+    body = asset(name + ".html").replace("{{mark}}", mark)
+    css_files = ["navbar.css", "transition.css", name + ".css"]
+    js_files = ["transition.js", "navbar.js", name + ".js"]
     if name == "guide":
         context = asset("ward.html")
         body = body.replace("{{hero_stats}}", hero_stats_html()).replace("{{catalog_json}}", catalog_payload_json())
@@ -124,14 +134,12 @@ def screen(name):
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{catalog_json}}", catalog_payload_json())
     else:
-        mode = "account" if st.query_params.get("view") == "account" else "guest"
-        context = f'<span class="mode">{mode.title()} preview</span>'
-        body = body.replace("{{mode}}", mode)
+        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
     css_files.append("footer.css")
-    launcher = asset("preview.html") if DEV else ""
+    launcher = asset("preview.html") if name != "components" else ""
     return st.components.v2.component(
         f"bincursion_{name}",
-        html='<div class="shell">' + header.replace("{{context}}", context) + body + footer + launcher + "</div>",
+        html='<div class="shell">' + transition_html(mark) + header.replace("{{context}}", context) + body + footer + launcher + "</div>",
         css="\n".join(asset(file) for file in css_files),
         js="\n".join(asset(file) for file in js_files),
     )
@@ -139,8 +147,7 @@ def screen(name):
 
 guide = screen("guide")
 bins_view = screen("bins")
-if DEV:
-    explorer = screen("components")
+explorer = screen("components")
 
 
 def response(event):
@@ -188,8 +195,7 @@ def component_page():
 pages = [
     st.Page(resident, title="BinCursion · Bhopal", default=True),
     st.Page(bins_page, title="Bins & Categories · BinCursion", url_path="bins"),
+    st.Page(component_page, title="Components · BinCursion", url_path="component"),
 ]
-if DEV:
-    pages.append(st.Page(component_page, title="Components · BinCursion", url_path="component"))
 page = st.navigation(pages, position="hidden")
 page.run()
