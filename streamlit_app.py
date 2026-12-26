@@ -4,6 +4,7 @@ import streamlit as st
 
 from bincursion.locality import confirm_ward
 from bincursion.matcher import suggest
+from ui.components import component_page
 
 st.set_page_config(page_title="BinCursion · Bhopal", page_icon="🌱", layout="wide")
 UI = Path(__file__).parent / "ui"
@@ -45,4 +46,11 @@ def resident():
     guide(key="resident", data=st.session_state.get("answer", {}), on_event_change=update)
 
 
-resident()
+page = st.navigation(
+    [
+        st.Page(resident, title="BinCursion · Bhopal", default=True),
+        st.Page(component_page, title="Components · BinCursion", url_path="component"),
+    ],
+    position="hidden",
+)
+page.run()
