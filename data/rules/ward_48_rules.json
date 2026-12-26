@@ -1,6 +1,6 @@
 {
   "ward": 48,
-  "version": 1,
+  "version": 2,
   "local_handover": "unknown",
   "rules": [
     {
@@ -126,6 +126,360 @@
     {
       "id": "BC-W166",
       "item": "Spent rechargeable NiMH AA battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W004",
+      "item": "Mango peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W005",
+      "item": "Papaya peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W006",
+      "item": "Watermelon rind",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W009",
+      "item": "Apple core",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W013",
+      "item": "Lemon rind",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W014",
+      "item": "Cucumber peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W015",
+      "item": "Potato skins",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W016",
+      "item": "Carrot peelings",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W017",
+      "item": "Onion skins",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W018",
+      "item": "Garlic skins",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W019",
+      "item": "Ginger peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W029",
+      "item": "Green pea pods",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W037",
+      "item": "Used coffee grounds without a filter",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W039",
+      "item": "Leftover cooked dal without its container",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W040",
+      "item": "Leftover roti without foil",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W041",
+      "item": "Leftover bread without packaging",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W042",
+      "item": "Leftover cooked noodles without packaging",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W043",
+      "item": "Leftover poha",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W045",
+      "item": "Leftover idli",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W048",
+      "item": "Leftover khichdi",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W052",
+      "item": "Spoiled paneer removed from packaging",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W055",
+      "item": "Loose wilted household cut flowers without wire or wrapping",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W058",
+      "item": "Dry clean magazine pages",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W059",
+      "item": "Dry plain office paper",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W060",
+      "item": "Dry notebook pages removed from binding",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W061",
+      "item": "Dry paper envelope without a plastic window",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W062",
+      "item": "Dry plain paper grocery bag",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W068",
+      "item": "Dry corrugated shipping box with loose fillers removed",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W070",
+      "item": "Dry cardboard egg carton without egg residue",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W074",
+      "item": "Dry clean uncoated pizza box with no oil or food residue",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W082",
+      "item": "Empty clean HDPE shampoo bottle",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W095",
+      "item": "Clean dry plastic bubble wrap",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W098",
+      "item": "Empty clean aluminum beverage can",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W101",
+      "item": "Clean dry plain aluminum foil without food residue",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W105",
+      "item": "Clean non-electronic steel spoon",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W109",
+      "item": "Empty intact clean glass jam jar",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W116",
+      "item": "Dry clean rubber band",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W119",
+      "item": "Used overnight adult diaper",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W124",
+      "item": "Used sanitary napkin removed from its wrapper",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W128",
+      "item": "Used condom from household use",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W138",
+      "item": "Spent spiral CFL bulb",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W141",
+      "item": "Spent straight fluorescent tube light",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W160",
+      "item": "Spent AA alkaline battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W161",
+      "item": "Spent AAA alkaline battery",
       "category": "Special care",
       "sources": [
         "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
