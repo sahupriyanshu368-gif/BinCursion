@@ -1,4 +1,4 @@
-export default function guide({ parentElement, data, setStateValue }) {
+function renderPage({ parentElement, data, setStateValue }) {
   const find = selector => parentElement.querySelector(selector)
   const page = find(".page")
   const input = find("input")
@@ -99,8 +99,7 @@ export default function guide({ parentElement, data, setStateValue }) {
   }
   results.replaceChildren()
   if (data.category) {
-    const title = element("h2", data.category)
-    title.style.color = { Wet:"#166534", Dry:"#174fa3", Sanitary:"#a12628", "Special care":"#a12628" }[data.category]
+    element("h2", data.category)
     element("p", data.item)
     if (data.category === "Special care") element("p", "Keep separate from regular waste. Use an authorised collector.")
     if (data.category === "Sanitary") element("p", "Wrap securely and keep separate.")

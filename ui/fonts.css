@@ -1,0 +1,10 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Sans:wght@400;500;600;700;800;900&family=Fraunces:wght@450;550&family=Instrument+Serif:ital@1&family=Sue+Ellen+Francisco&display=swap");
+@font-face {
+  font-family: Phosphor;
+  src: url("https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.1/src/regular/Phosphor.woff2") format("woff2");
+  font-display: swap;
+}
+header[data-testid="stHeader"] {display:none}
+.stMainBlockContainer {padding:0;max-width:none}
+.stMain {scrollbar-gutter:auto}
+

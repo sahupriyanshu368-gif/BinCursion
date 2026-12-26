@@ -1,0 +1,37 @@
+<main class="catalog" data-view="{{mode}}">
+  <section class="board" aria-label="Waste categories">
+    <div class="intro">
+      <span class="label">Ward 48 · Bhopal <i>&#xe182;</i></span>
+      <h1>Explore the <em>waste</em><br>catalog <i>&#xe398;</i></h1>
+      <p>Pick a category or look up an item<br>to see where it belongs.</p>
+      <label class="lookup"><i>&#xe30c;</i><input type="search" maxlength="100" aria-label="Search catalog" placeholder="Try battery, केला or roti"></label>
+      <div class="matches" aria-live="polite"></div>
+      <button class="browse">Browse by category ↓</button>
+    </div>
+    <div class="wing left">
+      <button class="tile"></button><button class="tile"></button>
+    </div>
+    <div class="wing right">
+      <button class="tile"></button><button class="tile"></button>
+    </div>
+  </section>
+  <section class="station" aria-label="Rule viewer">
+    <div class="controls"></div>
+    <div class="machine">
+      <div class="screen">
+        <span class="channel"></span>
+        <strong aria-live="polite"></strong>
+        <select aria-label="Choose item"></select>
+      </div>
+      <button class="prev" aria-label="Previous item">←</button>
+      <button class="next" aria-label="Next item">→</button>
+      <article class="receipt" aria-live="polite"></article>
+    </div>
+    <div class="notes">
+      <button class="shuffle"><i>&#xe422;</i> Shuffle</button>
+      <button class="save" hidden></button>
+      <button class="back">↑ Search again</button>
+    </div>
+  </section>
+  <section class="bookmarks" hidden><h2>Saved in this browser</h2><div></div></section>
+</main>

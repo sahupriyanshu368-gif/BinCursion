@@ -1,0 +1,31 @@
+<header class="topbar">
+  <div class="bar">
+    <a class="brand" href="/" target="_self">{{mark}}BinCursion</a>
+    <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links">
+      <svg viewBox="0 0 24 24"><path d="M3 7h18M3 16h18"/></svg>
+    </button>
+    <nav id="links" aria-label="Main">
+      <a href="/" target="_self"><span>Home</span></a>
+      <button data-panel="sorting" aria-expanded="false" aria-controls="sorting"><span>Sorting guide</span>
+        <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button data-panel="about" aria-expanded="false" aria-controls="about"><span>About</span></button>
+    </nav>
+    {{context}}
+  </div>
+  <div class="panel" id="sorting" hidden>
+    <b>Four waste categories</b>
+    <dl>
+      <dt>Wet</dt><dd>Food scraps and peels</dd>
+      <dt>Dry</dt><dd>Clean paper and packaging</dd>
+      <dt>Sanitary</dt><dd>Wrap used pads securely and keep separate.</dd>
+      <dt>Special care</dt><dd>Keep batteries separate for an authorised collector.</dd>
+    </dl>
+    <a href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&amp;lang=1&amp;reg=6" target="_blank" rel="noopener noreferrer">Read the official rules ↗</a>
+  </div>
+  <div class="panel" id="about" hidden>
+    <b>About BinCursion</b>
+    <p>Find the waste category for household items in Ward 48, Arera Colony, Bhopal. Search in English, Hindi or Hinglish.</p>
+    <small>Local pickup times and handover points are unverified.</small>
+  </div>
+</header>

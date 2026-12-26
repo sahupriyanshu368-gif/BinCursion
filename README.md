@@ -32,7 +32,7 @@ A verified category and a local collection arrangement answer different question
 | Item search | The guide waits 250 ms after typing, then offers up to three matches using aliases, prefixes and spelling distance. |
 | Confirmation | The server checks the ward and selected rule against the query. A suggestion becomes a result only after confirmation. |
 | Disposal guidance | The result shows a category, source links and handling notes for sanitary or special-care items. Unsupported searches return **Unknown**. |
-| Catalog browser | The [Components page](http://localhost:3016/component) lets you browse by category and inspect rule IDs, aliases, versions and citations. |
+| Local developer preview | Set `BINCURSION_DEV=1` and bind Streamlit to localhost to inspect catalog entries, aliases and sources. |
 
 The [Ward 48 catalog](data/rules/ward_48_rules.json) contains **60 descriptions** across four waste streams. The counts describe catalog coverage, not the quantity of waste collected.
 
@@ -49,6 +49,8 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m streamlit run streamlit_app.py --server.address localhost --server.port 3016
 ```
+
+For the optional developer tools, set `$env:BINCURSION_DEV = "1"` in PowerShell before starting Streamlit. Use **Components** in the bottom-left corner to choose a guest or account preview, then select **Open components**. Account preview lets you bookmark rules in this browser. It does not sign you in. Leave the variable unset for a public build. The server registers `/component` only when the flag is enabled and its address is loopback.
 
 Open [BinCursion](http://localhost:3016/) in your browser. On macOS or Linux, use `python3` to create the environment and `.venv/bin/python` for the remaining commands. Stop the server with Ctrl+C.
 
@@ -75,7 +77,7 @@ With the app running, open a second PowerShell terminal in the project root.
 | Phase | Method | Result |
 | --- | --- | --- |
 | Clean setup | Install dependencies in a fresh virtual environment and run `pip check` | Passed |
-| Automated regression | [Ward and catalog checks](tests/test_catalog.py) and [search checks](tests/test_matcher.py) | 94 passed |
+| Automated regression | [Ward and catalog checks](tests/test_catalog.py), [search checks](tests/test_matcher.py) and [component data checks](tests/test_components.py) | 99 passed |
 | Browser walkthrough | Run the 20 descriptions below in Chrome. Confirm matching descriptions and check citations and handover status. | 16 expected categories and 4 expected Unknown results |
 | Responsive checks | Open the guide and catalog browser on desktop and at a 390 px viewport. Check navigation, search and the unsure path. | Passed in Chrome emulation |
 
@@ -110,6 +112,8 @@ These examples reproduce the selected pilot scenarios. They measure behaviour on
 - [Battery Waste Management Rules, 2022, Rule 5](https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30) cover consumer responsibilities for waste batteries.
 
 ## AI assistance and external contributions
+
+The [Infirals Creators section](https://github.com/codeonoto/infiralsV5/tree/codex/oracle-production) inspired the handwritten accents and paper cards. BinCursion uses its own [SVG mark](ui/mark.svg), Google Fonts and Phosphor icons via jsDelivr.
 
 Team s1mple used OpenAI Codex to help research and structure the catalog, implement Python search and validation, build the Streamlit interface, write tests, run browser checks and prepare this README. Antigravity assisted with implementation planning, UI direction and repository setup. The team is responsible for reviewing the submitted work and explaining its behaviour.
 
