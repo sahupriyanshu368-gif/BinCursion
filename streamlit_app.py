@@ -6,6 +6,7 @@ from pathlib import Path
 import streamlit as st
 
 from bincursion.catalog import catalog_for
+from bincursion.civic_data import civic_payload
 from bincursion.locality import confirm_ward
 from bincursion.matcher import suggest
 from ui.components import catalog_view
@@ -70,6 +71,10 @@ def catalog_payload_json():
     return json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
 
+def civic_payload_json():
+    return json.dumps(civic_payload(), ensure_ascii=False).replace("</", "<\\/")
+
+
 def hero_stats_html():
     catalog = catalog_for("48")
     rules = catalog.rules if catalog else ()
@@ -127,12 +132,19 @@ def screen(name):
     js_files = ["transition.js", "navbar.js", name + ".js"]
     if name == "guide":
         context = asset("ward.html")
-        body = body.replace("{{hero_stats}}", hero_stats_html()).replace("{{catalog_json}}", catalog_payload_json())
+        body = (
+            body.replace("{{hero_stats}}", hero_stats_html())
+            .replace("{{catalog_json}}", catalog_payload_json())
+            .replace("{{civic_json}}", civic_payload_json())
+        )
         css_files.append("sections.css")
         js_files.append("sections.js")
     elif name == "bins":
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{catalog_json}}", catalog_payload_json())
+    elif name == "rankings":
+        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
+        body = body.replace("{{civic_json}}", civic_payload_json())
     else:
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
     css_files.append("footer.css")
@@ -147,6 +159,7 @@ def screen(name):
 
 guide = screen("guide")
 bins_view = screen("bins")
+rankings_view = screen("rankings")
 explorer = screen("components")
 
 
@@ -187,6 +200,11 @@ def bins_page():
 
 
 @st.fragment
+def rankings_page():
+    rankings_view(key="rankings_page")
+
+
+@st.fragment
 def component_page():
     explorer(key="explorer", data=catalog_view(st.session_state.get("explorer_event", {})),
              on_event_change=lambda: update("explorer"))
@@ -194,7 +212,8 @@ def component_page():
 
 pages = [
     st.Page(resident, title="BinCursion · Bhopal", default=True),
-    st.Page(bins_page, title="Bins & Categories · BinCursion", url_path="bins"),
+    st.Page(bins_page, title="3D Bins & Categories · BinCursion", url_path="bins"),
+    st.Page(rankings_page, title="Swachh Survekshan Rankings · BinCursion", url_path="rankings"),
     st.Page(component_page, title="Components · BinCursion", url_path="component"),
 ]
 page = st.navigation(pages, position="hidden")

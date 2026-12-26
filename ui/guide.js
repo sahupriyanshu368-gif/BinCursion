@@ -10,9 +10,9 @@ function renderPage({ parentElement, data, setStateValue }) {
   const stage = find(".hero-stage")
   const stageNote = find("#stage-note")
   const binTiles = Array.from(parentElement.querySelectorAll(".bin-tile"))
-  const state = page.guideState ??= { seq: 0, query: "", ward: "", previewBin: "" }
+  const state = page.guideState ??= { seq: 0, query: "", ward: "48", previewBin: "" }
 
-  const DEFAULT_NOTE = "Four household streams for Ward 48. Select a bin or start searching."
+  const DEFAULT_NOTE = "Four household streams for Ward 48. Search above or select any bin."
   const STREAM_INFO = {
     "Wet": "Wet: food scraps, fruit peels and tea leaves.",
     "Dry": "Dry: clean paper, cardboard and dry packaging.",
@@ -68,7 +68,34 @@ function renderPage({ parentElement, data, setStateValue }) {
     return button
   }
 
+  function activateWard48() {
+    state.ward = "48"
+    find("#wards").hidden = true
+    find("#search").hidden = false
+    const aside = find("#search aside")
+    if (aside) aside.hidden = false
+    intro.textContent = "Search 60 verified Ward 48 rules in English, Hindi or Hinglish — press Enter or pick a suggestion."
+    const wardLabel = find("#ward-label")
+    if (wardLabel) wardLabel.textContent = "Ward 48"
+    const wardBtn = find("#ward-48")
+    if (wardBtn) wardBtn.setAttribute("aria-pressed", "true")
+  }
+
+  function showOtherWard() {
+    clear()
+    state.ward = ""
+    input.value = state.query = ""
+    find("#wards").hidden = false
+    find("#search").hidden = true
+    const wardLabel = find("#ward-label")
+    if (wardLabel) wardLabel.textContent = "Select ward"
+    const wardBtn = find("#ward-48")
+    if (wardBtn) wardBtn.setAttribute("aria-pressed", "false")
+    intro.textContent = "Only Ward 48 in Bhopal is covered right now. Please check with your local waste collector."
+  }
+
   function search(query) {
+    if (state.ward !== "48") activateWard48()
     input.value = query
     state.query = query
     if (query.trim().length >= 2) send()
@@ -100,6 +127,7 @@ function renderPage({ parentElement, data, setStateValue }) {
 
   if (!state.ready) {
     state.ready = true
+    activateWard48()
     const shell = parentElement.querySelector(".shell")
     const scrollSignal = shell?.listeners?.signal
     if (hero && shelf) {
@@ -109,7 +137,7 @@ function renderPage({ parentElement, data, setStateValue }) {
         const rect = hero.getBoundingClientRect()
         const scrolled = Math.max(0, -rect.top)
         const progress = Math.min(1, scrolled / Math.max(rect.height, 1))
-        shelf.style.setProperty("--scroll-lift", `${(-progress * 34).toFixed(1)}px`)
+        shelf.style.setProperty("--scroll-lift", `${(-progress * 20).toFixed(1)}px`)
       }
       document.addEventListener("scroll", () => {
         if (!ticking) {
@@ -131,35 +159,35 @@ function renderPage({ parentElement, data, setStateValue }) {
         }
       }
     }
-    find("#ward-48").onclick = () => {
-      area.click()
-      if (state.ward === "48") input.focus()
-      else find("#confirm").click()
+    const ward48Btn = find("#ward-48")
+    if (ward48Btn) {
+      ward48Btn.onclick = () => {
+        area.click()
+        activateWard48()
+        input.focus()
+      }
     }
-    find("#other-ward").onclick = () => {
-      area.click()
-      clear()
-      state.ward = ""
-      input.value = state.query = ""
-      find("#wards").hidden = false
-      find("#search").hidden = find("aside").hidden = true
-      find("#ward-label").textContent = "Select ward"
-      find("#ward-48").setAttribute("aria-pressed", "false")
-      find("#other").click()
-      find("#other").focus()
+    const otherWardMenu = find("#other-ward")
+    if (otherWardMenu) {
+      otherWardMenu.onclick = () => {
+        area.click()
+        showOtherWard()
+      }
     }
-    find("#other").onclick = () => {
-      clear()
-      intro.textContent = "Only Ward 48 in Bhopal is covered right now. Please check with your local waste collector."
-    }
-    find("#confirm").onclick = () => {
-      state.ward = "48"
-      send()
+    const otherBtn = find("#other")
+    if (otherBtn) otherBtn.onclick = () => showOtherWard()
+    const confirmBtn = find("#confirm")
+    if (confirmBtn) {
+      confirmBtn.onclick = () => {
+        activateWard48()
+        send()
+        input.focus()
+      }
     }
     input.oninput = () => {
       clear()
       state.query = input.value
-      if (state.query.trim().length >= 2) state.timer = setTimeout(() => send(), 250)
+      if (state.query.trim().length >= 2) state.timer = setTimeout(() => send(), 220)
     }
     find("form").onsubmit = event => {
       event.preventDefault()
@@ -176,14 +204,6 @@ function renderPage({ parentElement, data, setStateValue }) {
   }
 
   if (data?.seq !== state.seq || data.coverage !== "confirmed") return
-  if (!find("#wards").hidden) {
-    find("#wards").hidden = true
-    find("#search").hidden = find("aside").hidden = false
-    intro.textContent = "Search in English, Hindi or Hinglish."
-    find("#ward-label").textContent = "Ward 48"
-    find("#ward-48").setAttribute("aria-pressed", "true")
-    input.focus()
-  }
   results.replaceChildren()
   if (data.category) {
     state.previewBin = ""

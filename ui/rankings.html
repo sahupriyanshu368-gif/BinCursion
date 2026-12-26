@@ -1,0 +1,38 @@
+<div class="rankings-page">
+  <section class="rk-hero">
+    <div class="rk-inner">
+      <a class="rk-back" href="/" target="_self">← Back to Ward 48 search</a>
+      <span class="rk-eyebrow">Swachh Bharat Mission · Official Survey Archive</span>
+      <h1>SWACHH SURVEKSHAN TOP 10</h1>
+      <p>Year-by-year official cleanliness rankings across India, highlighting Madhya Pradesh and Bhopal's trajectory under MoHUA assessments.</p>
+
+      <div class="rk-years" id="rk-years" role="tablist" aria-label="Choose survey year">
+        <button type="button" class="rk-yr-btn" role="tab" data-year="2025-26" aria-selected="true">2025–26 (10th Ed.)</button>
+        <button type="button" class="rk-yr-btn" role="tab" data-year="2024-25" aria-selected="false">2024–25 (9th Ed.)</button>
+        <button type="button" class="rk-yr-btn" role="tab" data-year="2023" aria-selected="false">2023 (8th Ed.)</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="rk-body">
+    <div class="rk-inner">
+      <div class="rk-meta-bar">
+        <div>
+          <strong id="rk-edition">10th Edition (Announced Nov 2026)</strong>
+          <span id="rk-framework">Super Swachh League + Swachh Shehar Jodi mentor-mentee tiers</span>
+        </div>
+        <a id="rk-source" href="https://ss2026.sbmurban.org/" target="_blank" rel="noopener noreferrer">Official MoHUA source ↗</a>
+      </div>
+
+      <div class="rk-bhopal-note" id="rk-bhopal-note"></div>
+      <div class="rk-list" id="rk-list" aria-live="polite"></div>
+
+      <div class="rk-disclaimer">
+        <strong>Data integrity note</strong>
+        Rankings reflect dated national Swachh Survekshan editions published by MoHUA / PIB. Live Ward 48 ward-level cleanliness scores are not published by BMC as a public feed and are never invented in BinCursion.
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="rankings-data">{{civic_json}}</script>
+</div>

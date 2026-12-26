@@ -574,3 +574,292 @@
     justify-content: center;
   }
 }
+
+/* Section 4 & 5: Home Swachh Survekshan Rankings & Bhopal Coverage Preview */
+.civic-preview-band {
+  width: 100%;
+  padding: clamp(44px, 6vw, 72px) 24px;
+  background: #fcfaf5;
+  border-top: 1px solid var(--line);
+}
+
+.map-preview-band {
+  background: #f8f3eb;
+}
+
+.civic-preview-inner {
+  width: min(1140px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.civic-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.civic-head h2,
+.map-preview-copy h2 {
+  font-family: Fraunces, Georgia, serif;
+  font-size: clamp(26px, 3.2vw, 38px);
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+.civic-head p,
+.map-preview-copy > p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15.5px;
+  max-width: 56ch;
+}
+
+.civic-head-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.yr-pills {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #efe7dc;
+  border: 1px solid var(--line);
+}
+
+.page .yr-pill {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+
+.page .yr-pill[aria-selected="true"] {
+  background: #1f1714;
+  color: #ffffff;
+}
+
+.civic-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  padding: 8px 16px;
+  border-radius: 14px 12px 16px 12px;
+  background: var(--red);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 160ms ease-out;
+}
+
+.civic-more:hover { background: #a22418; }
+
+.home-rank-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Home Satellite Ticket Cards (matching /rankings Infirals ticket aesthetic) */
+.ht-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.85fr);
+  min-height: 126px;
+  background: #f6f1e7;
+  border: 1.5px dashed #b9ab9a;
+  color: #1c1512;
+  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms ease-out;
+}
+
+.ht-card[data-tone="gold"] { --tint-a: rgba(108, 78, 36, 0.42); --tint-b: rgba(34, 24, 12, 0.86); }
+.ht-card[data-tone="teal"] { --tint-a: rgba(24, 72, 74, 0.46); --tint-b: rgba(11, 33, 38, 0.88); }
+.ht-card[data-tone="crimson"] { --tint-a: rgba(138, 30, 22, 0.48); --tint-b: rgba(44, 11, 9, 0.90); border-color: #c52e21; }
+.ht-card[data-tone="slate"] { --tint-a: rgba(38, 46, 58, 0.48); --tint-b: rgba(15, 19, 26, 0.90); }
+
+.ht-sat {
+  position: absolute;
+  inset: 0 0 0 30%;
+  z-index: -2;
+  background-size: cover;
+  background-position: center;
+  transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.ht-veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #f6f1e7 0%, #f6f1e7 32%, rgba(246, 241, 231, 0.76) 46%, var(--tint-a) 68%, var(--tint-b) 100%);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ht-card:hover { transform: translateY(-2px); border-color: #1c1512; }
+  .ht-card[data-tone="crimson"]:hover { border-color: #c52e21; }
+  .ht-card:hover .ht-sat { transform: scale(1.07) translateX(-8px); }
+}
+
+.ht-left { display: flex; flex-direction: column; justify-content: space-between; padding: 13px 18px; }
+.ht-top { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1.5px dashed rgba(41, 33, 30, 0.22); }
+.ht-num { min-width: 38px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #29211e; background: rgba(255, 253, 250, 0.9); font-family: 'Anton', 'Archivo', sans-serif; font-size: 20px; color: #1c1512; }
+.ht-card[data-tone="crimson"] .ht-num { background: #c52e21; border-color: #c52e21; color: #ffffff; }
+.ht-state { font-family: 'Anton', 'Archivo', sans-serif; font-size: 22px; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1; }
+.ht-stub { margin-left: auto; padding: 4px 10px; background: #fff8ea; border: 1.5px dashed #b98f4a; font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #29211e; }
+.ht-card[data-tone="crimson"] .ht-stub { background: #c52e21; border-color: #ffd5cc; color: #ffffff; }
+.ht-bot { display: flex; align-items: center; gap: 12px; padding-top: 10px; }
+.ht-code { width: 42px; height: 38px; border: 1.5px dashed #7f7268; background: rgba(255, 253, 250, 0.92); display: inline-flex; align-items: center; justify-content: center; font-family: 'Anton', 'Archivo', sans-serif; font-size: 18px; }
+.ht-city { margin: 0; font-family: 'Anton', 'Archivo', sans-serif; font-size: clamp(22px, 2.6vw, 32px); font-weight: 400; text-transform: uppercase; line-height: 1; color: #1c1512; }
+.ht-tier { display: block; font-size: 12.5px; font-weight: 600; color: #5b4942; margin-top: 2px; }
+.ht-right { display: flex; align-items: center; justify-content: flex-end; gap: 30px; padding: 14px 24px; color: #ffffff; text-align: center; }
+.ht-metric-lbl { display: block; font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
+.ht-metric-val { display: block; font-family: 'Anton', 'Archivo', sans-serif; font-size: clamp(32px, 3.6vw, 44px); line-height: 0.95; color: #ffffff; text-shadow: 0 4px 14px rgba(0,0,0,0.55); }
+
+/* Real Interactive Satellite + Terrain Bhopal Map */
+.map-layer-bar {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 12px;
+  background: #eae0d2;
+  border: 1.5px dashed #b9ab9a;
+}
+
+.page .layer-btn {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 160ms ease-out, color 160ms ease-out;
+}
+
+.page .layer-btn[aria-pressed="true"] { background: #1c1512; color: #ffffff; }
+
+.real-map-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.32fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.ward-fly-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.map-chip {
+  display: inline-block;
+  font: 700 20px/1.1 'Caveat', cursive;
+  color: var(--red);
+  margin-bottom: 6px;
+}
+
+.map-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.map-metric {
+  background: var(--card);
+  border: 1.5px dashed #c8bbae;
+  padding: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-metric strong { display: block; font-family: 'Anton', 'Archivo', sans-serif; font-size: 26px; font-weight: 400; line-height: 1; color: #1c1512; }
+.map-metric span { font-size: 12px; color: var(--muted); display: block; margin-top: 4px; }
+
+.ward-fly-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.page .ward-fly-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--card);
+  border: 1.5px dashed #c8bbae;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 160ms ease-out, background-color 160ms ease-out, transform 140ms ease-out;
+}
+
+.page .ward-fly-btn:hover { border-color: #1c1512; background: #fff8f2; transform: translateX(3px); }
+.page .ward-fly-btn[aria-pressed="true"] { border-color: #c52e21; background: #fff2eb; }
+.ward-fly-btn strong { display: block; font-size: 14.5px; color: var(--ink); }
+.ward-fly-btn small { display: block; font-size: 12px; color: var(--muted); }
+.ward-fly-tag { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: #eee5d8; color: var(--ink); white-space: nowrap; }
+.ward-fly-btn[data-active-pilot="true"] .ward-fly-tag { background: #c52e21; color: #ffffff; }
+
+.map-honest { font-size: 12.5px !important; color: var(--muted); margin: 0; }
+
+.real-map-shell {
+  background: #14161a;
+  border: 1.5px solid #2c2a28;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  min-height: 440px;
+  box-shadow: 0 12px 32px rgba(28, 21, 18, 0.12);
+}
+
+.bhopal-real-map {
+  width: 100%;
+  flex: 1;
+  min-height: 390px;
+  background: #1a242c;
+}
+
+.map-active-bar {
+  padding: 11px 16px;
+  background: #14161a;
+  color: #f3f4f6;
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-size: 12.5px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+@media (max-width: 960px) {
+  .real-map-grid { grid-template-columns: 1fr; }
+  .ht-card { grid-template-columns: 1fr; }
+  .ht-sat { inset: 0; }
+  .ht-veil { background: linear-gradient(180deg, rgba(246, 241, 231, 0.94) 0%, rgba(246, 241, 231, 0.86) 54%, var(--tint-b) 100%); }
+  .ht-right { justify-content: flex-start; padding: 10px 18px 14px; }
+}
+
+@media (max-width: 560px) {
+  .civic-preview-band { padding: 36px 14px; }
+  .map-metrics { grid-template-columns: repeat(3, 1fr); }
+  .real-map-shell { min-height: 340px; }
+  .bhopal-real-map { min-height: 300px; }
+}

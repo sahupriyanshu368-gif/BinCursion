@@ -37,9 +37,11 @@ def test_infirals_hero_splash_and_clean_components_link():
         'class="live-eyebrow"',
         'class="stroke-word"',
         'class="xskill-cta"',
-        "START SORTING",
+        "EXPLORE 3D BINS",
         'id="collection-van"',
         'id="bin-showcase"',
+        'id="home-rankings"',
+        'id="home-map-preview"',
         'href="/bins?stream=Wet"',
     ):
         assert marker in html

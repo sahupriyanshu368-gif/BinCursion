@@ -1,12 +1,35 @@
 <div class="bins-page" data-stream="wet">
   <section class="bins-hero">
     <div class="bins-hero-inner">
-      <div class="bins-hero-copy">
-        <a class="bins-crumb" href="/" target="_self">← Back to Ward 48 search</a>
-        <h1 id="bins-heading">Wet waste bin guide</h1>
-        <p id="bins-summary">Every verified Ward 48 item grouped by household sub-category so kitchen, packaging, hygiene and hazardous items are easy to find visually.</p>
+      <div class="bins-hero-grid">
+        <div class="bins-hero-copy">
+          <a class="bins-crumb" href="/" target="_self">← Back to Ward 48 search</a>
+          <h1 id="bins-heading">Wet waste bin studio</h1>
+          <p id="bins-summary">Rotate the 3D household bin 360°, test the lid opening states, and browse every verified Ward 48 item by sub-category.</p>
+          <div class="bins-switcher" id="bins-switcher" role="tablist" aria-label="Select waste category"></div>
+        </div>
+
+        <!-- Interactive 3D GLB Bin Studio (360° Orbit + Real Blender Lid Pivot) -->
+        <div class="bin-studio-3d">
+          <div class="studio-viewport" id="bin-3d-viewport">
+            <canvas id="bin-3d-canvas" aria-label="Interactive 360-degree 3D household waste bin"></canvas>
+            <img id="bin-3d-fallback" src="/app/static/bins/green.webp" alt="Green bin for wet waste" width="321" height="520">
+            <span class="studio-hint" id="studio-hint">Loading interactive 3D bin...</span>
+          </div>
+          <div class="lid-controls">
+            <div class="lid-presets" role="group" aria-label="Lid position presets">
+              <button type="button" class="lid-btn" data-lid="0" aria-pressed="false">Closed</button>
+              <button type="button" class="lid-btn" data-lid="22" aria-pressed="true">Ajar</button>
+              <button type="button" class="lid-btn" data-lid="72" aria-pressed="false">Open</button>
+              <button type="button" class="lid-btn lid-reset" id="bin-3d-reset">Reset 360°</button>
+            </div>
+            <label class="lid-slider-wrap">
+              <span>Lid angle <strong id="lid-deg">22°</strong></span>
+              <input type="range" id="lid-slider" min="0" max="75" value="22" aria-label="Lid opening angle">
+            </label>
+          </div>
+        </div>
       </div>
-      <div class="bins-switcher" id="bins-switcher" role="tablist" aria-label="Select waste category"></div>
     </div>
   </section>
 
