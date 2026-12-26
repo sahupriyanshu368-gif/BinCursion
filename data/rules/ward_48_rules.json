@@ -1,0 +1,136 @@
+{
+  "ward": 48,
+  "version": 1,
+  "local_handover": "unknown",
+  "rules": [
+    {
+      "id": "BC-W001",
+      "item": "Banana peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W002",
+      "item": "Orange peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W036",
+      "item": "Loose used tea leaves without a bag",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W038",
+      "item": "Leftover plain cooked rice",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W046",
+      "item": "Leftover cooked vegetable sabzi",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W057",
+      "item": "Dry clean newspaper",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W073",
+      "item": "Dry plain cardboard shoebox",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W078",
+      "item": "Empty clean PET drinking-water bottle",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W104",
+      "item": "Clean metal bottle cap without residue",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W110",
+      "item": "Empty intact clean glass beverage bottle",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W117",
+      "item": "Used baby diaper",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W122",
+      "item": "Used disposable menstrual pad",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W127",
+      "item": "Used menstrual tampon without applicator",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W134",
+      "item": "Discarded small household paint can with paint residue",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W143",
+      "item": "Expired household paracetamol tablets",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W166",
+      "item": "Spent rechargeable NiMH AA battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    }
+  ]
+}

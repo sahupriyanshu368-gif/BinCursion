@@ -1,0 +1,14 @@
+[server]
+port = 3016
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+backgroundColor = "#f5f8f6"
+primaryColor = "#116448"
