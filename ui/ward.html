@@ -1,0 +1,18 @@
+<div class="location">
+  <button id="area" data-panel="ward-picker" aria-expanded="false" aria-controls="ward-picker">
+    <svg class="pin" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 1 1 16 0Z"/>
+      <circle cx="12" cy="10" r="2.8"/>
+    </svg>
+    <span>Bhopal<span id="ward-label">Select ward</span></span>
+    <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+  </button>
+  <div class="panel" id="ward-picker" hidden>
+    <b>Choose your ward</b>
+    <button id="ward-48" aria-pressed="false">
+      <span>Ward 48<small>Arera Colony, Bhopal</small></span>
+      <span class="check" aria-hidden="true"></span>
+    </button>
+    <button id="other-ward">I live in another ward <span aria-hidden="true">↗</span></button>
+  </div>
+</div>

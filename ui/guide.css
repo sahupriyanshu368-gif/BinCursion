@@ -1,7 +1,7 @@
 * {box-sizing:border-box}
 [hidden]{display:none!important}
 .page{max-width:1020px;margin:auto;padding:clamp(44px,9vh,120px) 28px;color:#29211e;font:17px/1.5 'DM Sans',sans-serif}
-footer,form,.primary,.option{display:flex;align-items:center;justify-content:space-between}
+form,.primary,.option{display:flex;align-items:center;justify-content:space-between}
 :where(.page) :is(button,input){font:inherit;color:inherit;border:0;background:transparent}
 .page :where(button){font-weight:600;cursor:pointer;border-radius:16px;min-height:46px;padding:10px 16px}
 :where(.page) button:hover{background:#ffe1d6}
@@ -46,7 +46,6 @@ h2{font-size:22px;letter-spacing:-.6px;margin:0 0 12px}
 .quick{display:flex;flex-wrap:wrap;gap:10px}
 .quick button{padding:14px 18px}
 .page a{display:inline-block;color:#af2f21;padding:8px 12px 8px 0}
-footer{border-top:1px solid #e7dcd4;color:#725953;margin-top:44px;padding:20px 0;font-size:15px;gap:10px;flex-wrap:wrap}
 @media(max-width:740px){
 .page{padding:34px 16px}
 section{padding:30px 20px 145px;width:100%}
@@ -56,7 +55,6 @@ section{padding:30px 20px 145px;width:100%}
 .boat{transform:scale(.55);bottom:8%}
 .primary{padding:14px;font-size:16px}
 .quick button{flex:1 1 40%;padding:10px}
-footer{margin-top:25px}
 }
 @media(max-width:380px){h1{font-size:39px}}
 

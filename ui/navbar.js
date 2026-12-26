@@ -3,6 +3,10 @@ function setupBar(shell) {
   const bar = find(".topbar")
   const menu = find(".menu")
   const dev = find(".dev")
+  find(".back-top").onclick = () => {
+    shell.scrollIntoView({block:"start", behavior:"smooth"})
+    find(".topbar .brand").focus({preventScroll:true})
+  }
   let active
   function close(restore = false) {
     if (!active) return
@@ -24,7 +28,7 @@ function setupBar(shell) {
       const opening = active !== button
       close()
       if (!opening) return
-      if (dev?.contains(button)) toggleMenu(false)
+      if (!button.closest("#links")) toggleMenu(false)
       active = button
       button.setAttribute("aria-expanded", "true")
       find("#" + button.dataset.panel).hidden = false

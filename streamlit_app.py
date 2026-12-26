@@ -7,8 +7,8 @@ from bincursion.locality import confirm_ward
 from bincursion.matcher import suggest
 from ui.components import catalog_view
 
-st.set_page_config(page_title="BinCursion · Bhopal", page_icon="🗑️", layout="wide")
 UI = Path(__file__).parent / "ui"
+st.set_page_config(page_title="BinCursion · Bhopal", page_icon=UI / "mark.svg", layout="wide")
 DEV = os.getenv("BINCURSION_DEV") == "1" and st.get_option("server.address") in {
     "localhost", "127.0.0.1", "::1"
 }
@@ -22,10 +22,12 @@ st.html(UI / "fonts.css")
 
 
 def screen(name):
-    header = asset("navbar.html").replace("{{mark}}", asset("mark.svg"))
+    mark = asset("mark.svg")
+    header = asset("navbar.html").replace("{{mark}}", mark)
+    footer = asset("footer.html").replace("{{mark}}", mark)
     body = asset(name + ".html")
     if name == "guide":
-        context = '<button id="area">Bhopal · Select ward ⌄</button>'
+        context = asset("ward.html")
     else:
         mode = "account" if st.query_params.get("view") == "account" else "guest"
         context = f'<span class="mode">{mode.title()} preview</span>'
@@ -33,8 +35,8 @@ def screen(name):
     launcher = asset("preview.html") if DEV else ""
     return st.components.v2.component(
         f"bincursion_{name}",
-        html='<div class="shell">' + header.replace("{{context}}", context) + body + launcher + "</div>",
-        css=asset("navbar.css") + "\n" + asset(name + ".css"),
+        html='<div class="shell">' + header.replace("{{context}}", context) + body + footer + launcher + "</div>",
+        css="\n".join(asset(file) for file in ("navbar.css", name + ".css", "footer.css")),
         js=asset("navbar.js") + "\n" + asset(name + ".js"),
     )
 

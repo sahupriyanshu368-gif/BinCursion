@@ -54,15 +54,22 @@ function renderPage({ parentElement, data, setStateValue }) {
 
   if (!state.ready) {
     state.ready = true
-    area.onclick = () => {
+    find("#ward-48").onclick = () => {
+      area.click()
+      if (state.ward === "48") input.focus()
+      else find("#confirm").click()
+    }
+    find("#other-ward").onclick = () => {
+      area.click()
       clear()
       state.ward = ""
       input.value = state.query = ""
       find("#wards").hidden = false
       find("#search").hidden = find("aside").hidden = true
-      area.textContent = "Bhopal · Select ward ⌄"
-      intro.textContent = "Confirm your ward to get started."
-      find("#confirm").focus()
+      find("#ward-label").textContent = "Select ward"
+      find("#ward-48").setAttribute("aria-pressed", "false")
+      find("#other").click()
+      find("#other").focus()
     }
     find("#other").onclick = () => {
       intro.textContent = "Only Ward 48 in Bhopal is covered right now. Please check with your local waste collector."
@@ -94,7 +101,8 @@ function renderPage({ parentElement, data, setStateValue }) {
     find("#wards").hidden = true
     find("#search").hidden = find("aside").hidden = false
     intro.textContent = "Search in English, Hindi or Hinglish."
-    area.textContent = "Ward 48 · Bhopal ⌄"
+    find("#ward-label").textContent = "Ward 48"
+    find("#ward-48").setAttribute("aria-pressed", "true")
     input.focus()
   }
   results.replaceChildren()

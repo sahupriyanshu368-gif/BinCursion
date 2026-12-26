@@ -22,15 +22,30 @@ a{color:inherit}
 #links span,.secondary,.browse{position:relative}
 #links span:after,.secondary:after,.browse:after{
   content:"";position:absolute;left:-4%;right:-4%;height:10px;bottom:-8px;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23d73427' stroke-width='2.4' stroke-linecap='round' d='M3 9Q48 -2 117 5Q72 5 46 10'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12' preserveAspectRatio='none'%3E%3Cpath fill='none' stroke='%23d73427' stroke-width='2.4' stroke-linecap='round' d='M3 8Q58 2 117 6'/%3E%3C/svg%3E") center/100% 100% no-repeat;
   clip-path:inset(0 100% 0 0)
 }
-#links :is(:hover,:focus-visible,[aria-expanded=true])>span:after,.secondary:hover:after,.browse:hover:after,.shell:has(.page) #links a span:after{clip-path:inset(0)}
+#links :is(:hover,:focus-visible,[aria-expanded=true])>span:after,.secondary:hover:after,.browse:hover:after{clip-path:inset(0)}
 #links :is(a,button):hover,[aria-expanded=true],.panel a{color:var(--red)}
 .bar button svg,.dev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bar .menu{display:none}
-#area,.mode{font:700 21px Caveat,cursive;color:var(--red);border:1px solid #e9cfc6;padding:9px 17px;border-radius:18px 22px 17px 24px;background:#fff7ef;rotate:-1deg}
-#area:hover{border-color:var(--red)}
+.mode{font:700 21px Caveat,cursive;color:var(--red);border:1px solid #e9cfc6;padding:9px 17px;border-radius:18px 22px 17px 24px;background:#fff7ef;rotate:-1deg}
+.location{position:relative}
+#area{display:flex;align-items:center;gap:11px;text-align:left;min-width:166px;padding:6px 13px 6px 8px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 4px #6e322009;color:var(--ink);font-size:16px;font-weight:700;line-height:1.05}
+#area .pin{padding:8px;width:38px;height:38px;color:var(--red);background:#ffebe3;border-radius:13px}
+#area .chevron{margin-left:auto}
+#ward-label{display:block;color:var(--red);font:700 19px/1.08 Caveat,cursive}
+#area:is(:hover,[aria-expanded=true]){border-color:#df9687}
+#area[aria-expanded=true] .chevron{rotate:180deg}
+.topbar #ward-picker{top:calc(100% + 13px);left:auto;right:0;transform:none;width:min(315px,92vw);padding:18px}
+#ward-picker button{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;font-weight:600;border-radius:14px}
+#ward-48{margin:12px 0 4px;padding:12px;border:1px solid var(--line)}
+#ward-48 small{display:block;font-weight:400}
+#ward-48 .check{display:grid;place-items:center;width:22px;height:22px;border:1px solid #d3beb3;border-radius:50%}
+#ward-48[aria-pressed=true] .check{color:white;background:var(--red);border-color:var(--red)}
+#ward-48[aria-pressed=true] .check:before{content:"✓"}
+#other-ward{padding:12px;color:var(--muted)}
+#ward-picker button:is(:hover,[aria-pressed=true]){background:#fff0e9;color:var(--red)}
 .panel{position:absolute;border-radius:22px;padding:22px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 38px #4b25151a;width:min(360px,92vw)}
 .topbar .panel{top:calc(100% + 7px);left:50%;transform:translateX(-50%);max-height:calc(100svh - 174px);overflow:auto}
 .panel b{font:700 25px Caveat,cursive;color:var(--red)}
@@ -45,21 +60,29 @@ a{color:inherit}
 .dev .panel button:hover,.dev [aria-pressed=true]{background:#fff0e9}
 .dev [aria-pressed=true]:after{content:"✓";float:right;color:var(--red)}
 .dev .panel a{background:var(--red);color:white}
-@media(prefers-reduced-motion:no-preference){
-  #links span:after,.secondary:after,.browse:after{transition:clip-path .24s ease}
-  .brand svg,.tile{transition:rotate .22s,translate .22s}
-  .brand:hover svg{rotate:5deg}
-}
+#links span:after,.secondary:after,.browse:after{transition:clip-path .26s ease-out}
+#area .chevron{transition:rotate .18s ease-out}
+.brand svg,.tile{transition:rotate .22s,translate .22s}
+.brand:hover svg{rotate:5deg}
 @media(max-width:930px){
   .bar{height:68px;width:94%;gap:10px}
   .bar .menu{display:grid;place-items:center;order:3;width:40px;height:44px}
   #links{display:none;top:100%;padding:6px;background:#fcfaf5;width:100%;justify-content:center;gap:24px;border-bottom:1px solid var(--line)}
   .expanded #links{display:flex}.expanded .panel{top:calc(100% + 62px)}
-  #area,.mode{margin-left:auto;font-size:18px;padding:8px}
+  .location{margin-left:auto;position:static}
+  .topbar #ward-picker{right:3vw;top:calc(100% + 6px)}
+  .mode{margin-left:auto;font-size:18px;padding:8px}
   .brand{font-size:21px;gap:4px}.brand svg{width:32px}
 }
 @media(max-width:480px){
   .bar{gap:4px}.bar .menu{width:32px}.brand{font-size:19px}
-  #area,.mode{max-width:40vw;line-height:1;font-size:17px;padding:7px}
+  #area{gap:5px;min-width:0;padding:5px 8px;font-size:14px;border-radius:14px}
+  #area .pin{width:30px;height:30px;padding:5px;border-radius:10px}
+  #ward-label{font-size:17px}
+  .mode{max-width:40vw;line-height:1;font-size:17px;padding:7px}
   .dev{bottom:12px;left:12px}
+}
+@media(max-width:355px){
+  #area .pin{display:none}
+  .brand{font-size:17px}
 }
