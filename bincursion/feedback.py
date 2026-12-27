@@ -4,11 +4,14 @@ Privacy rules enforced in code:
 - Never stores raw user search queries, user identities, GPS coordinates or photos.
 - Only accepts structured ward code, report type, rule ID / stream, reason code and short note.
 - Deduplicates identical submissions within a short window to survive Streamlit reruns cleanly.
+- Restricts steward queue reads and status updates behind a server-checked passcode.
 """
 
 from __future__ import annotations
 
 import hashlib
+import hmac
+import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 DEFAULT_DB = Path(__file__).resolve().parents[1] / "data" / "feedback.db"
+DEFAULT_LOCAL_STEWARD_CODE = "WARD48-STEWARD"
 
 VALID_REPORT_TYPES = {"resident_flag", "worker_missort", "unknown_item"}
 VALID_REASONS = {
@@ -27,6 +31,18 @@ VALID_REASONS = {
     "hazard_concern",
 }
 VALID_STATUSES = {"open", "reviewed", "resolved"}
+
+
+def steward_passcode() -> str:
+    """Return the configured steward passcode from environment or local prototype default."""
+    return os.getenv("BINCURSION_STEWARD_CODE", DEFAULT_LOCAL_STEWARD_CODE).strip() or DEFAULT_LOCAL_STEWARD_CODE
+
+
+def verify_steward_passcode(candidate: str | None) -> bool:
+    """Constant-time server-side check for restricted steward queue access."""
+    if not isinstance(candidate, str) or not candidate.strip():
+        return False
+    return hmac.compare_digest(candidate.strip(), steward_passcode())
 
 
 def _connect(db_path: Path | str = DEFAULT_DB) -> sqlite3.Connection:
@@ -46,10 +62,17 @@ def _connect(db_path: Path | str = DEFAULT_DB) -> sqlite3.Connection:
             reason TEXT NOT NULL,
             note TEXT NOT NULL,
             status TEXT NOT NULL DEFAULT 'open',
-            dedupe_key TEXT NOT NULL
+            dedupe_key TEXT NOT NULL,
+            resolution_note TEXT NOT NULL DEFAULT '',
+            updated_at TEXT NOT NULL DEFAULT ''
         )
         """
     )
+    cols = {row["name"] for row in conn.execute("PRAGMA table_info(feedback_reports)").fetchall()}
+    if "resolution_note" not in cols:
+        conn.execute("ALTER TABLE feedback_reports ADD COLUMN resolution_note TEXT NOT NULL DEFAULT ''")
+    if "updated_at" not in cols:
+        conn.execute("ALTER TABLE feedback_reports ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''")
     conn.commit()
     return conn
 
@@ -77,6 +100,7 @@ def submit_report(
     cleaned_stream = str(stream or "Unknown").strip()[:24] or "Unknown"
     cleaned_note = " ".join(str(note or "").split())[:240]
     now = datetime.now(timezone.utc)
+    now_iso = now.isoformat(timespec="seconds")
     bucket = now.strftime("%Y-%m-%dT%H")
     dedupe_key = hashlib.sha256(
         f"{bucket}|{cleaned_ward}|{report_type}|{cleaned_rule}|{reason}|{cleaned_note.lower()}".encode("utf-8")
@@ -97,11 +121,11 @@ def submit_report(
         cur = conn.execute(
             """
             INSERT INTO feedback_reports
-                (created_at, ward, report_type, rule_id, stream, reason, note, status, dedupe_key)
-            VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?)
+                (created_at, ward, report_type, rule_id, stream, reason, note, status, dedupe_key, resolution_note, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'open', ?, '', ?)
             """,
             (
-                now.isoformat(timespec="seconds"),
+                now_iso,
                 cleaned_ward,
                 report_type,
                 cleaned_rule,
@@ -109,26 +133,41 @@ def submit_report(
                 reason,
                 cleaned_note,
                 dedupe_key,
+                now_iso,
             ),
         )
         conn.commit()
         return {
             "id": cur.lastrowid,
             "status": "open",
-            "created_at": now.isoformat(timespec="seconds"),
+            "created_at": now_iso,
             "duplicate": False,
         }
 
 
-def update_report_status(report_id: int, status: str, db_path: Path | str = DEFAULT_DB) -> bool:
-    """Update a steward review item status."""
+def update_report_status(
+    report_id: int,
+    status: str,
+    db_path: Path | str = DEFAULT_DB,
+    *,
+    resolution_note: str | None = None,
+) -> bool:
+    """Update a steward review item status and optional resolution note."""
     if status not in VALID_STATUSES:
         raise ValueError(f"Unsupported status: {status}")
+    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
     with _connect(db_path) as conn:
-        cur = conn.execute(
-            "UPDATE feedback_reports SET status = ? WHERE id = ?",
-            (status, int(report_id)),
-        )
+        if resolution_note is None:
+            cur = conn.execute(
+                "UPDATE feedback_reports SET status = ?, updated_at = ? WHERE id = ?",
+                (status, now_iso, int(report_id)),
+            )
+        else:
+            cleaned = " ".join(str(resolution_note).split())[:240]
+            cur = conn.execute(
+                "UPDATE feedback_reports SET status = ?, resolution_note = ?, updated_at = ? WHERE id = ?",
+                (status, cleaned, now_iso, int(report_id)),
+            )
         conn.commit()
         return cur.rowcount > 0
 
@@ -138,17 +177,32 @@ def load_reports_df(db_path: Path | str = DEFAULT_DB, status: str | None = None)
     with _connect(db_path) as conn:
         if status and status in VALID_STATUSES:
             rows = conn.execute(
-                "SELECT id, created_at, ward, report_type, rule_id, stream, reason, note, status "
+                "SELECT id, created_at, ward, report_type, rule_id, stream, reason, note, status, resolution_note, updated_at "
                 "FROM feedback_reports WHERE status = ? ORDER BY id DESC",
                 (status,),
             ).fetchall()
         else:
             rows = conn.execute(
-                "SELECT id, created_at, ward, report_type, rule_id, stream, reason, note, status "
+                "SELECT id, created_at, ward, report_type, rule_id, stream, reason, note, status, resolution_note, updated_at "
                 "FROM feedback_reports ORDER BY id DESC"
             ).fetchall()
-    columns = ["id", "created_at", "ward", "report_type", "rule_id", "stream", "reason", "note", "status"]
+    columns = [
+        "id", "created_at", "ward", "report_type", "rule_id", "stream",
+        "reason", "note", "status", "resolution_note", "updated_at",
+    ]
     return pd.DataFrame([dict(r) for r in rows], columns=columns)
+
+
+def load_reports_records(
+    db_path: Path | str = DEFAULT_DB,
+    status: str | None = None,
+    limit: int = 50,
+) -> list[dict]:
+    """Return sanitized review queue records via Pandas for restricted steward rendering."""
+    df = load_reports_df(db_path, status=status)
+    if df.empty:
+        return []
+    return df.head(max(1, int(limit))).to_dict(orient="records")
 
 
 def feedback_summary(db_path: Path | str = DEFAULT_DB) -> dict[str, int]:

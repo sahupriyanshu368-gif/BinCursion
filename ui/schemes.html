@@ -88,5 +88,47 @@
     </div>
   </section>
 
+  <section class="steward-band" id="steward-review" aria-labelledby="steward-heading">
+    <div class="sc-inner">
+      <div class="steward-card">
+        <div class="steward-head">
+          <div>
+            <span class="fb-eyebrow">Restricted Steward Review</span>
+            <h2 id="steward-heading">Ward 48 Steward Queue</h2>
+            <p>Review anonymous resident flags and sanitation worker mis-sort reports, update review status, and record a short resolution note. Passcode verification runs on the server.</p>
+          </div>
+          <button type="button" class="st-lock-btn" id="st-lock" hidden>Lock queue</button>
+        </div>
+
+        <form class="st-auth-form" id="st-auth-form">
+          <label for="st-passcode">Steward passcode
+            <input type="password" id="st-passcode" maxlength="64" autocomplete="off" placeholder="Enter Ward 48 steward passcode">
+          </label>
+          <button type="submit" class="st-unlock-btn">Unlock review queue →</button>
+        </form>
+        <div class="st-notice" id="st-notice" aria-live="polite"></div>
+
+        <div class="st-workbench" id="st-workbench" hidden>
+          <div class="st-kpis">
+            <div><strong id="st-k-total">0</strong><span>Total</span></div>
+            <div><strong id="st-k-open">0</strong><span>Open</span></div>
+            <div><strong id="st-k-reviewed">0</strong><span>Reviewed</span></div>
+            <div><strong id="st-k-resolved">0</strong><span>Resolved</span></div>
+            <div><strong id="st-k-worker">0</strong><span>Worker mis-sorts</span></div>
+          </div>
+
+          <div class="st-filters" id="st-filters" role="group" aria-label="Filter reports by status">
+            <button type="button" class="st-filter-btn" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="st-filter-btn" data-filter="open" aria-pressed="false">Open</button>
+            <button type="button" class="st-filter-btn" data-filter="reviewed" aria-pressed="false">Reviewed</button>
+            <button type="button" class="st-filter-btn" data-filter="resolved" aria-pressed="false">Resolved</button>
+          </div>
+
+          <div class="st-queue" id="st-queue" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <script type="application/json" id="schemes-civic-data">{{civic_json}}</script>
 </div>

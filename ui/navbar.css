@@ -10,8 +10,8 @@ button,a{touch-action:manipulation}
 button{border:0;background:none;cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:3px solid #be493a;outline-offset:4px}
-.topbar{position:sticky;top:0;z-index:20;background:#fcfaf5;border-bottom:1px solid #46251a12}
-.topbar.scrolled{background:#fcfaf5de;backdrop-filter:blur(18px)}
+.topbar{position:sticky;top:0;z-index:20;background:#fcfaf5;border-bottom:1px solid #46251a12;transition:background-color var(--dur-base,280ms) var(--ease-out,ease-out),box-shadow var(--dur-base,280ms) var(--ease-out,ease-out),border-color var(--dur-base,280ms) var(--ease-out,ease-out)}
+.topbar.scrolled{background:#fcfaf5e6;backdrop-filter:blur(18px);box-shadow:0 8px 24px #4b25150d}
 .bar,.brand,#links,#links button,.dev>button{display:flex;align-items:center}
 .bar{width:min(90%,1580px);margin:auto;height:80px;justify-content:space-between}
 .brand{font:900 25px 'DM Sans',sans-serif;letter-spacing:-.065em;gap:8px;text-decoration:none}
@@ -30,7 +30,8 @@ a{color:inherit}
 .bar .menu{display:none}
 .mode{font:700 21px Caveat,cursive;color:var(--red);border:1px solid #e9cfc6;padding:9px 17px;border-radius:18px 22px 17px 24px;background:#fff7ef;rotate:-1deg}
 .location{position:relative}
-#area{display:flex;align-items:center;gap:11px;text-align:left;min-width:166px;padding:6px 13px 6px 8px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 4px #6e322009;color:var(--ink);font-size:16px;font-weight:700;line-height:1.05}
+#area{display:flex;align-items:center;gap:11px;text-align:left;min-width:166px;padding:6px 13px 6px 8px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 4px #6e322009;color:var(--ink);font-size:16px;font-weight:700;line-height:1.05;transition:border-color var(--dur-base,280ms) var(--ease-out,ease-out),box-shadow var(--dur-base,280ms) var(--ease-out,ease-out),transform var(--dur-fast,180ms) var(--ease-out,ease-out)}
+#area:active{transform:scale(.975)}
 #area .pin{padding:8px;width:38px;height:38px;color:var(--red);background:#ffebe3;border-radius:13px}
 #area .chevron{margin-left:auto}
 #ward-label{display:block;color:var(--red);font:700 19px/1.08 Caveat,cursive}
@@ -52,12 +53,14 @@ a{color:inherit}
 .panel dt{font-weight:700}.panel dd{margin:0;color:var(--muted)}
 .panel small{font-size:15px;color:var(--muted)}
 .dev{position:fixed;bottom:18px;left:18px;z-index:30;margin:0}
-.dev .dev-open{display:inline-flex;align-items:center;gap:8px;background:#302522;color:white;text-decoration:none;font:600 14px 'DM Sans',sans-serif;border-radius:16px;min-height:42px;padding:0 16px;box-shadow:0 4px 13px #35201e1f;transition:background-color .18s ease-out,transform .16s ease-out}
-.dev .dev-open:hover{background:var(--red);transform:translateY(-2px)}
-#links span:after,.secondary:after,.browse:after{transition:clip-path .26s ease-out}
-#area .chevron{transition:rotate .18s ease-out}
-.brand svg,.tile{transition:rotate .22s,translate .22s}
-.brand:hover svg{rotate:5deg}
+.dev .dev-open{display:inline-flex;align-items:center;gap:8px;background:#302522;color:white;text-decoration:none;font:600 14px 'DM Sans',sans-serif;border-radius:16px;min-height:42px;padding:0 16px;box-shadow:0 4px 13px #35201e1f;transition:background-color var(--dur-base,280ms) var(--ease-out,ease-out),transform var(--dur-base,280ms) var(--ease-out,ease-out)}
+@media (hover:hover) and (pointer:fine){.dev .dev-open:hover{background:var(--red);transform:translateY(-2px)}}
+.dev .dev-open:active{transform:scale(.975)}
+#links :is(a,button){transition:color var(--dur-base,280ms) var(--ease-out,ease-out)}
+#links span:after,.secondary:after,.browse:after{transition:clip-path 340ms var(--ease-out,cubic-bezier(0.23,1,0.32,1))}
+#area .chevron{transition:rotate 280ms var(--ease-out,cubic-bezier(0.23,1,0.32,1))}
+.brand svg,.tile{transition:rotate 320ms var(--ease-out,cubic-bezier(0.23,1,0.32,1)),translate 320ms var(--ease-out,cubic-bezier(0.23,1,0.32,1))}
+@media (hover:hover) and (pointer:fine){.brand:hover svg{rotate:5deg}}
 @media(max-width:930px){
   .bar{height:68px;width:94%;gap:10px}
   .bar .menu{display:grid;place-items:center;order:3;width:40px;height:44px}

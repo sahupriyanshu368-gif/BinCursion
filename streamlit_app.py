@@ -10,7 +10,13 @@ from bincursion.catalog import catalog_for
 from bincursion.civic_data import civic_payload
 from bincursion.design_system import design_system_payload
 from bincursion.evaluation import run_ward48_audit
-from bincursion.feedback import feedback_summary, submit_report
+from bincursion.feedback import (
+    feedback_summary,
+    load_reports_records,
+    submit_report,
+    update_report_status,
+    verify_steward_passcode,
+)
 from bincursion.locality import resolve_locality
 from bincursion.lookup import response
 from ui.components import catalog_view
@@ -139,7 +145,7 @@ def screen(name):
     if name == "components":
         body = body.replace("{{design_system_json}}", design_system_payload_json())
         css_files = ["tokens.css", "transition.css", "components.css"]
-        js_files = ["transition.js", "navbar.js", "components.js"]
+        js_files = ["motion.js", "transition.js", "navbar.js", "components.js"]
         return st.components.v2.component(
             f"bincursion_{name}",
             html='<div class="shell">' + transition_html(mark) + body + "</div>",
@@ -149,7 +155,7 @@ def screen(name):
     header = asset("navbar.html").replace("{{mark}}", mark)
     footer = asset("footer.html").replace("{{mark}}", mark)
     css_files = ["tokens.css", "navbar.css", "transition.css", name + ".css"]
-    js_files = ["transition.js", "navbar.js", name + ".js"]
+    js_files = ["motion.js", "transition.js", "navbar.js", name + ".js"]
     if name in {"guide", "bins"}:
         js_files.append("models.js")
     if name == "guide":
@@ -208,24 +214,74 @@ def map_response(event):
     }
 
 
-def schemes_response(event):
-    result = {"summary": feedback_summary()}
-    if not isinstance(event, dict) or not event.get("report_type"):
-        return result
-    try:
-        record = submit_report(
-            ward=event.get("ward", "48"),
-            report_type=event.get("report_type"),
-            reason=event.get("reason", "recurring_missort"),
-            rule_id=event.get("rule_id", "UNSPECIFIED"),
-            stream=event.get("stream", "Unknown"),
-            note=event.get("note", ""),
-        )
-        result["seq"] = event.get("seq")
-        result["submitted"] = record
-        result["summary"] = feedback_summary()
-    except ValueError:
-        pass
+def schemes_response(event, *, session=None, db_path=None):
+    store = session if session is not None else st.session_state
+    db_kwargs = {"db_path": db_path} if db_path is not None else {}
+    authorized = bool(store.get("steward_authorized"))
+    status_filter = store.get("steward_filter", "all")
+    result = {
+        "summary": feedback_summary(**db_kwargs),
+        "steward": {"authorized": authorized, "filter": status_filter},
+    }
+    if isinstance(event, dict):
+        action = event.get("action")
+        if "seq" in event:
+            result["seq"] = event.get("seq")
+        if action == "steward_auth":
+            if verify_steward_passcode(event.get("passcode")):
+                store["steward_authorized"] = True
+                authorized = True
+                result["steward"]["authorized"] = True
+                result["steward"]["message"] = "Steward review queue unlocked."
+            else:
+                store["steward_authorized"] = False
+                authorized = False
+                result["steward"]["authorized"] = False
+                result["steward"]["error"] = "Passcode not recognised. Check BINCURSION_STEWARD_CODE."
+        elif action == "steward_lock":
+            store["steward_authorized"] = False
+            authorized = False
+            result["steward"]["authorized"] = False
+            result["steward"]["message"] = "Steward review queue locked."
+        elif action == "steward_filter" and authorized:
+            requested = event.get("status", "all")
+            status_filter = requested if requested in {"all", "open", "reviewed", "resolved"} else "all"
+            store["steward_filter"] = status_filter
+            result["steward"]["filter"] = status_filter
+        elif action == "steward_update" and authorized:
+            try:
+                updated = update_report_status(
+                    int(event.get("report_id")),
+                    event.get("status"),
+                    resolution_note=event.get("resolution_note", ""),
+                    **db_kwargs,
+                )
+                result["steward"]["updated"] = updated
+                result["steward"]["message"] = (
+                    f"Report #{int(event.get('report_id'))} updated to {event.get('status')}."
+                    if updated
+                    else "Report not found."
+                )
+            except (TypeError, ValueError):
+                result["steward"]["error"] = "Could not update report status."
+        elif event.get("report_type"):
+            try:
+                record = submit_report(
+                    ward=event.get("ward", "48"),
+                    report_type=event.get("report_type"),
+                    reason=event.get("reason", "recurring_missort"),
+                    rule_id=event.get("rule_id", "UNSPECIFIED"),
+                    stream=event.get("stream", "Unknown"),
+                    note=event.get("note", ""),
+                    **db_kwargs,
+                )
+                result["submitted"] = record
+            except ValueError:
+                pass
+    result["summary"] = feedback_summary(**db_kwargs)
+    if authorized:
+        active_status = None if status_filter == "all" else status_filter
+        result["steward"]["reports"] = load_reports_records(status=active_status, **db_kwargs)
     return result
 
 

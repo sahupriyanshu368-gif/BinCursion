@@ -21,11 +21,6 @@ function setupHomeCivic(parentElement) {
   const rankings = civic.rankings || {}
   const wards = civic.wards || []
 
-  let gsapLib = null
-  import("https://esm.sh/gsap@3.12.5")
-    .then(mod => { gsapLib = mod.gsap || mod.default || null })
-    .catch(() => {})
-
   function renderYear(year) {
     const data = rankings[year]
     if (!data || !grid) return
@@ -55,12 +50,8 @@ function setupHomeCivic(parentElement) {
       cards.push(card)
       grid.append(card)
     }
-    if (gsapLib && cards.length) {
-      gsapLib.fromTo(
-        cards,
-        { opacity: 0, y: 14, scale: 0.985 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.36, stagger: 0.055, ease: "power3.out", clearProps: "transform" }
-      )
+    if (typeof bcAnimateSwap === "function" && cards.length) {
+      bcAnimateSwap(cards, { y: 16, duration: 0.48, stagger: 0.06 })
     }
   }
 

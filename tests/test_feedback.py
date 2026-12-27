@@ -1,10 +1,13 @@
 import pytest
 
 from bincursion.feedback import (
+    DEFAULT_LOCAL_STEWARD_CODE,
     feedback_summary,
     load_reports_df,
+    load_reports_records,
     submit_report,
     update_report_status,
+    verify_steward_passcode,
 )
 
 
@@ -55,3 +58,34 @@ def test_feedback_validation_rejects_invalid_types_and_reasons(tmp_path):
         submit_report(ward="48", report_type="resident_flag", reason="bad_reason", db_path=db)
     with pytest.raises(ValueError):
         update_report_status(1, "invalid_status", db_path=db)
+
+
+def test_steward_passcode_and_resolution_note(tmp_path, monkeypatch):
+    db = tmp_path / "feedback.db"
+    assert verify_steward_passcode(DEFAULT_LOCAL_STEWARD_CODE) is True
+    assert verify_steward_passcode("wrong-code") is False
+    assert verify_steward_passcode("") is False
+
+    monkeypatch.setenv("BINCURSION_STEWARD_CODE", "CUSTOM-99")
+    assert verify_steward_passcode("CUSTOM-99") is True
+    assert verify_steward_passcode(DEFAULT_LOCAL_STEWARD_CODE) is False
+
+    rec = submit_report(
+        ward="48",
+        report_type="resident_flag",
+        reason="unclear_prep",
+        rule_id="BC-W074",
+        stream="Dry",
+        note="Clarify dry cardboard oil check",
+        db_path=db,
+    )
+    assert update_report_status(
+        rec["id"],
+        "reviewed",
+        db_path=db,
+        resolution_note="Verified against SWM Rules 2026 p. 81",
+    ) is True
+    rows = load_reports_records(db, status="reviewed")
+    assert len(rows) == 1
+    assert rows[0]["resolution_note"] == "Verified against SWM Rules 2026 p. 81"
+    assert rows[0]["updated_at"]

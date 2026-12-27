@@ -212,7 +212,7 @@ SURFACE_BACKGROUNDS: tuple[dict[str, str], ...] = (
     },
     {
         "id": "BC-BG-02",
-        "name": "Infirals Perforated Dashed Dossier",
+        "name": "Perforated Dashed Dossier",
         "selector": ".ticket-card / .dossier-box",
         "css_note": "#fffdfa surface with 1.5px dashed rgba(41,33,30,0.24) border",
         "used_on": "/rankings, /map, /schemes, /articles",

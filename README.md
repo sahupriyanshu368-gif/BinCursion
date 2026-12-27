@@ -32,7 +32,7 @@ A verified category and a local collection arrangement answer different question
 | [Bin studio](http://localhost:3016/bins?stream=Special%20care) | Rotate the selected bin, adjust the lid angle and filter the catalog by category. |
 | [Map](http://localhost:3016/map) | Explore Bhopal and check which areas have local guidance. Only Ward 48 has an active catalog. |
 | [Rankings](http://localhost:3016/rankings) | Compare saved cleanliness rankings for 2023, 2024–25 and 2025–26. |
-| [Schemes](http://localhost:3016/schemes) | Read about four initiatives or submit a report as a resident or sanitation worker. |
+| [Schemes](http://localhost:3016/schemes) | Read about four initiatives, submit an anonymous resident or worker report, or unlock the restricted steward review queue. |
 | [Articles](http://localhost:3016/articles) | Read six guides, compare 11 platforms and open the [Ward 48 search audit](http://localhost:3016/articles?view=checks). |
 | [Components](http://localhost:3016/component) | Inspect the interface components, type and colours used across the app. |
 
@@ -63,7 +63,7 @@ python -m venv .venv
 
 The local lookup uses Streamlit and RapidFuzz, pinned in [requirements.txt](requirements.txt). A network connection loads [Three.js](https://threejs.org/) from esm.sh, along with web fonts, icons, animation libraries and map tiles. If WebGL or Three.js is unavailable, the guide keeps the lookup, static previews, vehicle descriptions and category buttons available.
 
-Reports are saved locally in `data/feedback.db`, a SQLite file excluded from Git. A note can contain up to 240 characters. Avoid personal details. The app suppresses duplicate submissions within the same UTC hour.
+Reports are saved locally in `data/feedback.db`, a SQLite file excluded from Git. A note can contain up to 240 characters. Avoid personal details. The app suppresses duplicate submissions within the same UTC hour. To review and resolve reports on the Schemes page, enter the server-checked steward passcode configured via `BINCURSION_STEWARD_CODE` (local prototype default: `WARD48-STEWARD`).
 
 Open [BinCursion](http://localhost:3016/) in your browser. On macOS or Linux, use `python3` to create the environment and `.venv/bin/python` for the remaining commands. Stop the server with Ctrl+C.
 
@@ -113,7 +113,7 @@ Run the audit independently from the project root.
 .\.venv\Scripts\python.exe -c "from bincursion.evaluation import run_ward48_audit; print(run_ward48_audit())"
 ```
 
-On 27 December 2026, **282 automated tests** and all four Chromium walkthroughs passed locally. In the separate catalog audit, the expected rule appeared in the suggestions for **169 of 169** catalog descriptions. All **24** additional checks passed, including seven queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
+On 27 December 2026, **286 automated tests** and all five Chromium walkthroughs passed locally. In the separate catalog audit, the expected rule appeared in the suggestions for **169 of 169** catalog descriptions. All **24** additional checks passed, including seven queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
 
 ### Ward 48 scenario evaluation
 
@@ -156,7 +156,7 @@ The 26 December pilot returned the expected category in 16 cases and **Unknown**
 - Coverage is limited to Ward 48. Collection schedules and item-specific handover locations still need local verification.
 - The interface is in English. Hindi and Hinglish support covers selected search terms. Each description represents a specific condition.
 - The 224-case evaluation measures exact descriptions. More varied household phrasing and real-world sorting outcomes still need field testing.
-- Residents and sanitation workers can submit reports on the Schemes page. A restricted review interface is pending. Optional photo identification would suggest an item name for confirmation.
+- Residents and sanitation workers can submit anonymous reports on the Schemes page, and stewards can filter and resolve them behind a server-checked passcode. Optional photo identification to suggest an item name for confirmation remains pending.
 - Public deployment and a signed-out mobile check are scheduled for the final phase.
 
 ## Sources
@@ -167,7 +167,7 @@ The 26 December pilot returned the expected category in 16 cases and **Unknown**
 
 ## AI assistance and external contributions
 
-The [Infirals Creators section](https://github.com/codeonoto/infiralsV5/tree/codex/oracle-production) inspired the handwritten accents and paper cards. BinCursion uses its own [SVG mark](ui/mark.svg), Google Fonts and Phosphor icons via jsDelivr.
+BinCursion uses its own [SVG mark](ui/mark.svg), Google Fonts and Phosphor icons via jsDelivr.
 
 The yellow two-compartment van takes its proportions and colour from a [Bhopal collection vehicle photographed by Dainik Bhaskar](https://www.bhaskar.com/local/mp/bhopal/news/now-two-answers-will-have-to-be-given-while-giving-garbage-you-will-also-be-able-to-see-the-live-location-of-the-vehicle-129628377.html). The app renders its own 3D model and uses a still from that model as a fallback. The Hindi labels use [Mukta by Ek Type](https://fontsource.org/fonts/mukta), bundled under the [SIL Open Font License](static/fonts/Mukta-OFL.txt).
 

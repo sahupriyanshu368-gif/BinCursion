@@ -372,7 +372,7 @@ function initDesignSystem(root) {
       },
       {
         id: "BC-CARD-03",
-        name: "Infirals Perforated Satellite Ticket",
+        name: "Perforated Satellite Ticket",
         source: "ui/rankings.css & ui/sections.css",
         searchText: "rankings esports satellite ticket perforated",
         build(stage) {

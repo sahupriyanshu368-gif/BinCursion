@@ -55,6 +55,9 @@ function renderPage({ parentElement }) {
       `<a class="reader-cta" href="/" target="_self">Test in Ward 48 search ↑</a>`
 
     readerWrap.append(top, h2, p, ul, foot)
+    if (typeof bcAnimateSwap === "function") {
+      bcAnimateSwap(readerWrap.children, { y: 12, duration: 0.42, stagger: 0.04 })
+    }
   }
 
   function renderList() {
@@ -165,13 +168,16 @@ function renderPage({ parentElement }) {
     }
   }
 
-  function selectMode(active) {
+  function selectMode(active, animate = false) {
     for (const btn of modeBtns) {
       const selected = btn === active
       const panel = find("#art-" + btn.dataset.mode + "-panel")
       btn.setAttribute("aria-selected", String(selected))
       btn.tabIndex = selected ? 0 : -1
       panel.hidden = !selected
+      if (selected && animate && typeof bcAnimateSwap === "function") {
+        bcAnimateSwap(panel, { y: 14, duration: 0.44 })
+      }
     }
   }
   modeBtns.forEach((btn, index) => {
@@ -180,14 +186,14 @@ function renderPage({ parentElement }) {
     btn.setAttribute("aria-controls", panel.id)
     panel.setAttribute("role", "tabpanel")
     panel.setAttribute("aria-labelledby", btn.id)
-    btn.onclick = () => selectMode(btn)
+    btn.onclick = () => selectMode(btn, true)
     btn.onkeydown = event => {
       const last = modeBtns.length - 1
       const keys = {ArrowLeft:index ? index-1 : last, ArrowRight:index === last ? 0 : index+1, Home:0, End:last}
       if (!Object.hasOwn(keys, event.key)) return
       event.preventDefault()
       const next = modeBtns[keys[event.key]]
-      selectMode(next)
+      selectMode(next, true)
       next.focus()
     }
   })

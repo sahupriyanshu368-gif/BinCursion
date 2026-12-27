@@ -16,11 +16,6 @@ function renderPage({ parentElement }) {
   const bhopalNote = find("#rk-bhopal-note")
   const list = find("#rk-list")
 
-  let gsapLib = null
-  import("https://esm.sh/gsap@3.12.5")
-    .then(mod => { gsapLib = mod.gsap || mod.default || null })
-    .catch(() => {})
-
   const AWARD_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9 13.5 7 22l5-2.5L17 22l-2-8.5"/></svg>'
 
   function buildTicket(row) {
@@ -112,12 +107,8 @@ function renderPage({ parentElement }) {
       cards.push(card)
       list.append(card)
     }
-    if (gsapLib && cards.length) {
-      gsapLib.fromTo(
-        cards,
-        { opacity: 0, y: 18, scale: 0.985 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.42, stagger: 0.045, ease: "power3.out", clearProps: "transform" }
-      )
+    if (typeof bcAnimateSwap === "function" && cards.length) {
+      bcAnimateSwap(cards, { y: 20, duration: 0.54, stagger: 0.055 })
     }
   }
 

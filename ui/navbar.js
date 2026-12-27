@@ -19,7 +19,9 @@ function setupBar(shell) {
   let active
   function close(restore = false) {
     if (!active) return
-    find("#" + active.dataset.panel).hidden = true
+    const panel = find("#" + active.dataset.panel)
+    if (typeof bcAnimatePanel === "function") bcAnimatePanel(panel, false)
+    else if (panel) panel.hidden = true
     active.setAttribute("aria-expanded", "false")
     if (restore) active.focus()
     active = null
@@ -40,7 +42,10 @@ function setupBar(shell) {
       if (!button.closest("#links")) toggleMenu(false)
       active = button
       button.setAttribute("aria-expanded", "true")
-      find("#" + button.dataset.panel).hidden = false
+      const panel = find("#" + button.dataset.panel)
+      const origin = button.dataset.panel === "ward-picker" ? "top right" : "top center"
+      if (typeof bcAnimatePanel === "function") bcAnimatePanel(panel, true, origin)
+      else if (panel) panel.hidden = false
     }
   })
   const signal = new AbortController()
@@ -68,6 +73,7 @@ export default function mount(component) {
   const shell = component.parentElement.querySelector(".shell")
   shell.listeners ??= setupBar(shell)
   if (typeof setupTransitions === "function") setupTransitions(shell)
+  if (typeof setupMotion === "function") setupMotion(shell)
   renderPage(component)
   return () => {
     if (!shell.isConnected) shell.listeners.abort()

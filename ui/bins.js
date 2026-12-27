@@ -169,6 +169,9 @@ function renderPage({ parentElement, data }) {
       card.append(visual, body)
       gallery.append(card)
     }
+    if (typeof bcAnimateSwap === "function") {
+      bcAnimateSwap(Array.from(gallery.children).slice(0, 18), { y: 16, duration: 0.46, stagger: 0.032 })
+    }
   }
 
   function renderStream(stream) {

@@ -170,5 +170,6 @@ function renderPage({ parentElement, data, setStateValue }) {
       }
       resolveOut.append(wrap)
     }
+    if (typeof bcAnimateSwap === "function") bcAnimateSwap(resolveOut, { y: 10, duration: 0.36 })
   }
 }

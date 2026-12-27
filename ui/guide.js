@@ -114,6 +114,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     make("strong", "Local handover", undefined, handover)
     handover.append("Ward 48 handover point and pickup time are unverified.")
     action("Search again", () => { clear(); search("") }, "reset-btn", card)
+    if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.44 })
   }
 
   function askCondition(prompt) {
@@ -126,6 +127,7 @@ function renderPage({ parentElement, data, setStateValue }) {
         answer, id: prompt.id, confirmed: answer === "yes"
       }), "option", choices).dataset.answer = answer
     }
+    if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.42 })
   }
 
   function clarify(match) {
@@ -136,6 +138,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     const actions = make("div", undefined, "clarify-actions", card)
     action("Yes, show guidance", () => send({ id: match.id, confirmed: true }), "primary", actions).focus()
     action("I’m not sure", () => { clear(); unknown() }, "option", actions)
+    if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.42 })
   }
 
   if (!state.ready) {
@@ -261,6 +264,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       })
     }
     action("Search again", () => { clear(); search("") }, "reset-btn", card)
+    if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.44 })
   } else if (state.query.trim()) {
     if (data.prompt) askCondition(data.prompt)
     else if (!data.matches.length) unknown(data.reason)
@@ -269,6 +273,9 @@ function renderPage({ parentElement, data, setStateValue }) {
       make("h2", "Choose your item", "result-heading")
       const list = make("div", undefined, "option-list")
       for (const match of data.matches) action(match.item, () => clarify(match), "option", list)
+      if (typeof bcAnimateSwap === "function") {
+        bcAnimateSwap(list.querySelectorAll(".option"), { y: 10, duration: 0.36, stagger: 0.05 })
+      }
     }
   } else {
     setActiveBin("")
