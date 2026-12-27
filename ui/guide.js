@@ -2,13 +2,16 @@ function renderPage({ parentElement, data, setStateValue }) {
   const find = selector => parentElement.querySelector(selector)
   const page = find(".page")
   const isHi = () => page.closest(".shell").dataset.lang==="hi"
-  const itemNames = new Map(JSON.parse(find("#catalog-data").textContent).map(row=>[row.id,row.hi]))
+  const catalog = JSON.parse(find("#catalog-data").textContent)
+  const itemNames = new Map(catalog.map(row=>[row.id,row.hi]))
   const prepHi = JSON.parse(find("#prep-hi").textContent)
   const localStep = text => isHi() ? prepHi[text] || "("+text+")" : text
   const hindiBins = {"Wet":"गीला","Dry":"सूखा","Sanitary":"सैनिटरी","Special care":"विशेष देखभाल"}
   const colors = {"Wet":"हरा डिब्बा","Dry":"नीला डिब्बा","Sanitary":"लाल डिब्बा","Special care":"काला डिब्बा"}
   const input = find("#search input")
   const results = find("#results")
+  const detail = find("#item-detail")
+  const detailCopy = find(".answer-copy")
   const intro = find("#intro")
   const area = find("#area")
   const stage = find(".hero-stage")
@@ -108,7 +111,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     if (stage) stage.dataset.active = category || ""
     state.selected = ""
     state.stopAutoTour?.()
-    if (category) state.finishIntro?.()
+    if (category && category!=="Unknown") state.finishIntro?.()
     syncBinAria()
     state.drawBins?.()
     if (stageNote) {
@@ -124,6 +127,8 @@ function renderPage({ parentElement, data, setStateValue }) {
     clearTimeout(state.timer)
     clearTimeout(state.loadingTimer)
     state.seq++
+    detail.hidden = true
+    detailCopy.replaceChildren()
     results.replaceChildren()
     setActiveBin("")
   }
@@ -179,7 +184,7 @@ function renderPage({ parentElement, data, setStateValue }) {
   }
 
   function search(query) {
-    if (state.ward !== "48") activateWard48()
+    if (state.ward !== "48") return
     input.value = query
     state.query = query
     if (query.trim().length >= 2) send()
@@ -224,9 +229,10 @@ function renderPage({ parentElement, data, setStateValue }) {
     appendHandoverBox(card, guidance?.handover_note, guidance?.bmc_portal_url)
 
     const foot = make("div", undefined, "result-foot", card)
-    action(t("res.search_again", "Search again"), () => { clear(); search("") }, "reset-btn", foot)
+    action(t("res.search_again", "Search again"), () => { clear(); search(""); find("#search").scrollIntoView({block:"center"}) }, "reset-btn", foot)
     const flagLink = make("a", t("res.flag_missing", "Flag missing item →"), "result-secondary-link", foot)
-    flagLink.href = "/schemes"
+    flagLink.href = "/schemes?issue=missing-item#report"
+    flagLink.textContent = isHi() ? "नई वस्तु जोड़ने का अनुरोध →" : "Request a new item →"
     flagLink.target = "_self"
 
     window.bcToast?.(isHi()?"नियम नहीं मिला। स्थानीय सफ़ाईकर्मी से पूछें।":"No verified rule matched. Check with your local collector.", {
@@ -236,6 +242,56 @@ function renderPage({ parentElement, data, setStateValue }) {
     })
 
     if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.44 })
+  }
+
+  function showAnswer(card) {
+    const category = data.category
+    const current = catalog.find(row => row.id === data.id)
+    const related = catalog.filter(row => row.category === category && row.id !== data.id)
+    related.sort((a,b)=>Number(b.group===current?.group)-Number(a.group===current?.group))
+    detail.hidden = false
+    detail.dataset.stream = STREAM_KEYS[category]
+    detailCopy.replaceChildren(card)
+    find(".answer-speech").textContent = CLOUD_LINES[category][isHi()?"hi":"en"]
+    const artwork = {Wet:"green",Dry:"blue",Sanitary:"red","Special care":"black"}
+    find(".answer-model img").src = "/app/static/bins/"+artwork[category]+".webp"
+    state.answerCategory = category
+    if (!state.answerStarted) {
+      state.answerStarted = true
+      modelScene(find(".answer-model canvas"),3.4,4.2,({scene,tools,draw})=>{
+        const bins = Object.fromEntries(Object.keys(artwork).map(key=>[key,buildBin(tools,scene,key)]))
+        state.redrawAnswer = draw
+        return () => {
+          const t = bcReducedMotion() ? 0 : performance.now()/1000
+          for(const [key,bin] of Object.entries(bins)) {
+            bin.root.visible = key === state.answerCategory
+            if (!bin.root.visible) continue
+            bin.root.position.y = -1.34 + Math.abs(Math.sin(t*2))*.10
+            bin.body.rotation.y = -.22 + .37*Math.sin(t*1.4)
+            bin.body.rotation.z = .035*Math.sin(t*2)
+            bin.lid.rotation.x = -.48 - .29*Math.sin(t*6)
+          }
+          return !bcReducedMotion() && !detail.hidden
+        }
+      })
+    }
+    state.redrawAnswer?.()
+    if (related.length) {
+      const nav = make("div",undefined,"answer-next",card)
+      make("strong",isHi()?"अगली वस्तु जाँचें":"Check another item",undefined,nav)
+      for (const row of related.slice(0,3)) {
+        action((isHi()?row.hi:row.item)+" →",()=>{
+          search(row.item)
+          input.focus({preventScroll:true})
+          find("#search").scrollIntoView({block:"center"})
+        },"next-item",nav)
+      }
+    }
+    if (state.answerId !== data.id || !state.translating) {
+      detail.focus({preventScroll:true})
+      detail.scrollIntoView({block:"start",behavior:"instant"})
+    }
+    state.answerId = data.id
   }
 
   function askCondition(prompt) {
@@ -302,6 +358,8 @@ function renderPage({ parentElement, data, setStateValue }) {
     const cloud = find("#bin-cloud")
     const cloudTag = cloud.querySelector(".bin-cloud-tag")
     const cloudText = cloud.querySelector(".bin-cloud-text")
+    const replay = find("#hero-replay")
+    const motion = find("#hero-motion")
     const toggleBanterBtn = find("#hero-toggle-banter")
     const labels = binTiles.map(tile => tile.querySelector(".bin-lbl-text"))
     const strings = JSON.parse(find("#i18n-data").textContent).strings
@@ -333,6 +391,9 @@ function renderPage({ parentElement, data, setStateValue }) {
       parentElement.querySelectorAll(".quick .sticker-lbl").forEach(lbl => {
         if (lbl.dataset[lang]) lbl.textContent = lbl.dataset[lang]
       })
+      motion.hidden = !bcDeviceMotion.matches
+      motion.setAttribute("aria-pressed", String(bcFullMotion))
+      motion.textContent = strings[lang][bcFullMotion ? "hero.motion_on" : "hero.motion_off"] || (bcFullMotion ? "Full motion: ON" : "Full motion: OFF")
       const key = banterPaused ? "hero.banter_off" : "hero.banter_on"
       toggleBanterBtn.querySelector(".banter-lbl").textContent = strings[lang][key]
       if (speaker !== -1) {
@@ -362,7 +423,11 @@ function renderPage({ parentElement, data, setStateValue }) {
       lang = event.detail.lang
       updateCopy()
       if(state.ward!=="48") intro.textContent=t("res.other_ward_msg")
-      if(state.refreshResult && results.querySelector(".result-card,.stage-panel")) state.refreshResult()
+      if(state.refreshResult && (!detail.hidden || results.querySelector(".result-card,.stage-panel"))) {
+        state.translating = true
+        state.refreshResult()
+        state.translating = false
+      }
       if (state.prompt && results.querySelector(".condition-check")) {
         results.replaceChildren()
         askCondition(state.prompt)
@@ -423,13 +488,29 @@ function renderPage({ parentElement, data, setStateValue }) {
       stopAutoTour()
       updateCopy()
       if (banterPaused) return
-      if (state.selected) speak(binTiles.findIndex(tile => tile.dataset.bin === state.selected))
-      else scheduleAutoTour(220)
+      // Turning chat on explicitly releases a pinned search result or manual bin.
+      // Its answer card remains independent of the hero.
+      const pinned = state.selected || stage.dataset.active
+      const start = binTiles.findIndex(tile => tile.dataset.bin === pinned)
+      state.selected = ""
+      stage.dataset.active = ""
+      syncBinAria()
+      stageNote.textContent = strings[lang]["hero.stage_note"]
+      if (start >= 0) tourStep = start
+      if (introDone) speak(tourStep++ % binTiles.length)
     }
 
     let heroVan3d = null
     let vanDriveActive = false
-    let vanStartAt = 0
+    let vanStartAt = 0, hiddenAt = 0
+    document.addEventListener("visibilitychange", () => {
+      if (!vanDriveActive) return
+      if (document.hidden) hiddenAt = performance.now()
+      else if (hiddenAt) {
+        vanStartAt += performance.now() - hiddenAt
+        hiddenAt = 0
+      }
+    }, {signal})
     const VAN_DURATION_MS = 4900
     let introDone = false
 
@@ -450,6 +531,37 @@ function renderPage({ parentElement, data, setStateValue }) {
     state.stopAutoTour = stopAutoTour
     state.scheduleAutoTour = scheduleAutoTour
     state.finishIntro = finishIntro
+
+    const dropAt = [0, 0, 0, 0]
+    function startDrive() {
+      if (signal.aborted || !heroVan3d) return
+      stopAutoTour()
+      state.selected = ""
+      stage.dataset.active = ""
+      syncBinAria()
+      stageNote.textContent = strings[lang]["hero.stage_note"]
+      introDone = false
+      tourStep = 0
+      dropAt.fill(0)
+      reveal.fill(0)
+      labels.forEach(label => { label.parentElement.style.opacity = "0" })
+      vanStartAt = performance.now()
+      hiddenAt = document.hidden ? vanStartAt : 0
+      stage.dataset.intro = "driving"
+      vanDriveActive = true
+      state.drawBins?.()
+    }
+    replay.onclick = startDrive
+    motion.onclick = () => {
+      bcSetFullMotion(shellNode, !bcFullMotion)
+      updateCopy()
+      if (bcFullMotion) startDrive()
+      else if (vanDriveActive) {
+        finishIntro()
+        scheduleAutoTour(550)
+      }
+    }
+    bcDeviceMotion.addEventListener("change", updateCopy, {signal})
 
     const canvasEl = find(".bin-shelf canvas")
     shellNode.heroReady = modelScene(canvasEl, 0, 4.55, ({T, scene, camera, tools, draw}) => {
@@ -490,7 +602,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       const muted = new T.Color("#68686b")
       let vanHalfWidth = 0
       let wheels = []
-      if (typeof buildBhopalVan === "function" && !introDone) {
+      if (typeof buildBhopalVan === "function") {
         const vehicle = buildBhopalVan({ T, scene, tools })
         heroVan3d = vehicle.van
         wheels = vehicle.wheels
@@ -509,13 +621,13 @@ function renderPage({ parentElement, data, setStateValue }) {
       colObs.observe(stage)
       signal.addEventListener("abort", () => colObs.disconnect(), { once: true })
 
-      const dropAt = [0, 0, 0, 0]
       const dropDuration = 520
 
-      function driveVan(now) {
-        const elapsed = now - vanStartAt
-        const progress = Math.min(1, elapsed / VAN_DURATION_MS)
-        const start = camera.right + vanHalfWidth
+      function driveVan(timestamp) {
+        // Keep real-time speed on slow GPUs. Only hidden tabs pause the clock.
+        const now = Math.max(0, (hiddenAt || timestamp) - vanStartAt)
+        const progress = Math.min(1, now / VAN_DURATION_MS)
+        const start = camera.right + vanHalfWidth * 0.72
         const distance = (start - camera.left + vanHalfWidth) * progress
         const vanX = start - distance
         heroVan3d.visible = true
@@ -608,7 +720,7 @@ function renderPage({ parentElement, data, setStateValue }) {
             talkBounce = Math.sin(spinProgress * Math.PI) * 0.08
             targetTilt = Math.sin(spinProgress * Math.PI) * 0.05
             moving = true
-          } else if (introDone) {
+          } else if (introDone && !bcReducedMotion()) {
             const phase = now * 0.00125 + i * 1.7
             targetYaw += Math.sin(phase) * 0.055
             targetTilt = Math.cos(phase) * 0.012
@@ -634,20 +746,18 @@ function renderPage({ parentElement, data, setStateValue }) {
         return moving
       }
     }).then(draw => {
-      if (signal.aborted || introDone) return
-      if (!draw || !heroVan3d || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (signal.aborted) return
+      replay.hidden = !draw || !heroVan3d
+      if (introDone) return
+      if (!draw || !heroVan3d || bcReducedMotion()) {
         finishIntro()
         if (!draw && !stage.dataset.active) stageNote.textContent = strings[lang]["hero.stage_note"]
-        if (!draw) scheduleAutoTour(550)
+        scheduleAutoTour(550)
         return
       }
       labels.forEach(label => { label.parentElement.style.opacity = "0" })
       shellNode.revealed.then(() => {
-        if (signal.aborted || introDone) return
-        vanStartAt = performance.now()
-        stage.dataset.intro = "driving"
-        vanDriveActive = true
-        state.drawBins?.()
+        if (!introDone) startDrive()
       })
     })
 
@@ -713,6 +823,14 @@ function renderPage({ parentElement, data, setStateValue }) {
         input.focus()
       }
     }
+    find("#search").addEventListener("keydown", event => {
+      const options = Array.from(results.querySelectorAll(".option-list button"))
+      if (event.key==="Escape") { clear(); input.focus(); return }
+      if (!options.length || !["ArrowDown","ArrowUp"].includes(event.key)) return
+      event.preventDefault()
+      const index = options.indexOf(event.target)
+      options[event.key==="ArrowDown" ? (index+1)%options.length : (index<=0?options.length:index)-1].focus()
+    })
     input.oninput = () => {
       clear()
       state.query = input.value
@@ -794,12 +912,12 @@ function renderPage({ parentElement, data, setStateValue }) {
     }
 
     const foot = make("div", undefined, "result-foot", card)
-    action(t("res.search_again", "Search again"), () => { clear(); search("") }, "reset-btn", foot)
+    action(t("res.search_again", "Search again"), () => { clear(); search(""); find("#search").scrollIntoView({block:"center"}) }, "reset-btn", foot)
     const studioLink = make("a", isHi()?"डिब्बा देखें →":`Browse ${data.category} bin in 3D →`, "result-secondary-link", foot)
     studioLink.href = "/bins?stream=" + encodeURIComponent(data.category)
     studioLink.target = "_self"
 
-    if (data.category === "Special care" || data.category === "Sanitary") {
+    if (!state.translating && (data.category === "Special care" || data.category === "Sanitary")) {
       window.bcToast?.(
         isHi()?localStep(g.do_not):data.category === "Special care"
           ? "Domestic hazardous item — keep dry and completely separate from kitchen bins."
@@ -808,7 +926,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       )
     }
 
-    if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.44 })
+    showAnswer(card)
   } else if (state.query.trim()) {
     if (data.prompt) askCondition(data.prompt)
     else if (!data.matches.length) unknown(data.reason, data.guidance)
@@ -818,7 +936,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       const header = make("div", undefined, "stage-header", panel)
       make("span", t("res.step1", "Step 1 of 2 · Choose match"), "stage-pill", header)
       action(t("res.clear", "Clear"), () => { clear(); search("") }, "stage-clear", header)
-      make("h2", t("res.choose_item", "Choose your item"), "result-heading", panel)
+      panel.classList.add("suggestion-menu")
       const list = make("div", undefined, "option-list", panel)
       for (const match of data.matches) action(isHi()?itemNames.get(match.id):match.item, () => clarify(match), "option", list)
       if (typeof bcAnimateSwap === "function") {

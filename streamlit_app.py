@@ -26,6 +26,7 @@ from bincursion.i18n import i18n_payload
 from bincursion.journey import handover_draft, journey_payload
 from bincursion.locality import resolve_locality
 from bincursion.lookup import response
+from bincursion.notifications import RECIPIENT, notify_report
 from bincursion.quiz import build_quiz_bank
 from bincursion.readiness import evaluate_readiness, readiness_payload
 from bincursion.sorter import PREP_HI, PRESET_BASKETS, sort_basket
@@ -183,11 +184,7 @@ def hero_stats_html():
 
 
 def loader_mark(mark):
-    return (
-        '<div class="bc-tile-mark">'
-        f'{mark}<span class="bc-tile-word">BinCursion</span>'
-        '<span class="bc-streams"><i></i><i></i><i></i><i></i></span></div>'
-    )
+    return f'<div class="bc-tile-mark" aria-label="BinCursion">{mark}</div>'
 
 
 def transition_html(mark):
@@ -195,12 +192,22 @@ def transition_html(mark):
     return '<div class="bc-transition" data-phase="splash" aria-hidden="true">' + tile * 5 + '</div>'
 
 
-def with_startup_cover(document: bytes) -> bytes:
+def with_startup_cover(document: bytes, *, home=False) -> bytes:
     """Paint the same mark before Streamlit opens its socket and mounts the component."""
     cover = (
         f'<style>{asset("transition.css")}</style>'
-        f'<div id="bc-boot" aria-hidden="true">{loader_mark(asset("mark.svg"))}</div>'
+        f'<div id="bc-boot" aria-hidden="true">{loader_mark(asset("mark.svg"))}'
+        '<span class="bc-start-line"></span></div>'
+        '<script>if(document.referrer.startsWith(location.origin+"/"))'
+        'document.getElementById("bc-boot").classList.add("bc-internal");'
+        'try{if(localStorage.getItem("bc-full-motion")==="1")'
+        'document.getElementById("bc-boot").classList.add("bc-full-motion")}catch{}</script>'
     )
+    if home:
+        document = document.replace(
+            b"</head>", b'<link rel="modulepreload" href="/app/static/vendor/three-0.170.0.min.js"></head>', 1
+        )
+    document = document.replace(b"<head>", b'<head><style>html,body{background:#f3f0e9;color-scheme:light}@view-transition{navigation:auto}::view-transition-group(root){animation-duration:0s}</style>', 1)
     return document.replace(b"<body>", b"<body>" + cover.encode(), 1)
 
 
@@ -377,6 +384,9 @@ def schemes_response(event, *, session=None, db_path=None):
                     **db_kwargs,
                 )
                 result["submitted"] = record
+                if db_path is None:
+                    result["notification"] = notify_report(record, event)
+                    result["recipient"] = RECIPIENT
             except ValueError:
                 pass
     result["summary"] = feedback_summary(**db_kwargs)
@@ -462,7 +472,9 @@ def map_page():
 @st.fragment
 def schemes_page():
     data = schemes_response(st.session_state.get("schemes_page_event"))
-    data["handover_draft"] = handover_draft(st.query_params.get("issue"))
+    issue = st.query_params.get("issue")
+    data["handover_draft"] = handover_draft(issue)
+    data["missing_item"] = issue == "missing-item"
     screen("schemes")(key="schemes_page", data=data,
                       on_event_change=lambda: update("schemes_page"))
 
@@ -565,7 +577,7 @@ class PagePathMiddleware:
                 body.extend(message.get("body", b""))
                 if message.get("more_body"):
                     return
-                content = with_startup_cover(bytes(body))
+                content = with_startup_cover(bytes(body), home=scope["path"] == "/")
                 stale = {b"content-length", b"etag", b"last-modified", b"cache-control", b"accept-ranges"}
                 fields = [(k, v) for k, v in start["headers"] if k.lower() not in stale]
                 fields.extend([(b"content-length", str(len(content)).encode()), (b"cache-control", b"no-store")])

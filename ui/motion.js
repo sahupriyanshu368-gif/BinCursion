@@ -3,6 +3,22 @@
    - Uses GPU-only properties (x, y, scale, opacity, clipPath) and cleans up on unmount.
    - Never leaves content hidden if offline or CDN-blocked. */
 
+// A presentation can opt in on this origin without changing the OS preference.
+const bcDeviceMotion = matchMedia("(prefers-reduced-motion: reduce)")
+let bcFullMotion = false
+try { bcFullMotion = localStorage.getItem("bc-full-motion") === "1" } catch {}
+function bcReducedMotion() {
+  return bcDeviceMotion.matches && !bcFullMotion
+}
+function bcSetFullMotion(shell, enabled) {
+  bcFullMotion = enabled
+  shell.classList.toggle("bc-full-motion", enabled)
+  try {
+    if (enabled) localStorage.setItem("bc-full-motion", "1")
+    else localStorage.removeItem("bc-full-motion")
+  } catch {}
+}
+
 const _bcMotionState = (window.__bcMotionCache ??= { promise: null, gsap: null, ScrollTrigger: null })
 
 function loadGsapRuntime() {
@@ -110,7 +126,7 @@ function setupMotion(shell) {
   loadGsapRuntime().then(({ gsap, ScrollTrigger }) => {
     if (!gsap || !shell.isConnected || signal?.aborted) return
 
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (bcReducedMotion()) return
     const scroller = shell.closest(".stMain") || undefined
     const context = gsap.context(() => {
       // The curtain owns first paint. Late imports must never hide visible copy.

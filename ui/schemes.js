@@ -347,6 +347,10 @@ function renderPage({ parentElement, data, setStateValue }) {
 
   function translateControls() {
     const note = find("#fb-note")
+    note.placeholder = hi() ? "वस्तु या समस्या लिखें। निजी जानकारी न दें।" : "Describe the item or issue. Leave out personal details."
+    find("#fb-heading").nextElementSibling.textContent = hi()
+      ? "रिपोर्ट समीक्षा के लिए सहेजी जाती है। ईमेल सेवा चालू होने पर टीम को इसकी प्रति मिलती है।"
+      : "Reports go to the review queue. The team also receives a copy when email is enabled."
     if (state.draft && !state.draftEdited) note.value = state.draft.note[hi() ? 1 : 0]
     Array.from(tabsWrap.children).forEach((btn,i) => {
       btn.textContent = hi() ? SCHEME_HINDI[schemes[i].id].code : schemes[i].code
@@ -410,6 +414,11 @@ function renderPage({ parentElement, data, setStateValue }) {
     if (location.hash) requestAnimationFrame(() => jump(location.hash,false))
 
     if (form) {
+      if (data?.missing_item) {
+        find("#fb-type").value = "unknown_item"
+        find("#fb-stream").value = "Unknown"
+        find("#fb-reason").value = "missing_item"
+      }
       if (data?.handover_draft && !find("#fb-note").value) {
         state.draft = data.handover_draft
         find("#fb-stream").value = state.draft.stream
@@ -418,6 +427,12 @@ function renderPage({ parentElement, data, setStateValue }) {
       }
       form.onsubmit = event => {
         event.preventDefault()
+        state.submittedNote = find("#fb-note").value.trim()
+        if (find("#fb-type").value === "unknown_item" && !state.submittedNote) {
+          statusNode.textContent = hi() ? "वस्तु का नाम लिखें।" : "Enter the missing item name in the note."
+          find("#fb-note").focus()
+          return
+        }
         sendEvent({
           ward: BHOPAL_LOCALITIES[shell.querySelector("#locality-select").value]?.ward || "other",
           report_type: find("#fb-type").value,
@@ -496,6 +511,14 @@ function renderPage({ parentElement, data, setStateValue }) {
       ? (hi() ? `रिपोर्ट #${rec.id} पहले ही दर्ज हो चुकी है।` : `Report #${rec.id} was already logged this hour.`)
       : (hi() ? `गुमनाम रिपोर्ट #${rec.id} दर्ज हुई।` : `Anonymous report #${rec.id} is ready for review.`)
     statusNode.textContent = msg
+    if (data.notification === "manual") {
+      const email = document.createElement("a")
+      email.textContent = hi() ? " ईमेल का मसौदा खोलें ↗" : " Open email draft ↗"
+      email.href = "mailto:" + data.recipient + "?subject=" + encodeURIComponent("BinCursion #" + rec.id) +
+        "&body=" + encodeURIComponent(state.submittedNote || "")
+      statusNode.append(email)
+    }
+    if (data.notification === "sent") statusNode.append(hi() ? " ईमेल भेजा गया।" : " Email sent.")
     window.bcToast?.(msg, {type:rec.duplicate ? "info" : "success", title:hi() ? "रिपोर्ट" : "Report"})
     if (!rec.duplicate && find("#fb-note")) find("#fb-note").value = ""
     if (typeof bcAnimateSwap === "function") bcAnimateSwap(statusNode, { y: 8, duration: 0.34 })

@@ -19,7 +19,7 @@ def guide(*, mobile=False, still=False):
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         if still:
-            page.route("https://esm.sh/three**", lambda route: route.abort())
+            page.route("**/app/static/vendor/three-*.js", lambda route: route.abort())
         page.goto(BASE)
         page.locator(".bin-shelf." + ("model-unavailable" if still else "webgl-ready")).wait_for()
         page.locator('.bc-transition[data-phase="idle"]').wait_for(state="attached")
@@ -51,7 +51,11 @@ def check_guide():
         page.locator("#lang-toggle").click()
         chat.click()
         expect(cloud).to_be_visible()
+        expect(cloud).to_have_attribute("data-manual", "false")
+        expect(cloud).to_have_attribute("data-stream", "Dry", timeout=8500)
         first.press("ArrowRight")
+        first.press("Space")
+        expect(first).to_have_attribute("aria-pressed", "true")
         first.press("Space")
         expect(first).to_have_attribute("aria-pressed", "false")
         page.locator("#other").click()

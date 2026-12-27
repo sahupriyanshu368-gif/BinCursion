@@ -1,7 +1,6 @@
 import pytest
 
 from bincursion.feedback import (
-    DEFAULT_LOCAL_STEWARD_CODE,
     feedback_summary,
     load_reports_df,
     load_reports_records,
@@ -62,13 +61,17 @@ def test_feedback_validation_rejects_invalid_types_and_reasons(tmp_path):
 
 def test_steward_passcode_and_resolution_note(tmp_path, monkeypatch):
     db = tmp_path / "feedback.db"
-    assert verify_steward_passcode(DEFAULT_LOCAL_STEWARD_CODE) is True
+    monkeypatch.delenv("BINCURSION_STEWARD_CODE", raising=False)
+    assert not verify_steward_passcode("WARD48-STEWARD")
+    monkeypatch.setenv("BINCURSION_STEWARD_CODE", "   ")
+    assert not verify_steward_passcode("WARD48-STEWARD")
     assert verify_steward_passcode("wrong-code") is False
     assert verify_steward_passcode("") is False
 
     monkeypatch.setenv("BINCURSION_STEWARD_CODE", "CUSTOM-99")
     assert verify_steward_passcode("CUSTOM-99") is True
-    assert verify_steward_passcode(DEFAULT_LOCAL_STEWARD_CODE) is False
+    assert not verify_steward_passcode("गलत")
+    assert verify_steward_passcode("WARD48-STEWARD") is False
 
     rec = submit_report(
         ward="48",

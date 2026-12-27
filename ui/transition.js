@@ -2,6 +2,7 @@ function setupTransitions(shell) {
   const overlay = shell.querySelector(".bc-transition")
   if (!overlay || overlay.dataset.wired) return
   overlay.dataset.wired = "1"
+  shell.classList.toggle("bc-full-motion", bcFullMotion)
 
   const { signal } = shell.listeners
   const tiles = Array.from(overlay.querySelectorAll(".bc-tile"))
@@ -31,6 +32,7 @@ function setupTransitions(shell) {
     overlay.dataset.phase = "idle"
     tiles.forEach(tile => tile.style.removeProperty("clip-path"))
     release()
+    if (!signal.aborted) shell.dispatchEvent(new Event("bc-revealed"))
   }
 
   // A single completion path for the animation, the timeout and interrupted loads.
@@ -54,7 +56,7 @@ function setupTransitions(shell) {
     timer = setTimeout(finish, duration + (tiles.length - 1) * stagger + 400)
     // Never wait for a CDN. Cold loads use the same geometry and timing natively.
     const gsap = window.__bcMotionCache?.gsap
-    if (gsap) {
+    if (!tiles[0].animate && gsap) {
       timeline = gsap.timeline({ onComplete: finish })
       timeline.fromTo(tiles, { clipPath: from }, {
         clipPath: to, duration: duration / 1000, stagger: stagger / 1000, ease: "power2.inOut"
@@ -80,7 +82,7 @@ function setupTransitions(shell) {
     const start = () => {
       if (token === generation && !signal.aborted) reveal()
     }
-    timer = setTimeout(start, 1800)
+    timer = setTimeout(start, 2300)
     requestAnimationFrame(() => {
       if (token !== generation) return
       Promise.allSettled([document.fonts.ready, shell.heroReady]).then(() => requestAnimationFrame(start))

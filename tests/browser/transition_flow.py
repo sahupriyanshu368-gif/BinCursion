@@ -16,7 +16,7 @@ def check_boot_and_recovery(browser):
     page.on("pageerror", lambda error: errors.append(str(error)))
     # Hold the optional renderer indefinitely. The four real images must remain usable.
     stalled = []
-    page.route("https://esm.sh/three**", lambda route: stalled.append(route))
+    page.route("**/app/static/vendor/three-*.js", lambda route: stalled.append(route))
     page.route("https://esm.sh/gsap**", lambda route: route.abort())
     page.add_init_script("""
       window.wipes = []
@@ -118,7 +118,7 @@ with sync_playwright() as pw:
     page.close()
 
     page = browser.new_page(viewport={"width": 360, "height": 780}, has_touch=True)
-    page.route("https://esm.sh/three**", lambda route: route.abort())
+    page.route("**/app/static/vendor/three-*.js", lambda route: route.abort())
     assert page.goto(BASE + "/bad/nested-link").status == 404
     idle(page)
     expect(page).to_have_url(BASE + "/404")
@@ -137,6 +137,20 @@ with sync_playwright() as pw:
     idle(page)
     expect(page.locator(".hero-band")).to_be_visible()
     assert page.locator(".bc-transition").evaluate("el => getComputedStyle(el).getPropertyValue('--wipe-duration').trim()") == "0"
+    # A presentation opt-in must override a device requesting reduced motion.
+    page.locator("#hero-motion").click()
+    expect(page.locator(".hero-stage")).to_have_attribute("data-intro", "driving")
+    page.reload()
+    idle(page)
+    expect(page.locator("#hero-motion")).to_have_attribute("aria-pressed", "true")
+    assert page.locator(".bc-transition").evaluate("el => getComputedStyle(el).getPropertyValue('--wipe-duration').trim()") == "440"
+    stage = page.locator(".hero-stage")
+    expect(stage).to_have_attribute("data-intro", "driving")
+    expect(page.locator(".bin-shelf.webgl-ready")).to_be_visible()
+    expect(stage).to_have_attribute("data-intro", "complete", timeout=11000)
+    expect(page.locator('#bin-cloud[data-manual="false"]')).to_be_visible()
+    page.locator("#hero-replay").click()
+    expect(stage).to_have_attribute("data-intro", "driving")
     page.close()
     check_boot_and_recovery(browser)
     browser.close()

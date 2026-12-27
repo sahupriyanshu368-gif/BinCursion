@@ -232,17 +232,20 @@ function nearViewport(element, signal) {
 }
 
 async function modelScene(canvas, width, height, build) {
-  const signal = canvas.closest(".shell").listeners.signal
+  const shell = canvas.closest(".shell")
+  const signal = shell.listeners.signal
+  const curtain = shell.querySelector(".bc-transition")
   if (canvas.closest(".sc-stage, .van-stage")) {
     await nearViewport(canvas, signal)
     if (signal.aborted || !canvas.isConnected) return
   }
   let renderer
   try {
-    const T = await import("https://esm.sh/three@0.170.0")
+    const T = await import(location.origin + "/app/static/vendor/three-0.170.0.min.js")
     if (signal.aborted || !canvas.isConnected) return
     renderer = new T.WebGLRenderer({ canvas, antialias:true, alpha:true })
-    renderer.setPixelRatio(Math.min(Math.max(1.25, devicePixelRatio || 1), 1.75))
+    const maxRatio = canvas.clientWidth > 1920 ? 1 : 1.75
+    renderer.setPixelRatio(Math.min(Math.max(1, devicePixelRatio || 1), maxRatio))
     const scene = new T.Scene()
     const camera = new T.OrthographicCamera(-1,1,1,-1,.1,100)
     camera.position.set(0,6,24)
@@ -257,10 +260,13 @@ async function modelScene(canvas, width, height, build) {
     const draw = () => {
       if (!frame && visible && !signal.aborted) frame = requestAnimationFrame(render)
     }
-    const tick = build({ T, scene, camera, draw, tools:workshop(T) })
+    const tick = build({ T, scene, camera, draw, renderer, tools:workshop(T) })
     function render(now) {
       frame = 0
       if (!visible || signal.aborted) return
+      // Freeze the outgoing frame. A cancelled navigation or history restore
+      // resumes it through the same event as an ordinary reveal.
+      if (curtain && ["leave","covered"].includes(curtain.dataset.phase)) return
       const dt = Math.min(60, now - last)
       last = now
       const blend = 1 - Math.exp(-dt / 78)
@@ -277,10 +283,25 @@ async function modelScene(canvas, width, height, build) {
       renderer.setSize(w,h,false)
       draw()
     })
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting
+    // The full-width hero can receive a stale non-intersecting record during
+    // scroll restoration. Recheck its actual bounds on scroll and resume.
+    const hero = canvas.closest(".bin-shelf")
+    function refreshHero() {
+      const rect = canvas.getBoundingClientRect()
+      visible = rect.bottom > 0 && rect.top < innerHeight
+      draw()
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (hero) return refreshHero()
+      visible = entries.at(-1).isIntersecting
       draw()
     })
+    if (hero) {
+      document.addEventListener("scroll", refreshHero, {capture:true, passive:true, signal})
+      document.addEventListener("visibilitychange", refreshHero, {signal})
+      window.addEventListener("resize", refreshHero, {signal})
+    }
+    shell.addEventListener("bc-revealed", hero ? refreshHero : draw, {signal})
     size.observe(canvas)
     observer.observe(canvas)
     canvas.addEventListener("webglcontextlost", () => canvas.parentElement.classList.remove("webgl-ready"))

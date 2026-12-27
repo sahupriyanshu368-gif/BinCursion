@@ -231,3 +231,14 @@
   .van-instructions { text-wrap: balance; }
   #van-detail { min-height: 4.5em; }
 }
+
+.page .van-band {background:linear-gradient(#fffae9,#d1ebf2 52%,#f4e8c9 85%)}
+.van-lake {opacity:.63}
+.page .van-peek {position:absolute;right:-5%;top:44%;width:24%;padding:0;display:grid;justify-items:center;z-index:3;cursor:pointer}
+.van-peek canvas {display:block;width:100%;height:auto;filter:drop-shadow(0 10px 7px #15182433)}
+.van-peek span {padding:9px 14px;min-height:44px;color:var(--ink);font-weight:900;background:#ddf552;border:2px solid;box-shadow:3px 3px;transform:rotate(-3deg)}
+.van-band[data-van-mode=proposed] .van-peek {right:auto;left:-5%}
+@media(max-width:1050px){
+  .page .van-peek,.page .van-band[data-van-mode=proposed] .van-peek {position:relative;inset:auto;justify-self:end;align-self:flex-end;width:44%;margin:-28px 0 18px}
+  .page .van-peek span {font-size:14px;padding:10px}
+}

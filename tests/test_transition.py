@@ -38,6 +38,7 @@ def test_startup_cover_precedes_app_and_preserves_missing_page_status():
         assert b"if-none-match" not in received and b"accept-encoding" not in received
         assert b"etag" not in headers and int(headers[b"content-length"]) == len(body)
         assert body.count(b'id="bc-boot"') == 1
+        assert (b'rel="modulepreload"' in body) == (path == "/")
         assert body.index(b'id="bc-boot"') < body.index(b'id="root"')
         assert b"BinCursion" in body and b"<svg" in body
 
@@ -54,6 +55,7 @@ def test_assets_and_non_html_responses_do_not_receive_startup_markup():
 def test_component_starts_covered_before_navigation_script_runs():
     markup = transition_html(asset("mark.svg"))
     assert 'data-phase="splash"' in markup
+    assert "bc-tile-word" not in markup and "bc-start-line" not in markup
     assert markup.count('class="bc-tile"') == 5
     assert markup.count('class="bc-tile-mark"') == 5
     assert "prefers-reduced-motion: reduce" in asset("transition.css")

@@ -68,7 +68,7 @@ python -m venv .venv
 
 The local lookup uses Streamlit and RapidFuzz, pinned in [requirements.txt](requirements.txt). A network connection loads [Three.js](https://threejs.org/) from esm.sh, along with web fonts, icons, animation libraries and map tiles. If WebGL or Three.js is unavailable, the guide keeps the lookup, static previews, vehicle descriptions and category buttons available.
 
-Reports are saved locally in `data/feedback.db`, a SQLite file excluded from Git. A note can contain up to 240 characters. Avoid personal details. The app suppresses duplicate submissions within the same UTC hour. To review and resolve reports on the Schemes page, enter the server-checked steward passcode configured via `BINCURSION_STEWARD_CODE` (local prototype default: `WARD48-STEWARD`).
+Reports are saved locally in `data/feedback.db`, a SQLite file excluded from Git. A note can contain up to 240 characters. Avoid personal details. The app suppresses duplicate submissions within the same UTC hour. To enable review on the Schemes page, set a private `BINCURSION_STEWARD_CODE` in the server environment before starting Streamlit. If it is missing or blank, the queue stays locked. Residents can still submit reports.
 
 Open [BinCursion](http://localhost:3016/) in your browser. On macOS or Linux, use `python3` to create the environment and `.venv/bin/python` for the remaining commands. Stop the server with Ctrl+C.
 
@@ -123,7 +123,7 @@ Run the audit independently from the project root.
 .\.venv\Scripts\python.exe -c "from bincursion.evaluation import run_ward48_audit; print(run_ward48_audit())"
 ```
 
-On 27 December 2026, **329 automated tests** and all six Chromium walkthroughs passed locally. In the separate catalog audit, the expected rule appeared in the suggestions for **169 of 169** catalog descriptions. All **24** additional checks passed, including seven queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
+On 27 December 2026, **373 automated tests** passed locally. Chromium checks covered the guide, condition prompts, basket sorter, feedback review and rankings. In the separate catalog audit, the expected rule appeared in the suggestions for **169 of 169** catalog descriptions. All **24** additional checks passed, including seven queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
 
 ### Ward 48 scenario evaluation
 
@@ -147,7 +147,7 @@ The reviewed CSV stays in the local research folder. With access to it, run the 
 
 ### 20-case walkthrough
 
-The 26 December pilot returned the expected category in 16 cases and **Unknown** in four. Use these examples to repeat the walkthrough after changing the rules.
+On 27 December, the [automated walkthrough](tests/test_walkthrough.py) matched all 20 expected outcomes. The 16 classified items included sources and the other four stayed **Unknown**. All 20 kept local handover unverified. Run `python -m pytest -q tests/test_walkthrough.py` in the project environment to repeat the check.
 
 | Expected result | Inputs |
 | --- | --- |

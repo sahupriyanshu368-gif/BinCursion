@@ -95,6 +95,24 @@ function setupHomeCivic(parentElement) {
     ? (isHindi()?"169 वस्तुओं के नियम उपलब्ध हैं":"169 items covered")
     : (isHindi()?"स्थानीय पुष्टि बाकी है":"Local confirmation pending")
   let current = wards[0]
+  function syncArea() {
+    const id = host.querySelector("#locality-select").value
+    const area = BHOPAL_LOCALITIES[id]
+    const hindi = isHindi()
+    const covered = area?.ward === "48"
+    const name = hindi ? area?.hiTitle : area?.enTitle
+    const badge = page.querySelector(".coverage-place")
+    badge.textContent = name + " · " + (covered ? (hindi?"वार्ड 48 · 169 वस्तुएँ":"Ward 48 · 169 items") :
+      (hindi?"स्थानीय नियमों की पुष्टि बाकी है":"Local rules not yet verified"))
+    page.querySelector(".radar-panel").hidden = !covered
+    page.querySelector(".coverage-viz-grid").classList.toggle("pending-area", !covered)
+    const ward = wards.find(w=>String(w.ward)===id.split("-").at(-1))
+    current = ward || null
+    for(const button of wardListEl.querySelectorAll(".ward-fly-btn"))
+      button.setAttribute("aria-pressed",String(button.dataset.ward===String(current?.ward)))
+    if (mapStatusEl) mapStatusEl.textContent = name + " · " + (covered ? (hindi?"169 वस्तुएँ":"169 items") : (hindi?"पुष्टि बाकी":"Unverified"))
+    if (mapInstance && area) mapInstance.setView([area.lat,area.lng],13)
+  }
   function selectWard(wardObj) {
     current = wardObj
     if (wardListEl) {
@@ -134,10 +152,14 @@ function setupHomeCivic(parentElement) {
       if(btn)btn.innerHTML=`<div><strong>${areaName(w)}</strong></div><span class="ward-fly-tag">${tag}</span>`
       markers.get(w.ward)?.setPopupContent(areaName(w)+" · "+areaStatus(w))
     }
-    if(mapStatusEl)mapStatusEl.textContent=areaName(current)+" · "+areaStatus(current)
+    if(mapStatusEl && current)mapStatusEl.textContent=areaName(current)+" · "+areaStatus(current)
   }
   localizeMap()
   navShell.addEventListener("bc-lang-change",localizeMap,{signal:navShell.listeners.signal})
+
+  syncArea()
+  for(const event of ["bc-lang-change","bc-locality-change"])
+    host.addEventListener(event,syncArea,{signal:host.listeners.signal})
 
   async function initRealMap() {
     try {
@@ -200,6 +222,7 @@ function setupHomeCivic(parentElement) {
           for (const b of layerBtns) b.setAttribute("aria-pressed", b.dataset.layer === key ? "true" : "false")
         }
       }
+      syncArea()
       setTimeout(() => mapInstance && mapInstance.invalidateSize(), 260)
     } catch {
       if (mapStatusEl) mapStatusEl.textContent = isHindi()?"नक्शे के लिए इंटरनेट ज़रूरी है।":"Map tiles need internet access."

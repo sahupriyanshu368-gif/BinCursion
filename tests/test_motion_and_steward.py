@@ -1,6 +1,5 @@
 from pathlib import Path
 
-from bincursion.feedback import DEFAULT_LOCAL_STEWARD_CODE
 from streamlit_app import schemes_response
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,10 +24,11 @@ def test_motion_engine_and_transitions_are_wired():
 def test_steward_passcode_is_never_embedded_in_client_assets():
     for rel in ("ui/schemes.html", "ui/schemes.js", "ui/schemes.css"):
         text = (ROOT / rel).read_text(encoding="utf-8")
-        assert DEFAULT_LOCAL_STEWARD_CODE not in text
+        assert "WARD48-STEWARD" not in text
 
 
-def test_schemes_response_restricts_steward_queue_to_verified_session(tmp_path):
+def test_schemes_response_restricts_steward_queue_to_verified_session(tmp_path, monkeypatch):
+    monkeypatch.setenv("BINCURSION_STEWARD_CODE", "test-only-code")
     db = tmp_path / "feedback.db"
     session = {}
 
@@ -70,7 +70,7 @@ def test_schemes_response_restricts_steward_queue_to_verified_session(tmp_path):
 
     # Valid passcode unlocks queue and returns Pandas records
     ok = schemes_response(
-        {"seq": 4, "action": "steward_auth", "passcode": DEFAULT_LOCAL_STEWARD_CODE},
+        {"seq": 4, "action": "steward_auth", "passcode": "test-only-code"},
         session=session,
         db_path=db,
     )

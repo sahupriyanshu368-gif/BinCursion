@@ -210,20 +210,14 @@ function buildBhopalVan({ T, scene, tools, lettering = true, mode = "current" })
   const crossSection = polygon([[-1.09,1.68],[-1.55,2.08],[-1.55,3.24],
     [-.09,4.01],[.09,4.01],[1.55,3.24],[1.55,2.08],[1.09,1.68]])
 
-  const hopperSpecs = mode === "proposed"
-    ? [
-        { bay: "Wet",      x:  0.22, w: 1.56, paint: "#179546", caption: "गीला कचरा",   sub: "WET",      openRear: false },
-        { bay: "Dry",      x: -1.42, w: 1.56, paint: "#1371bd", caption: "सूखा कचरा",   sub: "DRY",      openRear: false },
-        { bay: "Sanitary", x: -2.74, w: 0.96, paint: "#c52e21", caption: "सैनिटरी",     sub: "SANITARY", openRear: false },
-        { bay: "Hazard",   x: -3.78, w: 0.98, paint: "#232832", caption: "खतरनाक",       sub: "HAZARD",   openRear: true  }
-      ]
-    : [
-        { bay: "Dry", x: -3.005, w: 2.65, paint: "#1371bd", caption: "सूखा कचरा", sub: "", openRear: true },
-        { bay: "Wet", x: -0.303, w: 2.65, paint: "#179546", caption: "गीला कचरा", sub: "", openRear: false }
+  // The two full-size hoppers are identical on both chassis.
+  const hopperSpecs = [
+        { bay: "Dry", x: -3.005, w: 2.65, paint: "#1371bd", caption: "सूखा कचरा", openRear: true },
+        { bay: "Wet", x: -0.303, w: 2.65, paint: "#179546", caption: "गीला कचरा", openRear: false }
       ]
 
   for (const spec of hopperSpecs) {
-    const { bay, x, w, paint, caption, sub, openRear } = spec
+    const { bay, x, w, paint, caption, openRear } = spec
     const halfW = w / 2
     const hopper = group(van, x)
     box(hopper, paint, w, .17, 2.28, 0, 1.739, 0, .036)
@@ -260,24 +254,6 @@ function buildBhopalVan({ T, scene, tools, lettering = true, mode = "current" })
         const bottle = cylinder(hopper, col, .115, .48 * Math.max(.7, sx), bx * sx, by, bz, "x")
         bottle.rotation.y = rot
       }
-    } else if (bay === "Sanitary") {
-      // Sealed crimson sanitary liner bin + paper-wrapped parcels
-      box(hopper, "#7f1d1d", w - .18, .66, 2.28, 0, 2.48, 0, .05)
-      for (const [px, py, pz, r] of [
-        [-.18, 2.98, .54, .18], [.16, 2.96, -.46, -.22], [0, 3.04, .06, .08], [-.14, 3.16, -.12, .35]
-      ]) {
-        const parcel = box(hopper, "#f3e6d3", .34, .22, .44, px, py, pz, .04)
-        parcel.rotation.y = r
-        box(parcel, "#b45309", .35, .05, .12, 0, .06, 0, .01)
-      }
-    } else if (bay === "Hazard") {
-      // Insulated safety-hazard tray holding dry battery boxes & sealed medicine tubes
-      box(hopper, "#374151", w - .18, .58, 2.24, 0, 2.45, 0, .04)
-      box(hopper, "#facc15", w - .24, .08, 2.18, 0, 2.78, 0, .02)
-      box(hopper, "#111827", .36, .34, .64, -.16, 3.02, .46, .04)
-      box(hopper, "#991b1b", .32, .26, .52, .16, 2.98, -.42, .04)
-      cylinder(hopper, "#d97706", .08, .38, .16, 3.04, .34, "z")
-      cylinder(hopper, "#e5e7eb", .07, .44, -.16, 3.02, -.44, "z")
     }
 
     for (const side of [1, -1]) {
@@ -299,23 +275,9 @@ function buildBhopalVan({ T, scene, tools, lettering = true, mode = "current" })
       box(body, paint, w + .015, .076, .104, 0, 2.101, 1.54, .014)
       for (const edge of [-1, 1]) {
         box(body, paint, .08, 1.17, .135, (halfW - .044) * edge, 2.65, 1.539, .015)
-        const stripeCol = bay === "Hazard" ? "#facc15" : bay === "Sanitary" ? "#ffffff" : "#ffe36b"
-        box(body, stripeCol, .066, .272, .021, (halfW - .045) * edge, 2.285, 1.611)
+        box(body, "#ffe36b", .066, .272, .021, (halfW - .045) * edge, 2.285, 1.611)
       }
-      // Safety hazard yellow warning strip across bottom of Black bay
-      if (bay === "Hazard") {
-        box(body, "#facc15", w - .12, .14, .024, 0, 2.22, 1.545, .006)
-      }
-      if (bay === "Sanitary") {
-        box(body, "#ffffff", w - .18, .08, .024, 0, 2.24, 1.545, .006)
-      }
-      if (lettering) {
-        const lblW = Math.min(2.09, w * .82)
-        const lblH = w < 1.2 ? .34 : .48
-        const textCol = bay === "Hazard" ? "#fde047" : "#fffde6"
-        label(body, caption, 0, sub ? 2.84 : 2.72, 1.544, lblW, lblH, textCol)
-        if (sub) label(body, sub, 0, 2.48, 1.544, lblW * .82, .22, "#ffffff")
-      }
+      if (lettering) label(body, caption, 0, 2.72, 1.544, 2.09, .48, "#fffde6")
       tag(body, bay, side)
       const lid = group(flank, 0, 4.023, .096)
       box(lid, paint, w - .14, .077, 1.636, 0, 0, .82, .028)
@@ -328,6 +290,35 @@ function buildBhopalVan({ T, scene, tools, lettering = true, mode = "current" })
       }
       cylinder(lid, trim, .023, Math.min(.404, w * .38), 0, .138, 1.44, "x")
       hinge(lid, bay, side, "x", .487, -.68)
+    }
+  }
+
+  if (mode === "proposed") {
+    // Side lockers between the axles, below the main loading lips. Each door
+    // swings out from its top rail. The far side is a separate access face.
+    for (const side of [1, -1]) {
+      for (const [bay, x, paint, caption] of [
+        ["Sanitary", -1.04, "#cd2438", "सैनिटरी"],
+        ["Hazard", .36, "#252932", "खतरनाक"]
+      ]) {
+        const locker = group(van, x, 1.11, side * 1.36)
+        if (side < 0) locker.rotation.y = Math.PI
+        box(locker, trim, 1.39, 1.08, .54, 0, 0, 0, .055)
+        box(locker, steel, 1.34, 1.02, .09, 0, 0, .29, .04)
+        box(locker, "#14141a", 1.26, .94, .05, 0, 0, .35, .035)
+        for (const dx of [-.34, .26]) {
+          box(locker, bay==="Sanitary"?"#fff4de":"#e7ad2e", .46, .48, .11, dx, -.12, .42, .04)
+          box(locker, paint, .47, .08, .12, dx, .12, .42, .01)
+        }
+        tag(locker,bay,side)
+        const door = group(locker,0,.49,.53)
+        box(door,paint,1.29,.96,.09,0,-.48,0,.035)
+        box(door,bay==="Sanitary"?"#fff4e8":"#facc15",1.18,.055,.03,0,-.83,.06)
+        box(door, chrome,.34,.08,.06,0,-.15,.07,.02)
+        cylinder(door, steel, .044, 1.16, 0,0,0,"x")
+        if (lettering) label(door,caption,0,-.49,.054,1.17,.42,"#fffde6")
+        hinge(door,bay,side,"x",0,-1.48)
+      }
     }
   }
 
@@ -404,19 +395,16 @@ async function setupVehicle(page) {
 
   function renderCompareCard() {
     if (!compareCard) return
-    if (vanMode === "current") {
-      compareCard.innerHTML = hi()
-        ? `<strong>वर्तमान 2-स्ट्रीम मॉडल की कमी:</strong> इसमें केवल <b>गीला (हरा)</b> और <b>सूखा (नीला)</b> कचरा रखने की जगह है। सैनिटरी और खतरनाक कचरे के लिए अलग बंद खाने न होने से कचरा मिल जाता है। <em>प्रस्तावित 4-स्ट्रीम मॉडल देखने के लिए ऊपर टैब बदलें।</em>`
-        : `<strong>Gap in the Current 2-Stream Model:</strong> Only <b>Wet (Green)</b> and <b>Dry (Blue)</b> hoppers are built in. Without sealed Sanitary and Safety Hazard bays, workers face biohazard exposure and batteries risk fires. <em>Switch to the Proposed 4-Stream Model above to inspect our retrofit.</em>`
-    } else {
-      compareCard.innerHTML = hi()
-        ? `<strong>बिनकर्शन प्रस्तावित 4-स्ट्रीम समाधान:</strong> मौजूदा मिनी-टिपर के चेसिस पर ही चारों भारतीय घरेलू श्रेणियों के लिए अलग सीलबंद खाने: <b>गीला (हरा)</b>, <b>सूखा (नीला)</b>, <b>सैनिटरी (लाल)</b> और <b>खतरनाक / विशेष (काला)</b>, ताकि घर से प्लांट तक शून्य मिलावट रहे।`
-        : `<strong>BinCursion Proposed 4-Stream Solution:</strong> Retrofits the existing municipal mini-tipper chassis with four colour-coded, individually latched compartments: <b>Wet (Green)</b>, <b>Dry (Blue)</b>, <b>Sanitary (Red)</b>, and <b>Safety Hazard (Black)</b>, enabling SWM Rules 2026 collection at every Indian doorstep.`
-    }
+    compareCard.textContent = vanMode === "current"
+      ? (hi() ? "दो बड़े खाने गीले और सूखे कचरे के लिए हैं। बाकी कचरे के लिए अलग संग्रह की पुष्टि करें।" : "Two large hoppers keep food scraps apart from dry recyclables. Confirm separate collection for sanitary and special care waste.")
+      : (hi() ? "दोनों बड़े खाने बरकरार हैं। पहियों के बीच लाल और काले डिब्बे अलग खुलते हैं। यह प्रस्तावित डिज़ाइन है।" : "Both hoppers keep their size. Open the red and black lockers between the wheels to inspect the proposed extension.")
   }
 
   function syncVanUi(focusBay = "", focusSide = "") {
     section.dataset.vanMode = vanMode
+    const peek = section.querySelector(".van-peek")
+    peek.querySelector("span").textContent = vanMode==="current" ? (hi()?"नया मॉडल →":"See retrofit →") : (hi()?"← पुराना मॉडल":"← Original van")
+    peek.onclick = () => switchVanMode(vanMode==="current"?"proposed":"current")
     if (modelFlag) {
       modelFlag.textContent = vanMode === "proposed"
         ? (hi() ? "प्रस्तावित समाधान · 4-स्ट्रीम कलेक्शन वैन (गीला + सूखा + सैनिटरी + खतरनाक)" : "Proposed BinCursion Model · 4-Stream Van (Wet + Dry + Sanitary + Hazard)")
@@ -445,12 +433,12 @@ async function setupVehicle(page) {
       models.proposed.van.visible = vanMode === "proposed"
     }
     if (shownBay && notes[shownBay]) {
-      const extra = openBays.size > 1 ? ` (${openBays.size} hatches open · tap any open hatch to close it.)` : ""
-      detail.textContent = hi() ? hindiNotes[shownBay] : notes[shownBay] + extra
+      const extra = openBays.size > 1 && hi() ? ` (${openBays.size} खाने खुले हैं)` : openBays.size > 1 ? ` (${openBays.size} hatches open · tap any open hatch to close it.)` : ""
+      detail.textContent = (hi() ? hindiNotes[shownBay] : notes[shownBay]) + extra
     } else if (vanMode === "proposed") {
       detail.textContent = hi()
         ? "प्रस्तावित 4-स्ट्रीम वैन में गीला, सूखा, सैनिटरी और खतरनाक, चारों खानों के ढक्कन अलग खुलते हैं। किसी भी खाने पर टैप करें।"
-        : "Proposed 4-stream van: tap Green (Wet), Blue (Dry), Red (Sanitary), or Black (Safety Hazard) hatches to inspect all four compartments."
+        : "Tap either large hopper or open the two side lockers between the wheels."
     } else {
       detail.textContent = hi()
         ? "वर्तमान गाड़ी में केवल गीला और सूखा खाना है। सैनिटरी व विशेष देखभाल कचरा अलग रखें, या प्रस्तावित 4-स्ट्रीम मॉडल देखें।"
@@ -467,6 +455,8 @@ async function setupVehicle(page) {
     openBays.clear()
     target = yaw + Math.atan2(Math.sin(front - yaw), Math.cos(front - yaw))
     syncVanUi("", "")
+    if (!bcReducedMotion())
+      canvas.animate([{transform:"translateX("+ (nextMode==="proposed"?35:-35) +"%)",opacity:.4},{transform:"translateX(0)",opacity:1}],{duration:360,easing:"cubic-bezier(.23,1,.32,1)"})
   }
 
   for (const tab of modeTabs) {
@@ -516,18 +506,7 @@ async function setupVehicle(page) {
 
   const signal = page.closest(".shell").listeners.signal
   const vanPctNode = stage.querySelector(".van-pct")
-  let vanPct = 12
-  const vanLoaderTimer = setInterval(() => {
-    if (signal.aborted || stage.classList.contains("webgl-ready") || stage.classList.contains("model-unavailable")) {
-      clearInterval(vanLoaderTimer)
-      return
-    }
-    if (vanPct < 94) {
-      vanPct = Math.min(94, vanPct + 7)
-      if (vanPctNode) vanPctNode.textContent = hi() ? `गाड़ी लोड हो रही है · ${vanPct}%` : `Loading 3D van · ${vanPct}%`
-    }
-  }, 90)
-  signal.addEventListener("abort", () => clearInterval(vanLoaderTimer), { once: true })
+  if (vanPctNode) vanPctNode.textContent = hi() ? "गाड़ी तैयार हो रही है…" : "Preparing the van…"
   try {
     const face = new FontFace("VanMukta", "url(/app/static/fonts/mukta-devanagari-700.woff2)", { weight: "700" })
     await face.load()
@@ -561,7 +540,23 @@ async function setupVehicle(page) {
       const hit = ray.intersectObject(activeVan, true)[0]?.object.userData
       if (hit?.bay) toggleBay(hit.bay, hit.side, false, false)
     })
+    const preview = section.querySelector(".van-peek canvas")
+    let lastMode
     return blend => {
+      if (lastMode !== vanMode) {
+        lastMode = vanMode
+        const alternate = vanMode==="current" ? proposedModel : currentModel
+        const active = vanMode==="current" ? currentModel : proposedModel
+        active.van.visible = false
+        alternate.van.visible = true
+        alternate.van.rotation.y = front
+        context.renderer.render(context.scene, camera)
+        preview.width = canvas.width
+        preview.height = canvas.height
+        preview.getContext("2d").drawImage(canvas,0,0)
+        alternate.van.visible = false
+        active.van.visible = true
+      }
       yaw += (target - yaw) * blend
       currentModel.van.rotation.y = yaw
       proposedModel.van.rotation.y = yaw
@@ -576,6 +571,7 @@ async function setupVehicle(page) {
   }).then(ready => {
     if (ready) return
     canvas.hidden = viewControls.hidden = true
+    section.querySelector(".van-peek canvas").hidden = true
     instructions.textContent = hi() ? "गाड़ी का कोई हिस्सा चुनकर उसके बारे में जानें।" : "3D is unavailable. Choose a part of the van to learn about it."
   })
 }

@@ -19,7 +19,6 @@ from pathlib import Path
 import pandas as pd
 
 DEFAULT_DB = Path(__file__).resolve().parents[1] / "data" / "feedback.db"
-DEFAULT_LOCAL_STEWARD_CODE = "WARD48-STEWARD"
 
 VALID_REPORT_TYPES = {"resident_flag", "worker_missort", "unknown_item"}
 VALID_REASONS = {
@@ -41,15 +40,16 @@ VALID_TELEMETRY_OUTCOMES = {
 
 
 def steward_passcode() -> str:
-    """Return the configured steward passcode from environment or local prototype default."""
-    return os.getenv("BINCURSION_STEWARD_CODE", DEFAULT_LOCAL_STEWARD_CODE).strip() or DEFAULT_LOCAL_STEWARD_CODE
+    """Leave the review queue locked until the server has a passcode."""
+    return os.getenv("BINCURSION_STEWARD_CODE", "").strip()
 
 
 def verify_steward_passcode(candidate: str | None) -> bool:
     """Constant-time server-side check for restricted steward queue access."""
     if not isinstance(candidate, str) or not candidate.strip():
         return False
-    return hmac.compare_digest(candidate.strip(), steward_passcode())
+    configured = steward_passcode()
+    return bool(configured) and hmac.compare_digest(candidate.strip().encode(), configured.encode())
 
 
 def _connect(db_path: Path | str = DEFAULT_DB) -> sqlite3.Connection:

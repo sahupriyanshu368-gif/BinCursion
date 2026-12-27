@@ -58,6 +58,8 @@
         </div>
         <div class="stage-bar">
           <p id="stage-note" aria-live="polite" data-i18n="hero.stage_note">Tap any bin to open its lid. Drag to rotate.</p>
+          <button type="button" class="banter-switch" id="hero-replay" data-i18n="hero.replay" hidden>Replay van</button>
+          <button type="button" class="banter-switch" id="hero-motion" hidden></button>
           <button type="button" class="banter-switch" id="hero-toggle-banter" aria-pressed="true">
             <span class="banter-dot" aria-hidden="true"></span>
             <span class="banter-lbl" data-i18n="hero.banter_on">Bin chat: ON</span>
@@ -67,7 +69,83 @@
     </div>
   </section>
 
+  <section id="item-detail" hidden tabindex="-1" aria-live="polite">
+    <div class="answer-scene"><div class="answer-speech"></div>
+      <div class="answer-model"><img alt=""><canvas aria-hidden="true"></canvas></div>
+    </div>
+    <div class="answer-copy"></div>
+  </section>
+  <!-- Home directory -->
+  <section class="capabilities-band" id="capabilities-strip" aria-labelledby="cap-heading">
+    <div class="capabilities-inner">
+      <div class="cap-head">
+        <div>
+          <span class="coverage-eyebrow" data-i18n="home.cap_eyebrow">From home to collection</span>
+          <h2 id="cap-heading" data-i18n="home.cap_title">What would you like to do?</h2>
+        </div>
+        <p data-i18n="home.cap_sub">Choose a tool for sorting, collection or local services.</p>
+      </div>
+      <div class="cap-grid">
+        <a class="cap-item" href="/bins" target="_self">
+          <span class="cap-num">01</span>
+          <h3 data-i18n="home.cap1_title">Bin studio</h3>
+          <p data-i18n="home.cap1_body">Find a stream and open its 3D bin.</p>
+          <span class="cap-go">Open →</span>
+        </a>
+        <a class="cap-item" href="/sorter" target="_self">
+          <span class="cap-num">02</span>
+          <h3 data-i18n="home.cap2_title">Kitchen sorter</h3>
+          <p data-i18n="home.cap2_body">Sort up to 25 items together.</p>
+          <span class="cap-go">Open →</span>
+        </a>
+        <a class="cap-item" href="/journey" target="_self">
+          <span class="cap-num">03</span>
+          <h3 data-i18n="home.cap3_title">Waste journey</h3>
+          <p data-i18n="home.cap3_body">Check nine ways waste can mix after pickup.</p>
+          <span class="cap-go">Open →</span>
+        </a>
+        <a class="cap-item" href="/quiz" target="_self">
+          <span class="cap-num">04</span>
+          <h3 data-i18n="home.cap4_title">Sorting quiz</h3>
+          <p data-i18n="home.cap4_body">Practise five sorting decisions.</p>
+          <span class="cap-go">Open →</span>
+        </a>
+        <a class="cap-item" href="/map" target="_self">
+          <span class="cap-num">05</span>
+          <h3 data-i18n="home.cap5_title">Local map</h3>
+          <p data-i18n="home.cap5_body">Check guidance for your neighbourhood.</p>
+          <span class="cap-go">Open →</span>
+        </a>
+        <a class="cap-item" href="/schemes" target="_self">
+          <span class="cap-num">06</span>
+          <h3 data-i18n="home.cap6_title">Reports and schemes</h3>
+          <p data-i18n="home.cap6_body">Request an item or flag a problem.</p>
+          <span class="cap-go">Open →</span>
+        </a>
+        <a class="cap-item" href="/routine" target="_self">
+          <span class="cap-num">07</span>
+          <h3 data-i18n="home.cap7_title">Daily sorting routine</h3>
+          <p data-i18n="home.cap7_body">Plan what to separate from breakfast to pickup.</p>
+          <span class="cap-go">Open →</span>
+        </a>
+        <a class="cap-item" href="/guide" target="_self">
+          <span class="cap-num">08</span>
+          <h3 data-i18n="home.cap8_title">Household guide</h3>
+          <p data-i18n="home.cap8_body">Check how to prepare tricky household items.</p>
+          <span class="cap-go">Open →</span>
+        </a>
+        <a class="cap-item" href="/rankings" target="_self">
+          <span class="cap-num">09</span>
+          <h3 data-i18n="home.cap9_title">Swachh Rankings</h3>
+          <p data-i18n="home.cap9_body">Explore the city survey archive.</p>
+          <span class="cap-go">Open →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <section class="analytics-band" aria-label="Household sorting guide">
+    <div class="coverage-place"></div>
     <div class="analytics-inner">
       {{hero_stats}}
     </div>
@@ -87,11 +165,12 @@
       {{lakeside}}
       <div class="van-loader" aria-hidden="true">
         <svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14"/></svg>
-        <span class="van-pct">Loading 3D van · 0%</span>
+        <span class="van-pct">Preparing the van…</span>
       </div>
       <img class="van-still" src="/app/static/bhopal-van.webp" alt="Yellow collection van with blue dry and green wet waste hoppers" loading="lazy">
       <canvas role="img" aria-label="Interactive 3D municipal waste collection van comparing current 2-stream and proposed 4-stream compartments"></canvas>
     </div>
+    <button type="button" class="van-peek"><canvas aria-hidden="true"></canvas><span></span></button>
     <div class="van-controls" role="group" aria-label="Explore the collection van">
       <button type="button" data-bay-btn="Wet" aria-pressed="false" data-i18n="home.van_wet">Wet waste</button>
       <button type="button" data-bay-btn="Dry" aria-pressed="false" data-i18n="home.van_dry">Dry waste</button>
@@ -194,57 +273,6 @@
           <div id="bhopal-real-map" class="bhopal-real-map" aria-label="Interactive satellite and terrain map of Bhopal"></div>
           <div class="map-active-bar" id="home-map-status">Select a locality</div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Section 6: Everything Live Inside BinCursion (Dedicated Pages Directory) -->
-  <section class="capabilities-band" id="capabilities-strip" aria-labelledby="cap-heading">
-    <div class="capabilities-inner">
-      <div class="cap-head">
-        <div>
-          <span class="coverage-eyebrow" data-i18n="home.cap_eyebrow">Built for Bhopal · Dedicated Civic Tools</span>
-          <h2 id="cap-heading" data-i18n="home.cap_title">Everything live inside BinCursion</h2>
-        </div>
-        <p data-i18n="home.cap_sub">Try a sorting activity, plan your week or check local services.</p>
-      </div>
-      <div class="cap-grid">
-        <a class="cap-item" href="/bins" target="_self">
-          <span class="cap-num">01</span>
-          <h3 data-i18n="home.cap1_title">Interactive 3D Bin Studio</h3>
-          <p data-i18n="home.cap1_body">Inspect all 4 household bins in 360° WebGL, scrub lid angles, and search all 169 rules by name or rule ID.</p>
-          <span class="cap-go">Open /bins →</span>
-        </a>
-        <a class="cap-item" href="/sorter" target="_self">
-          <span class="cap-num">02</span>
-          <h3 data-i18n="home.cap2_title">Multi-Item Kitchen Basket Sorter</h3>
-          <p data-i18n="home.cap2_body">Check your sorting habits, print a weekly sheet or look up 25 items at once in English or Hindi.</p>
-          <span class="cap-go">Open /sorter →</span>
-        </a>
-        <a class="cap-item" href="/journey" target="_self">
-          <span class="cap-num">03</span>
-          <h3 data-i18n="home.cap3_title">Bhopal Waste Journey &amp; Impact</h3>
-          <p data-i18n="home.cap3_body">Trace each bin from kitchen to recovery and simulate how mixing mistakes contaminate an entire load.</p>
-          <span class="cap-go">Open /journey →</span>
-        </a>
-        <a class="cap-item" href="/quiz" target="_self">
-          <span class="cap-num">04</span>
-          <h3 data-i18n="home.cap4_title">Sorting Quiz</h3>
-          <p data-i18n="home.cap4_body">Test your instincts on 5 real household items including oil-soaked and hazardous traps with legal citations.</p>
-          <span class="cap-go">Open /quiz →</span>
-        </a>
-        <a class="cap-item" href="/map" target="_self">
-          <span class="cap-num">05</span>
-          <h3 data-i18n="home.cap5_title">Live Satellite &amp; Terrain Map</h3>
-          <p data-i18n="home.cap5_body">Find your locality and check which guidance is available.</p>
-          <span class="cap-go">Open /map →</span>
-        </a>
-        <a class="cap-item" href="/schemes" target="_self">
-          <span class="cap-num">06</span>
-          <h3 data-i18n="home.cap6_title">Schemes and reports</h3>
-          <p data-i18n="home.cap6_body">Check your household habits, read the rules or report a sorting problem for review.</p>
-          <span class="cap-go">Open /schemes →</span>
-        </a>
       </div>
     </div>
   </section>

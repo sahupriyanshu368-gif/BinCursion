@@ -19,7 +19,8 @@ def test_swachh_survekshan_has_ten_years_states_streaks_and_bhopal():
     for year, data in SWACHH_SURVEKSHAN.items():
         assert len(data["entries"]) == 10, f"{year} must have 10 ranked entries"
         assert data["source_url"].startswith("https://")
-        assert any(entry.get("bhopal") for entry in data["entries"])
+        bhopal = [entry["rank"] for entry in data["entries"] if entry.get("bhopal")]
+        assert bhopal == [data["bhopal_rank"]], year
         for entry in data["entries"]:
             sat = cities_dir / f"{entry['slug']}.webp"
             assert sat.exists() and sat.stat().st_size > 10_000, f"Missing satellite map {sat}"

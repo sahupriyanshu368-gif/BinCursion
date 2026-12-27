@@ -51,26 +51,18 @@
   pointer-events: none;
 }
 .bc-tile-mark > svg { width: clamp(74px, 10vw, 110px); height: auto; display: block }
-.bc-tile-word {
-  font: 900 clamp(34px, 5vw, 62px)/1 Arial, sans-serif;
-  color: #221b18;
-  letter-spacing: -.065em;
-  -webkit-text-stroke: .024em;
-  padding-right: .065em;
+#bc-boot:not(.bc-internal) .bc-start-line {
+  position:absolute; left:50%; top:calc(50% + 74px); width:84px;
+  margin-left:-42px; height:4px; border-radius:3px; background:#dbd3c6; overflow:hidden;
 }
-.bc-streams { display: flex; width: 56%; gap: 5px; margin-top: 6px }
-.bc-streams i { flex: 1; height: 6px; background: #15803d; border-radius: 5px }
-.bc-streams i:nth-child(2) { background: #1d4ed8; animation-delay: 100ms }
-.bc-streams i:nth-child(3) { background: #c52e21; animation-delay: 200ms }
-.bc-streams i:nth-child(4) { background: #221b18; animation-delay: 300ms }
+.bc-start-line:before {content:"";display:block;background:#c52e21;width:50%;height:100%}
 @media (prefers-reduced-motion: no-preference) {
-  #bc-boot .bc-streams i, .bc-transition[data-phase="splash"] .bc-streams i {
-    animation-name: bc-loading;
-    animation-duration: 1s;
-    animation-iteration-count: infinite;
-  }
-  @keyframes bc-loading { 0%, 45%, 100% { opacity: 1 } 22% { opacity: .42 } }
+  .bc-start-line:before {animation:bc-boot-line 850ms ease-in-out infinite alternate}
 }
+#bc-boot.bc-full-motion .bc-start-line:before {animation:bc-boot-line 850ms ease-in-out infinite alternate}
+@keyframes bc-boot-line {to{transform:translateX(100%)}}
 @media (prefers-reduced-motion: reduce) {
-  .bc-transition { --wipe-duration: 0; --wipe-stagger: 0 }
+  .shell:not(.bc-full-motion) .bc-transition { --wipe-duration: 0; --wipe-stagger: 0 }
 }
+
+.bc-transition:is([data-phase="leave"],[data-phase="enter"]) .bc-tile {will-change:clip-path}

@@ -4,7 +4,7 @@ from os import getenv
 
 from playwright.sync_api import expect, sync_playwright
 
-BASE = "http://localhost:" + getenv("BINCURSION_TEST_PORT", "3062")
+BASE = "http://localhost:" + getenv("BINCURSION_TEST_PORT", "3016")
 
 
 def check_rankings():

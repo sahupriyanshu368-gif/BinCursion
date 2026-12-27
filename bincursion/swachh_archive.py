@@ -163,7 +163,7 @@ SWACHH_SURVEKSHAN: dict[str, dict] = {
             {"rank": 7, "city": "Navi Mumbai", "slug": "navi-mumbai", "state": "Maharashtra", "code": "MH", "tier": "National #7 Cleanest City", "badge": "TOP 10", "tone": "teal", "metric_a": "07", "metric_a_lbl": "National", "metric_b": "MH", "metric_b_lbl": "State"},
             {"rank": 8, "city": "Tirupati", "slug": "tirupati", "state": "Andhra Pradesh", "code": "AP", "tier": "National #8 Cleanest City", "badge": "TOP 10", "tone": "teal", "metric_a": "08", "metric_a_lbl": "National", "metric_b": "AP", "metric_b_lbl": "State"},
             {"rank": 9, "city": "Rajkot", "slug": "surat", "state": "Gujarat", "code": "GJ", "tier": "National #9 Cleanest City", "badge": "TOP 10", "tone": "slate", "metric_a": "09", "metric_a_lbl": "National", "metric_b": "GJ", "metric_b_lbl": "State"},
-            {"rank": 10, "city": "Bhopal", "slug": "bhopal", "state": "Madhya Pradesh", "code": "MP", "tier": "Cleanest State Capital (#19 overall)", "badge": "CAPITAL #1", "tone": "crimson", "metric_a": "#1", "metric_a_lbl": "Capital", "metric_b": "19", "metric_b_lbl": "Overall", "bhopal": True, "mp": True},
+            {"rank": 19, "city": "Bhopal", "slug": "bhopal", "state": "Madhya Pradesh", "code": "MP", "tier": "Cleanest State Capital (#19 overall)", "badge": "CAPITAL #1", "tone": "crimson", "metric_a": "#1", "metric_a_lbl": "Capital", "metric_b": "19", "metric_b_lbl": "Overall", "bhopal": True, "mp": True},
         ],
     },
     "2018": {
@@ -229,7 +229,7 @@ SWACHH_SURVEKSHAN: dict[str, dict] = {
             {"rank": 7, "city": "Rajkot", "slug": "surat", "state": "Gujarat", "code": "GJ", "tier": "National #7 Cleanest City", "badge": "TOP 10", "tone": "slate", "metric_a": "07", "metric_a_lbl": "National", "metric_b": "GJ", "metric_b_lbl": "State"},
             {"rank": 8, "city": "Gangtok", "slug": "ujjain", "state": "Sikkim", "code": "SK", "tier": "Cleanest North-East Capital · #8", "badge": "NE LEADER", "tone": "teal", "metric_a": "08", "metric_a_lbl": "National", "metric_b": "SK", "metric_b_lbl": "State"},
             {"rank": 9, "city": "Pimpri-Chinchwad", "slug": "pune", "state": "Maharashtra", "code": "MH", "tier": "National #9 Cleanest City", "badge": "TOP 10", "tone": "slate", "metric_a": "09", "metric_a_lbl": "National", "metric_b": "MH", "metric_b_lbl": "State"},
-            {"rank": 10, "city": "Bhopal", "slug": "bhopal", "state": "Madhya Pradesh", "code": "MP", "tier": "Baseline Focus City (#21 overall)", "badge": "BASELINE #21", "tone": "crimson", "metric_a": "21", "metric_a_lbl": "Baseline", "metric_b": "MP", "metric_b_lbl": "State", "bhopal": True, "mp": True},
+            {"rank": 21, "city": "Bhopal", "slug": "bhopal", "state": "Madhya Pradesh", "code": "MP", "tier": "Baseline Focus City (#21 overall)", "badge": "BASELINE #21", "tone": "crimson", "metric_a": "21", "metric_a_lbl": "Baseline", "metric_b": "MP", "metric_b_lbl": "State", "bhopal": True, "mp": True},
         ],
     },
 }
