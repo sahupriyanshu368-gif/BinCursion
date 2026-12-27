@@ -22,13 +22,13 @@ const KITCHEN_ITEMS = [
     svg: '<svg viewBox="0 0 32 32"><path d="M5 17h18c0 5-3.5 9-9 9s-9-4-9-9Z" fill="#92400e" stroke="#451a03" stroke-width="1.7"/><path d="M23 18h3a2.5 2.5 0 0 1 0 5h-3" fill="none" stroke="#451a03" stroke-width="1.7"/><path d="M11 11c0-2 1.5-2.5 1.5-4M16 10c0-2 1.5-2.5 1.5-4" fill="none" stroke="#15803d" stroke-width="1.8" stroke-linecap="round"/></svg>'
   },
   {
-    id: "onion",
-    en: "Onion peels",
-    hi: "प्याज़ के छिलके",
+    id: "tomato",
+    en: "Spoiled tomato",
+    hi: "खराब टमाटर",
     target: "wet",
     x: 36, y: 39, rot: "4deg",
-    tipEn: "Locked in Green Wet Bin! All raw vegetable peels belong in Wet waste.",
-    tipHi: "हरे गीले डिब्बे में गया! सभी सब्ज़ियों के छिलके गीले कचरे में जाते हैं।",
+    tipEn: "Locked in Green Wet Bin! Keep spoiled fruit and vegetables free of packaging.",
+    tipHi: "हरे गीले डिब्बे में गया! खराब फल और सब्ज़ियों की पैकिंग अलग करें।",
     svg: '<svg viewBox="0 0 32 32"><path d="M16 5c2 4 8 8 8 15a8 8 0 1 1-16 0c0-7 6-11 8-15Z" fill="#e879f9" stroke="#701a75" stroke-width="1.7"/><path d="M16 7c-2 5-3 10-3 18M16 7c2 5 3 10 3 18" fill="none" stroke="#a21caf" stroke-width="1.2"/></svg>'
   },
   {
@@ -112,131 +112,6 @@ const BIN_DETAILS = {
   }
 }
 
-function buildInteractiveKitchen3D(canvas, state) {
-  if (!canvas || typeof modelScene !== "function" || typeof buildBin !== "function") return null
-  return modelScene(canvas, 14.4, 6.6, ({ scene, camera, draw, tools }) => {
-    const { group, box, cylinder, print, shadow } = tools
-    camera.position.set(0, 4.1, 22)
-    camera.lookAt(0, 1.05, 0)
-
-    const root = group(scene, 0, -2.05, 0)
-
-    // Wide edge-to-edge kitchen floor + warm backsplash wall + tiled trim
-    box(root, "#dfcfb9", 18.0, 0.18, 5.4, 0, -0.09, 0, 0.03)
-    box(root, "#f7f1e7", 18.0, 6.0, 0.22, 0, 2.95, -2.55, 0.03)
-    box(root, "#cebba3", 18.0, 0.26, 0.26, 0, 0.13, -2.42, 0.02)
-
-    // LEFT: Full 3D Matte-Cream Refrigerator with Magnetic Weekly Chart
-    const fridge = group(root, -5.6, 0, -1.35)
-    shadow(fridge, 3.0, 2.6, 0, 0.1)
-    box(fridge, "#3a3532", 0.28, 0.14, 0.28, -0.78, 0.07, 0.65, 0.03)
-    box(fridge, "#3a3532", 0.28, 0.14, 0.28, 0.78, 0.07, 0.65, 0.03)
-    box(fridge, "#faf5ec", 2.25, 4.55, 1.9, 0, 2.38, 0, 0.14)
-    box(fridge, "#d4c8b8", 2.28, 0.05, 0.08, 0, 3.16, 0.94, 0.01)
-    cylinder(fridge, "#b4bcc4", 0.045, 0.88, 0.85, 3.82, 1.02, "y")
-    cylinder(fridge, "#b4bcc4", 0.045, 1.42, 0.85, 2.22, 1.02, "y")
-    print(fridge, 1.04, 1.28, -0.14, 2.25, 0.97, (ctx, w, h) => {
-      ctx.fillStyle = "#fffdf8"
-      ctx.fillRect(0, 0, w, h)
-      ctx.strokeStyle = "#cfc2b2"
-      ctx.lineWidth = 10
-      ctx.strokeRect(8, 8, w - 16, h - 16)
-      ctx.fillStyle = "#d73427"
-      ctx.beginPath()
-      ctx.arc(w / 2, 42, 20, 0, Math.PI * 2)
-      ctx.fill()
-      const cols = ["#15803d", "#1d4ed8", "#b91c1c", "#2f333a"]
-      cols.forEach((col, idx) => {
-        const yy = 128 + idx * 112
-        ctx.fillStyle = col
-        ctx.beginPath()
-        ctx.arc(64, yy, 22, 0, Math.PI * 2)
-        ctx.fill()
-        ctx.fillStyle = "#d8cec2"
-        ctx.fillRect(110, yy - 11, 210, 20)
-        for (let d = 0; d < 3; d++) {
-          ctx.strokeStyle = "#6c6158"
-          ctx.lineWidth = 6
-          ctx.strokeRect(344 + d * 48, yy - 18, 34, 34)
-        }
-      })
-    })
-
-    // CENTER: Warm Wooden Kitchen Counter + Granite Slab + Chopping Board + Knife + Strainer
-    const counter = group(root, 0.15, 0, -1.65)
-    box(counter, "#e8dfd2", 7.6, 2.25, 1.55, 0, 1.12, 0, 0.06)
-    box(counter, "#d7cbb9", 2.35, 1.9, 0.06, -2.4, 1.08, 0.78, 0.03)
-    box(counter, "#d7cbb9", 2.35, 1.9, 0.06, 0, 1.08, 0.78, 0.03)
-    box(counter, "#d7cbb9", 2.35, 1.9, 0.06, 2.4, 1.08, 0.78, 0.03)
-    // Dark granite slab
-    box(counter, "#34373d", 7.85, 0.16, 1.72, 0, 2.32, 0.04, 0.03)
-    // Wooden chopping board + knife
-    box(counter, "#b98450", 1.7, 0.09, 1.05, -0.8, 2.44, 0.12, 0.03)
-    box(counter, "#ced6de", 0.76, 0.04, 0.16, -0.35, 2.51, 0.34, 0.01)
-    box(counter, "#2b2420", 0.36, 0.06, 0.1, -0.88, 2.51, 0.34, 0.02)
-    // Stainless bowl / strainer
-    cylinder(counter, "#b7c0c9", 0.34, 0.24, 1.25, 2.52, 0.05, "y")
-
-    // UPPER OAK SHELF on right (cardboard + high-shelf battery box)
-    box(root, "#a47a4f", 6.8, 0.16, 0.92, 2.1, 4.15, -2.02, 0.03)
-    box(root, "#c79a67", 1.45, 0.12, 0.65, -0.4, 4.30, -2.02, 0.02)
-    box(root, "#2d323b", 1.08, 0.54, 0.62, 4.5, 4.50, -2.02, 0.06)
-    box(root, "#464d59", 1.15, 0.10, 0.68, 4.5, 4.80, -2.02, 0.03)
-
-    // FOREGROUND: Our 4 Real Interactive 3D BinCursion Bins!
-    const specs = [
-      { key: "wet", stream: "Wet", x: -3.55, scale: 0.96 },
-      { key: "dry", stream: "Dry", x: -1.18, scale: 0.96 },
-      { key: "sanitary", stream: "Sanitary", x: 1.18, scale: 0.86 },
-      { key: "special-care", stream: "Special care", x: 3.55, scale: 0.86 }
-    ]
-    const bins = specs.map(spec => {
-      const b = buildBin(tools, root, spec.stream)
-      b.root.position.set(spec.x, 0, 0.88)
-      b.root.scale.setScalar(spec.scale)
-      b.baseScale = spec.scale
-      b.key = spec.key
-      b.pulse = 0
-      return b
-    })
-
-    state.redraw3D = draw
-    state.pulseBin = key => {
-      const target = bins.find(b => b.key === key)
-      if (target) target.pulse = 1
-      draw()
-    }
-
-    return blend => {
-      let moving = false
-      const now = performance.now() * 0.0016
-      bins.forEach((b, idx) => {
-        const hovered = state.hoverBin === b.key
-        const targetLid = hovered ? -1.14 : 0
-        const targetZ = hovered ? 1.32 : 0.88
-        const bounce = b.pulse > 0.02 ? Math.sin(b.pulse * Math.PI) * 0.18 : 0
-        if (b.pulse > 0) {
-          b.pulse = Math.max(0, b.pulse - 0.06)
-          moving = true
-        }
-        const targetScale = b.baseScale * (hovered ? 1.09 : 1) + bounce * 0.35
-        const targetYaw = (hovered ? 0 : Math.sin(now + idx * 1.4) * 0.06)
-
-        moving = approach(b.lid.rotation, "x", targetLid, blend) || moving
-        moving = approach(b.root.position, "z", targetZ, blend) || moving
-        moving = approach(b.root.position, "y", bounce, blend) || moving
-        moving = approach(b.body.rotation, "y", targetYaw, blend) || moving
-        const nextScale = b.root.scale.x + (targetScale - b.root.scale.x) * blend
-        if (Math.abs(targetScale - b.root.scale.x) > 0.002) {
-          b.root.scale.setScalar(nextScale)
-          moving = true
-        }
-      })
-      return moving
-    }
-  })
-}
-
 function renderPage({ parentElement, data, setStateValue }) {
   const find = sel => parentElement.querySelector(sel)
   const page = find(".sorter-page")
@@ -249,7 +124,7 @@ function renderPage({ parentElement, data, setStateValue }) {
   const alertsEl = find("#sr-alerts")
   const bucketsEl = find("#sr-buckets")
   const checklistEl = find("#sr-checklist")
-  const weeklyTbody = find("#sr-weekly-tbody")
+  const fridgeBtn = find("#sr-fridge")
   const scatteredLayer = find("#sr-scattered-layer")
   const dropZones = Array.from(parentElement.querySelectorAll(".sr-drop-zone"))
   const dropFeedback = find("#sr-drop-feedback")
@@ -270,7 +145,8 @@ function renderPage({ parentElement, data, setStateValue }) {
     activeExploreBin: null,
     lastResult: null,
     redraw3D: null,
-    pulseBin: null
+    closed: false,
+    drag: null
   })
 
   try {
@@ -303,20 +179,14 @@ function renderPage({ parentElement, data, setStateValue }) {
   }
 
   function attemptDrop(item, binKey) {
-    if (!item || !binKey) return
+    if (!item || !binKey || state.sortedIds.has(item.id)) return
     const zone = dropZones.find(z => z.dataset.binZone === binKey)
     if (item.target === binKey) {
       state.sortedIds.add(item.id)
       state.selectedItemId = null
       const token = scatteredLayer?.querySelector(`[data-item-id="${item.id}"]`)
-      if (token && zone) {
-        const stageRect = find("#sr-world-stage").getBoundingClientRect()
-        const zoneRect = zone.getBoundingClientRect()
-        token.style.left = `${((zoneRect.left + zoneRect.width / 2 - stageRect.left) / stageRect.width) * 100}%`
-        token.style.top = `${((zoneRect.top + zoneRect.height * 0.42 - stageRect.top) / stageRect.height) * 100}%`
-        token.classList.add("sucked")
-      }
-      state.pulseBin?.(binKey)
+      token?.remove()
+      state.consume?.(item.id, binKey)
       setHoverBin(null)
       updateCounter()
       showDropFeedback(
@@ -337,7 +207,7 @@ function renderPage({ parentElement, data, setStateValue }) {
           : `${item.en} does not go there — drop it into the ${rightLabel} instead.`,
         "warn"
       )
-      renderScatteredItems()
+      state.redraw3D?.()
     }
   }
 
@@ -359,6 +229,9 @@ function renderPage({ parentElement, data, setStateValue }) {
       btn.className = "sr-item-token"
       if (state.selectedItemId === item.id) btn.classList.add("selected")
       btn.dataset.itemId = item.id
+      btn.setAttribute("aria-label",isHi()?item.hi:item.en)
+      btn.setAttribute("aria-pressed",state.selectedItemId === item.id)
+      btn.hidden = state.closed && item.id === "tomato"
       btn.style.left = `${item.x}%`
       btn.style.top = `${item.y}%`
       btn.style.setProperty("--rot", item.rot)
@@ -367,7 +240,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       let drag = null
       btn.addEventListener("pointerdown", event => {
         if (!event.isPrimary || event.button !== 0) return
-        event.preventDefault()
+        btn.dataset.dragged = "false"
         btn.setPointerCapture(event.pointerId)
         drag = { sx: event.clientX, sy: event.clientY, moved: false }
       })
@@ -378,12 +251,15 @@ function renderPage({ parentElement, data, setStateValue }) {
         const dy = event.clientY - drag.sy
         if (!drag.moved && Math.hypot(dx, dy) < 6) return
         drag.moved = true
+        btn.dataset.dragged = "true"
         btn.classList.add("dragging")
         const rect = stage.getBoundingClientRect()
         const px = Math.max(4, Math.min(96, ((event.clientX - rect.left) / rect.width) * 100))
         const py = Math.max(8, Math.min(92, ((event.clientY - rect.top) / rect.height) * 100))
         btn.style.left = `${px}%`
         btn.style.top = `${py}%`
+        state.drag = {id:item.id,x:px/100,y:py/100}
+        state.redraw3D?.()
 
         let over = null
         for (const z of dropZones) {
@@ -401,133 +277,56 @@ function renderPage({ parentElement, data, setStateValue }) {
         const wasMoved = drag.moved
         drag = null
         btn.classList.remove("dragging")
-        if (wasMoved) {
-          if (state.hoverBin) {
-            attemptDrop(item, state.hoverBin)
-          } else {
-            btn.style.left = `${item.x}%`
-            btn.style.top = `${item.y}%`
-          }
-        } else {
-          // Click/tap mode: select item so clicking a bin drops it cleanly!
-          state.selectedItemId = state.selectedItemId === item.id ? null : item.id
-          scatteredLayer.querySelectorAll(".sr-item-token").forEach(el => {
-            el.classList.toggle("selected", el.dataset.itemId === state.selectedItemId)
-          })
-          if (state.selectedItemId) {
-            showDropFeedback(
-              isHi() ? item.hi : item.en,
-              isHi() ? "अब नीचे किसी भी 3D डिब्बे पर क्लिक करें।" : "Now click any of the 4 bins below to drop it inside!",
-              "ok"
-            )
-          }
-        }
+        if (!wasMoved) return
+        state.drag = null
+        btn.style.left = item.x+"%"
+        btn.style.top = item.y+"%"
+        state.positionControls?.()
+        if (state.hoverBin) attemptDrop(item,state.hoverBin)
       })
-
+      btn.onpointercancel = () => {
+        drag = state.drag = null
+        btn.classList.remove("dragging")
+        btn.style.left = item.x+"%"
+        btn.style.top = item.y+"%"
+        setHoverBin(null)
+        state.positionControls?.()
+      }
+      btn.onclick = event => {
+        if (event.detail && btn.dataset.dragged === "true") return
+        state.selectedItemId = state.selectedItemId === item.id ? null : item.id
+        scatteredLayer.querySelectorAll(".sr-item-token").forEach(el => {
+          const selected = el.dataset.itemId === state.selectedItemId
+          el.classList.toggle("selected",selected)
+          el.setAttribute("aria-pressed",selected)
+        })
+        state.redraw3D?.()
+        if (state.selectedItemId) showDropFeedback(isHi()?item.hi:item.en,
+          isHi()?"अब डिब्बा चुनें।":"Choose a bin.")
+        else dropFeedback.hidden = true
+      }
       scatteredLayer.append(btn)
     }
+    state.positionControls?.()
+    fridgeBtn.setAttribute("aria-label",isHi()?"फ्रिज का दरवाज़ा":"Fridge door")
+    find("#sr-download-tpl").textContent = isHi()?"साप्ताहिक सूची डाउनलोड करें ↓":"Download weekly sheet ↓"
+    find("#sr-world-reset").textContent = isHi()?"फिर खेलें ↻":"Reset kitchen ↻"
+    dropZones.forEach((z,i)=>{
+      const title=(isHi()?["गीला","सूखा","सैनिटरी","विशेष"]:["Wet","Dry","Sanitary","Special care"])[i]
+      z.firstElementChild.textContent=title
+      z.setAttribute("aria-label",title)
+    })
     updateCounter()
   }
 
   function getChecklistBullets() {
-    return state.lastResult?.checklist_bullets || [
-      {
-        id: "chk-wet-drain",
-        stream: "wet",
-        en: "Drain tea leaves and watery food scraps in a strainer before dropping peels and leftovers into the Green wet bin.",
-        hi: "चाय की पत्ती और गीले खाने का पानी छन्नी में निथारकर ही फलों के छिलके व बचा खाना हरे डिब्बे में डालें।",
-        fix_what_en: "Separate liquid before binning wet waste.",
-        fix_how_en: "Keep a small sink strainer beside your cutting board. Shake off water and peel off any plastic sticker or rubber band.",
-        fix_bin_en: "Drop directly into the Green Wet Bin (compostable stream).",
-        fix_what_hi: "गीले कचरे से पानी पहले अलग करें।",
-        fix_how_hi: "सब्ज़ी काटने की जगह के पास छोटी छन्नी रखें। अतिरिक्त पानी निथारें और रैपर हटा दें।",
-        fix_bin_hi: "सीधे हरे गीले डिब्बे में डालें।"
-      },
-      {
-        id: "chk-dry-prep",
-        stream: "dry",
-        en: "Empty, rinse and dry bottles, milk cartons and jars, then flatten clean cardboard boxes before placing in the Blue dry bin.",
-        hi: "बोतलें, डिब्बे और जार खाली करके धोकर सुखाएँ तथा साफ़ गत्ते को चपटा करके नीले डिब्बे में रखें।",
-        fix_what_en: "Keep all recyclables clean, dry and flat.",
-        fix_how_en: "Swish empty bottles with a little water, air-dry upside down, and fold delivery cartons flat.",
-        fix_bin_en: "Place inside the Blue Dry Bin (recyclable stream).",
-        fix_what_hi: "सभी सूखे कचरे को साफ़, सूखा और चपटा रखें।",
-        fix_how_hi: "बोतल धोकर सुखाएँ और गत्ते को चपटा कर दें।",
-        fix_bin_hi: "नीले सूखे डिब्बे में रखें।"
-      },
-      {
-        id: "chk-packaging-check",
-        stream: "unknown",
-        en: "Inspect food-stained or greasy delivery boxes and multi-layer wrappers separately; never mix oil-soaked paper with clean dry recyclables.",
-        hi: "तेल लगे पिज़्ज़ा बॉक्स या खाने से सने रैपर अलग जाँचें; चिकनाई लगा कागज़ कभी साफ़ सूखे कचरे में न मिलाएँ।",
-        fix_what_en: "Stop grease from ruining an entire dry batch.",
-        fix_how_en: "Tear off the clean lid for the Blue bin and hold the oil-stained bottom piece separate to verify locally.",
-        fix_bin_en: "Keep oily packaging out of clean Dry.",
-        fix_what_hi: "तेल को साफ़ कागज़ में मिलने से रोकें।",
-        fix_how_hi: "साफ़ ऊपरी हिस्सा नीले डिब्बे में डालें और तेल लगा हिस्सा अलग रखें।",
-        fix_bin_hi: "तेल सना गत्ता साफ़ सूखे डिब्बे में न डालें।"
-      },
-      {
-        id: "chk-sanitary-wrap",
-        stream: "sanitary",
-        en: "Keep spare newspaper near the covered Red bin and wrap every used sanitary pad or diaper securely before disposal.",
-        hi: "ढक्कन वाले लाल डिब्बे के पास पुराना अखबार रखें और हर इस्तेमाल किए पैड या डायपर को अच्छी तरह लपेटकर डालें।",
-        fix_what_en: "Protect sanitation workers with secure wrapping.",
-        fix_how_en: "Fold tightly inside spare newspaper or its disposal pouch before dropping in.",
-        fix_bin_en: "Place strictly in the covered Red Sanitary Bin.",
-        fix_what_hi: "सफ़ाईकर्मियों की सुरक्षा के लिए हमेशा लपेटें।",
-        fix_how_hi: "पुराने अखबार या पाउच में कसकर लपेटकर डालें।",
-        fix_bin_hi: "ढक्कन वाले लाल सैनिटरी डिब्बे में डालें।"
-      },
-      {
-        id: "chk-special-isolate",
-        stream: "special-care",
-        en: "Store spent batteries, fused CFL bulbs and expired medicines dry and high out of children’s reach in a separate Black special-care box.",
-        hi: "पुरानी बैटरी, खराब सीएफ़एल (CFL) बल्ब और एक्सपायर्ड दवाइयाँ बच्चों से दूर अलग सूखे काले डिब्बे में रखें।",
-        fix_what_en: "Isolate toxic domestic items from kitchen bins.",
-        fix_how_en: "Store dry on a high shelf in a closed box so battery terminals stay apart and bulbs do not shatter.",
-        fix_bin_en: "Black Special Care box + verify authorised drop-off point.",
-        fix_what_hi: "खतरनाक कचरे को रसोई से अलग रखें।",
-        fix_how_hi: "बंद सूखे डिब्बे में ऊँचे शेल्फ़ पर सुरक्षित रखें।",
-        fix_bin_hi: "काले विशेष देखभाल डिब्बे में रखें व अधिकृत केंद्र पक्का करें।"
-      },
-      {
-        id: "chk-handover-confirm",
-        stream: "all",
-        en: "Hand over segregated Wet and Dry streams separately at collection, inform crew about wrapped sanitary packets, and confirm your locality timings.",
-        hi: "गाड़ी आने पर गीला और सूखा कचरा अलग-अलग दें, लपेटे गए सैनिटरी पैकेट की जानकारी दें और अपने इलाके का समय पक्का करें।",
-        fix_what_en: "Keep home segregation intact at doorstep handover.",
-        fix_how_en: "Empty Green and Blue into separate hoppers, alert crew to wrapped sanitary packets, and hold batteries for authorised collection.",
-        fix_bin_en: "Confirm your locality’s exact pickup timing with your municipal corporation.",
-        fix_what_hi: "घर की छँटाई को गाड़ी में देते समय भी अलग रखें।",
-        fix_how_hi: "गीला और सूखा अलग खानों में दें और सैनिटरी पैकेट बताकर दें।",
-        fix_bin_hi: "अपने नगर निगम से इलाके का सटीक समय पक्का करें।"
-      }
-    ]
+    return state.lastResult?.checklist_bullets || []
   }
 
   function renderChecklist() {
     if (!checklistEl) return
     const lang = isHi() ? "hi" : "en"
     const bullets = getChecklistBullets()
-
-    // Populate blank weekly Mon-Sun print table
-    if (weeklyTbody) {
-      weeklyTbody.replaceChildren()
-      for (const b of bullets) {
-        const tr = document.createElement("tr")
-        const tdH = document.createElement("td")
-        tdH.className = "wk-habit"
-        tdH.textContent = "• " + (b[lang] || b.en)
-        tr.append(tdH)
-        for (let d = 0; d < 7; d++) {
-          const td = document.createElement("td")
-          td.className = "wk-box"
-          tr.append(td)
-        }
-        weeklyTbody.append(tr)
-      }
-    }
 
     checklistEl.replaceChildren()
     for (const item of bullets) {
@@ -557,8 +356,8 @@ function renderPage({ parentElement, data, setStateValue }) {
       tickBtn.type = "button"
       tickBtn.className = "sr-chk-btn"
       tickBtn.dataset.val = "tick"
-      tickBtn.textContent = "✓"
-      tickBtn.title = "Already doing this"
+      tickBtn.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 16L7 11L13 18L27 2L31 6L13 30Z"/></svg>'
+      tickBtn.title = isHi()?"पूरा किया":"Already doing this"
       tickBtn.setAttribute("aria-pressed", mark === "tick" ? "true" : "false")
       tickBtn.onclick = () => {
         state.marks[item.id] = state.marks[item.id] === "tick" ? "" : "tick"
@@ -570,8 +369,8 @@ function renderPage({ parentElement, data, setStateValue }) {
       crossBtn.type = "button"
       crossBtn.className = "sr-chk-btn"
       crossBtn.dataset.val = "cross"
-      crossBtn.textContent = "✗"
-      crossBtn.title = "Need help — show exact steps"
+      crossBtn.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8L9 3L16 11L25 2L30 8L21 16L30 25L24 30L16 21L8 30L2 24L11 16Z"/></svg>'
+      crossBtn.title = isHi()?"तरीका देखें":"Show me how"
       crossBtn.setAttribute("aria-pressed", mark === "cross" ? "true" : "false")
       crossBtn.onclick = () => {
         state.marks[item.id] = state.marks[item.id] === "cross" ? "" : "cross"
@@ -579,6 +378,7 @@ function renderPage({ parentElement, data, setStateValue }) {
         renderChecklist()
       }
 
+      for(const button of [tickBtn,crossBtn]) button.setAttribute("aria-label",button.title)
       box.append(tickBtn, crossBtn)
       main.append(left, box)
       li.append(main)
@@ -623,28 +423,67 @@ function renderPage({ parentElement, data, setStateValue }) {
   }
 
   function downloadWeeklyTemplate() {
-    const bullets = getChecklistBullets()
-    const lang = isHi() ? "hi" : "en"
-    const rows = bullets.map(b =>
-      `<tr><td style="text-align:left;padding:10px;border:1.5px solid #222">• ${b[lang] || b.en}</td>` +
-      "<td></td>".repeat(7) + "</tr>"
-    ).join("")
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Kitchen Garbage Sorting · Weekly Fridge Template</title>
-<style>body{font-family:system-ui,sans-serif;max-width:900px;margin:24px auto;padding:0 16px;color:#1e1815}
-h1{margin:0;font-size:28px;color:#164e28;text-transform:uppercase;letter-spacing:.03em}
-p{margin:6px 0 18px;color:#554a42;font-size:13px}
-table{width:100%;border-collapse:collapse}th,td{border:1.5px solid #222;padding:9px 8px;text-align:center;font-size:13px}
-th{background:#f1f7f2;text-transform:uppercase;font-size:11px}</style></head>
-<body><h1>Kitchen Garbage Sorting</h1><p>Weekly Household Fridge Template · Tick ✓ or ✗ each day · SWM Rules 2026</p>
-<table><thead><tr><th style="text-align:left;width:58%">Daily Kitchen Habits</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th></tr></thead><tbody>${rows}</tbody></table>
-<p style="margin-top:14px">Confirm your locality’s exact pickup timing and authorised battery drop-off points with your municipal corporation before handover.</p></body></html>`
-    const blob = new Blob([html], { type: "text/html;charset=utf-8" })
-    const a = document.createElement("a")
-    a.href = URL.createObjectURL(blob)
-    a.download = "kitchen-garbage-sorting-weekly-template.html"
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
-    window.bcToast?.("Blank weekly diary template downloaded — open & print anytime!", { type: "success", title: "Weekly Template Saved" })
+    openWeeklySheet(false)
+  }
+
+  function openWeeklySheet(print) {
+    const hi = isHi()
+    const lang = hi ? "hi" : "en"
+    const days = hi ? "सोम मंगल बुध गुरु शुक्र शनि रवि" : "Mon Tue Wed Thu Fri Sat Sun"
+    const prompts = [
+      ["Drain tea leaves and scraps.","चायपत्ती और बचा खाना निथारें।"],
+      ["Empty, rinse and dry containers.","डिब्बे खाली करके धोएँ और सुखाएँ।"],
+      ["Keep greasy paper separate.","तेल लगा काग़ज़ अलग रखें।"],
+      ["Wrap used pads and diapers.","इस्तेमाल किए पैड और डायपर लपेटें।"],
+      ["Keep old batteries apart.","पुरानी बैटरियाँ अलग रखें।"],
+      ["Hand over each stream separately.","हर तरह का कचरा अलग सौंपें।"],
+      ["Remove stickers from peels.","छिलकों से स्टिकर निकालें।"],
+      ["Keep the sanitary bin covered.","सैनिटरी डिब्बे का ढक्कन बंद रखें।"],
+      ["Check the battery collection point.","बैटरी संग्रह केंद्र की पुष्टि करें।"]
+    ]
+    const title=hi?"रसोई के कचरे की छँटाई":"Kitchen Garbage Sorting"
+    const rows=prompts.concat([["",""],["",""]]).map(pair=>
+      '<li><b>'+(pair[+hi]||'<input aria-label="'+(hi?"अपना काम":"Your habit")+'">')+'</b>'+
+      days.split(" ").map(day=>'<label>'+day+'<input type="checkbox"></label>').join("")+'</li>').join("")
+    const html=`<!doctype html><html lang="${lang}"><meta charset="utf-8"><title>${title}</title>
+<style>
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box;print-color-adjust:exact}
+body{margin:0;background:#ece8df;color:#261b14;font:11pt system-ui,sans-serif}
+main{width:196mm;height:281mm;margin:7mm auto;padding:6mm;border:1mm solid #764321;border-radius:6mm;
+background:repeating-linear-gradient(2deg,#bc7845,#d9985c 3mm,#c88650 3.4mm);position:relative}
+article{height:100%;padding:11mm 7mm 5mm;background:#fffdf5;border-radius:3mm;box-shadow:0 1mm 2mm #45281073}
+header{position:absolute;top:1mm;left:58mm;width:78mm;background:linear-gradient(#464a50,#171a1d);border-radius:2mm;
+color:white;text-align:center;padding:2.5mm;font-weight:900;letter-spacing:1mm}
+h1{font:900 24pt/1.3 system-ui;text-transform:uppercase;margin:2mm 0;text-align:center}
+p{margin:3mm 0 5mm}ul{padding:0;margin:0;position:relative}
+li{display:flex;align-items:center;height:17mm;border-bottom:.35mm dashed #bfb5a6}
+li:before{content:"";width:2.5mm;height:2.5mm;background:#226741;border-radius:50%;margin-right:2mm}
+b{flex:1;padding-right:2mm}label{display:grid;justify-items:center;width:11mm;font-size:8.5pt}
+input{width:60mm;border:0;border-bottom:1px solid;background:transparent;font:inherit}
+[type=checkbox]{width:5mm;height:5mm;accent-color:#166039}
+aside{position:absolute;top:129mm;left:12mm;color:#63452b12;transform:rotate(-32deg);font:900 55pt Arial;pointer-events:none}
+footer{margin-top:6mm;font-weight:bold}footer input{width:123mm}
+</style><main><article><header>●　 BINCURSION 　●</header><h1>${title}</h1>
+<p>${hi?"हफ़्ता शुरू":"Week of"} <input aria-label="Week">　 ${hi?"हर दिन सही आदत पर ✓ लगाएँ।":"Tick each habit as you go."}</p>
+<aside>BINCURSION</aside><ul>${rows}</ul>
+<footer>${hi?"याद रखें":"Remember"}　<input aria-label="Notes"></footer></article></main></html>`
+    if(print){
+      const frame=document.createElement("iframe")
+      frame.style.cssText="position:fixed;width:1px;height:1px;bottom:0;border:0"
+      frame.onload=()=>{
+        frame.contentWindow.onafterprint=()=>frame.remove()
+        frame.contentWindow.print()
+      }
+      frame.srcdoc=html
+      document.body.append(frame)
+      return
+    }
+    const link=document.createElement("a")
+    link.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}))
+    link.download="BinCursion-weekly-A4.html"
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),3000)
   }
 
   function setFilter(stream) {
@@ -691,6 +530,14 @@ th{background:#f1f7f2;text-transform:uppercase;font-size:11px}</style></head>
       }
     })
 
+    function toggleDoor(closed){
+      state.closed = closed
+      fridgeBtn.setAttribute("aria-expanded",!closed)
+      if(closed && state.selectedItemId==="tomato") state.selectedItemId=null
+      renderScatteredItems()
+      state.redraw3D?.()
+    }
+    fridgeBtn.onclick=()=>toggleDoor(!state.closed)
     const resetKitchenBtn = find("#sr-world-reset")
     if (resetKitchenBtn) {
       resetKitchenBtn.onclick = () => {
@@ -698,7 +545,8 @@ th{background:#f1f7f2;text-transform:uppercase;font-size:11px}</style></head>
         state.selectedItemId = null
         setHoverBin(null)
         if (dropFeedback) dropFeedback.hidden = true
-        renderScatteredItems()
+        state.resetRoom?.()
+        toggleDoor(false)
       }
     }
 
@@ -772,8 +620,7 @@ th{background:#f1f7f2;text-transform:uppercase;font-size:11px}</style></head>
     }
 
     find("#sr-print").onclick = () => {
-      window.bcToast?.("Weekly blank fridge template ready — pick 'Save as PDF' or print!", { type: "info", title: "Weekly Diary Template" })
-      window.print()
+      openWeeklySheet(true)
     }
     const dlBtn = find("#sr-download-tpl")
     if (dlBtn) dlBtn.onclick = downloadWeeklyTemplate

@@ -8,10 +8,11 @@ from bincursion.journey import (
 )
 
 
-def test_all_four_streams_have_three_verified_lifecycle_stages():
+def test_all_four_streams_have_four_lifecycle_stages():
     assert set(STREAM_JOURNEYS) == {"Wet", "Dry", "Sanitary", "Special care"}
     for stream, journey in STREAM_JOURNEYS.items():
-        assert len(journey.stages) == 3
+        assert [stage.step for stage in journey.stages] == [1, 2, 3, 4]
+        assert all(stage.summary_hi and stage.title_hi for stage in journey.stages)
         assert journey.legal_basis
         assert "unverified" in journey.handover_note.lower()
 
@@ -21,6 +22,8 @@ def test_contamination_scenarios_cover_critical_high_and_medium_risks():
     severities = {s.severity for s in CONTAMINATION_SCENARIOS}
     assert severities == {"critical", "high", "medium"}
     for s in CONTAMINATION_SCENARIOS:
+        assert s.what_happens and s.batch_risk and s.treatment_risk
+        assert len(s.hindi_effects) == 5 and all(s.hindi_effects)
         assert s.mistake_item and s.hindi_label and s.how_to_fix and s.legal_basis
 
 

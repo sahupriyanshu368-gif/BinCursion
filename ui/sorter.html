@@ -7,24 +7,16 @@
         <p class="sr-world-sub" data-i18n="sorter.sub">Drag kitchen waste straight into the 3D bins below, check off your daily habits, and print a clean weekly diary template for your fridge.</p>
       </div>
       <div class="sr-world-status">
-        <span class="sr-world-counter" id="sr-world-counter">0 / 7 sorted</span>
+        <span aria-live="polite" class="sr-world-counter" id="sr-world-counter">0 / 7 sorted</span>
         <button type="button" class="sr-world-reset" id="sr-world-reset">Reset kitchen ↻</button>
       </div>
     </div>
 
     <div class="sr-world-stage" id="sr-world-stage">
       <!-- Live edge-to-edge Three.js 3D Kitchen + Fridge + Chopping Counter + 4 Interactive Bins -->
-      <canvas id="sr-kitchen-canvas" tabindex="0" aria-label="Interactive full-width 3D kitchen with refrigerator, chopping counter, and four waste bins"></canvas>
+      <canvas id="sr-kitchen-canvas" aria-hidden="true" aria-label="Interactive full-width 3D kitchen with refrigerator, chopping counter, and four waste bins"></canvas>
 
-      <!-- Handwritten floating guidance arrows on the kitchen scene -->
-      <div class="sr-hand-cue sr-cue-left" aria-hidden="true">
-        <span>Drag or tap items →</span>
-        <svg viewBox="0 0 64 28"><path d="M4 18 Q28 4 56 16 M46 9 L57 16 L47 23"/></svg>
-      </div>
-      <div class="sr-hand-cue sr-cue-right" aria-hidden="true">
-        <span>Drop into open lid ⤵</span>
-      </div>
-
+      <button type="button" id="sr-fridge" aria-expanded="true" aria-label="Fridge door"></button>
       <!-- Interactive draggable / tappable scattered kitchen items positioned over counter, fridge & shelf -->
       <div class="sr-scattered-layer" id="sr-scattered-layer" aria-label="Kitchen waste items to sort"></div>
 
@@ -93,24 +85,10 @@
               <ul class="sr-checklist" id="sr-checklist" aria-label="Kitchen Garbage Sorting checklist"></ul>
             </div>
 
-            <!-- Print-only BLANK WEEKLY DIARY TEMPLATE TABLE (Mon..Sun) -->
-            <div class="sr-weekly-print" aria-hidden="true">
-              <table class="sr-weekly-table">
-                <thead>
-                  <tr>
-                    <th class="wk-habit">Kitchen Garbage Sorting · Daily Habits</th>
-                    <th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th><th>Sun</th>
-                  </tr>
-                </thead>
-                <tbody id="sr-weekly-tbody"></tbody>
-              </table>
-              <p class="sr-print-foot">Confirm your locality’s exact pickup timing and authorised battery drop-off points with your municipal corporation before handover.</p>
-            </div>
-
             <!-- Bottom Clipboard CTA Bar -->
             <div class="sr-board-foot">
               <button type="button" class="sr-pdf-cta" id="sr-print">
-                <span data-i18n="sorter.print_pdf">PRINT / SAVE WEEKLY TEMPLATE</span>
+                <span data-i18n="sorter.print_pdf">Print weekly sheet</span>
                 <span aria-hidden="true">↗</span>
               </button>
               <div class="sr-board-links">

@@ -17,11 +17,12 @@ def check_journey_and_quiz():
         # 1. /journey stream lifecycle & contamination simulator
         page.goto(BASE + "/journey")
         page.locator(".jn-step").first.wait_for(timeout=15000)
-        expect(page.locator(".jn-step")).to_have_count(3)
+        expect(page.locator(".jn-step")).to_have_count(4)
         page.locator('.jn-tab[data-stream="special-care"]').click()
         expect(page.locator(".jn-banner")).to_contain_text("Battery Rules")
         page.locator('[data-scenario="greasy-pizza-in-dry"]').click()
         expect(page.locator(".jn-impact-card")).to_contain_text("Grease ruins paper")
+        expect(page.locator(".jn-impact-tier")).to_have_count(3)
         expect(page.locator(".jn-handover-line")).to_contain_text("unverified")
 
         # 2. Dedicated visual /quiz page (3D bin cards, item spotlight, clue & safety drawer)

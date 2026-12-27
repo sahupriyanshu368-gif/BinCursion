@@ -117,6 +117,42 @@ KITCHEN_CHECKLIST_BULLETS: tuple[dict[str, str], ...] = (
         "fix_how_hi": "हरा कचरा गीले खाने में और नीला सूखे खाने में अलग डालें। सैनिटरी पैकेट बताकर अलग दें और बैटरी अधिकृत संग्रह के लिए रोकें।",
         "fix_bin_hi": "सुपुर्दगी से पहले अपने नगर निगम से इलाके का सटीक समय पक्का करें।",
     },
+    {
+        "id": "chk-wet-peel",
+        "stream": "wet",
+        "en": "Remove plastic stickers from fruit peels.",
+        "hi": "फलों के छिलकों से प्लास्टिक के स्टिकर निकालें।",
+        "fix_what_en": "Remove plastic stickers from fruit peels.",
+        "fix_how_en": "Check the peel for stickers and rubber bands.",
+        "fix_bin_en": "Put the peel in Wet.",
+        "fix_what_hi": "फलों के छिलकों से प्लास्टिक के स्टिकर निकालें।",
+        "fix_how_hi": "छिलके पर लगे स्टिकर और रबर बैंड हटा दें।",
+        "fix_bin_hi": "छिलका गीले कचरे में डालें।"
+    },
+    {
+        "id": "chk-sanitary-cover",
+        "stream": "sanitary",
+        "en": "Keep the sanitary bin covered.",
+        "hi": "सैनिटरी डिब्बे का ढक्कन बंद रखें।",
+        "fix_what_en": "Keep the sanitary bin covered.",
+        "fix_how_en": "Close the lid after adding each wrapped packet.",
+        "fix_bin_en": "Keep these packets in Sanitary.",
+        "fix_what_hi": "सैनिटरी डिब्बे का ढक्कन बंद रखें।",
+        "fix_how_hi": "हर लपेटा हुआ पैकेट डालने के बाद ढक्कन बंद करें।",
+        "fix_bin_hi": "पैकेट सैनिटरी डिब्बे में रखें।"
+    },
+    {
+        "id": "chk-special-verify",
+        "stream": "special-care",
+        "en": "Check where to hand over spent batteries.",
+        "hi": "पुरानी बैटरियाँ कहाँ देनी हैं, यह पता करें।",
+        "fix_what_en": "Check where to hand over spent batteries.",
+        "fix_how_en": "Ask the municipality for an authorised battery collector.",
+        "fix_bin_en": "Keep cells separate until handover.",
+        "fix_what_hi": "पुरानी बैटरियाँ कहाँ देनी हैं, यह पता करें।",
+        "fix_how_hi": "नगर निगम से अधिकृत बैटरी संग्रह केंद्र का पता पूछें।",
+        "fix_bin_hi": "सौंपने तक बैटरियाँ अलग रखें।"
+    },
 )
 
 BUCKET_META: tuple[tuple[str, str, str, str], ...] = (

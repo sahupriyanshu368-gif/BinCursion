@@ -205,8 +205,12 @@ def transition_html(mark):
 
 def _screen_signature(name):
     files = ["mark.svg", "navbar.html", "ward.html", "footer.html", "preview.html", "tokens.css", "navbar.css", "transition.css", "toast.css", "footer.css", "motion.js", "transition.js", "toast.js", "navbar.js", name + ".html", name + ".css", name + ".js"]
-    if name in {"guide", "bins", "sorter"}:
+    if name in {"guide", "bins", "sorter", "journey"}:
         files.append("models.js")
+    if name == "sorter":
+        files.append("kitchen.js")
+    if name == "journey":
+        files.append("vehicle.js")
     if name == "guide":
         files.extend(["lakeside.svg", "vehicle.css", "showcase.css", "sections.css", "vehicle.js", "showcase.js", "sections.js"])
     return tuple((UI / f).stat().st_mtime_ns for f in files if (UI / f).is_file())
@@ -234,7 +238,7 @@ def _build_screen(name, _sig):
         js_files.append("not_found.js")
     else:
         js_files.append(name + ".js")
-    if name in {"guide", "bins", "sorter"}:
+    if name in {"guide", "bins", "sorter", "journey"}:
         js_files.append("models.js")
     context = asset("ward.html")
     if name == "guide":
@@ -249,8 +253,10 @@ def _build_screen(name, _sig):
     elif name == "bins":
         body = body.replace("{{catalog_json}}", catalog_payload_json())
     elif name == "sorter":
+        js_files.append("kitchen.js")
         body = body.replace("{{sorter_presets_json}}", sorter_presets_json())
     elif name == "journey":
+        js_files.append("vehicle.js")
         body = body.replace("{{journey_json}}", journey_payload_json())
     elif name == "quiz":
         body = body.replace("{{quiz_json}}", quiz_payload_json())

@@ -24,6 +24,22 @@ def check_sorter():
         expect(page.locator("#sr-world-counter")).to_contain_text("1 / 7")
         expect(page.locator("#sr-drop-feedback")).to_be_visible()
 
+        # The game also works without a pointer.
+        page.locator('[data-item-id="tomato"]').press("Enter")
+        page.locator('[data-bin-zone="wet"]').press("Space")
+        expect(page.locator("#sr-world-counter")).to_contain_text("2 / 7")
+        page.locator("#sr-world-reset").click()
+        expect(page.locator(".sr-item-token")).to_have_count(7)
+        for stream in ("wet", "dry", "sanitary", "special-care"):
+            page.locator(f'.sr-stream-pill[data-stream="{stream}"]').click()
+            expect(page.locator(".sr-chk-row")).to_have_count(3)
+        page.locator('.sr-stream-pill[data-stream="all"]').click()
+        with page.expect_download() as download:
+            page.locator("#sr-download-tpl").click()
+        sheet = download.value.path().read_text(encoding="utf-8")
+        assert "A4 portrait" in sheet and "BINCURSION" in sheet
+        assert sheet.count('type="checkbox"') == 77
+
         # 2. Checklist: Tick & Cross (Cross expands What / How / Where fix drawer)
         first_tick = page.locator('.sr-chk-row .sr-chk-btn[data-val="tick"]').first
         first_tick.click()

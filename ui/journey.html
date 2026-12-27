@@ -1,34 +1,44 @@
 <div class="journey-page">
   <section class="jn-hero">
     <div class="jn-inner">
-      <span class="jn-eyebrow" data-i18n="journey.eyebrow">Ward 48 · Arera Colony, Bhopal · Lifecycle &amp; Impact</span>
-      <h1 data-i18n="journey.title">What happens after you bin it?</h1>
-      <p class="jn-sub" data-i18n="journey.sub">Trace each segregated waste stream from your kitchen to recovery or safe handling, then simulate how everyday mixing mistakes contaminate an entire bin.</p>
+      <div class="jn-intro">
+        <h1 data-i18n="journey.title">Where does your waste go?</h1>
+        <p data-i18n="journey.sub">Pick a bin to follow one item from home to its next stop.</p>
+        <button class="jn-go" type="button"></button>
+      </div>
+      <div class="jn-van" aria-hidden="true">
+        <svg viewBox="0 0 600 330" class="jn-sky">
+          <circle cx="331" cy="171" r="169" fill="#d9f34b"/>
+          <path d="M15 115h125q0-22-29-22c0-42-60-44-62 2q-31-4-34 20M438 63h139q-3-24-33-24c-12-40-61-32-68 6q-28-8-38 18" fill="#fff"/>
+          <path d="M101 58q12-3 17 8 2-12 16-14m15-14q10-4 14 6 1-10 13-13M456 103q11-2 16 7 3-11 15-13" fill="none" stroke="#26202a" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <img src="/app/static/bhopal-van.webp" alt="">
+        <canvas></canvas>
+      </div>
     </div>
+    <svg class="jn-road" viewBox="0 0 1400 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M-20 109Q450 6 1420 48" fill="none" stroke="#252632" stroke-width="77"/>
+      <path d="M-20 114Q450 11 1420 53" fill="none" stroke="#fff7dc" stroke-width="4" stroke-dasharray="35 27"/>
+    </svg>
   </section>
-
-  <section class="jn-lifecycle" aria-label="Segregated stream lifecycle">
-    <div class="jn-inner">
-      <div class="jn-tabs" id="jn-stream-tabs" role="tablist" aria-label="Select waste stream"></div>
-      <div class="jn-stage-view" id="jn-stage-view" aria-live="polite"></div>
+  <section class="jn-lifecycle">
+    <div class="jn-picker">
+      <h2 class="jn-prompt"></h2>
+      <div class="jn-tabs" id="jn-stream-tabs" role="group"></div>
+      <div class="jn-banner" aria-live="polite"></div>
     </div>
+    <div id="jn-stage-view" class="jn-steps"></div>
+    <p class="jn-handover-line"></p>
   </section>
-
   <section class="jn-sim" id="contamination-sim" aria-labelledby="sim-heading">
     <div class="jn-inner">
-      <div class="jn-sim-head">
-        <div>
-          <span class="jn-eyebrow" data-i18n="journey.sim_eyebrow">Contamination Impact Simulator</span>
-          <h2 id="sim-heading" data-i18n="journey.sim_title">See what happens when one wrong item enters a bin</h2>
-          <p data-i18n="journey.sim_sub">Click any common household mistake below to inspect its contamination severity, batch impact, and verified fix.</p>
-        </div>
+      <div>
+        <h2 id="sim-heading" data-i18n="journey.sim_title">What if it gets mixed?</h2>
+        <p data-i18n="journey.sim_sub">Pick a mistake to see who it affects and how to prevent it.</p>
+        <div id="jn-mistake-list"></div>
       </div>
-      <div class="jn-sim-grid">
-        <div class="jn-mistake-list" id="jn-mistake-list" role="group" aria-label="Select a mixing mistake"></div>
-        <div class="jn-impact-panel" id="jn-impact-panel" aria-live="polite"></div>
-      </div>
+      <div id="jn-impact-panel" aria-live="polite"></div>
     </div>
   </section>
-
   <script type="application/json" id="journey-data">{{journey_json}}</script>
 </div>

@@ -1,6 +1,6 @@
 // Bhopal's yellow door-to-door mini tipper, modelled from the photograph linked in the guide.
 // World axes: +X points towards the cab, +Y up, +Z towards the initial loading side.
-function buildBhopalVan({ T, scene, tools }) {
+function buildBhopalVan({ T, scene, tools, lettering = true }) {
   const { group, box, cylinder, part, shadow, print } = tools
   const van = group(scene, 0, -2.18)
   // Warm Bhopal morning sunlight beam catching the yellow cab and open hoppers.
@@ -195,7 +195,7 @@ function buildBhopalVan({ T, scene, tools }) {
     box(door,bumper,.214,.071,.35,3.539,2.764,side*.146,.022)
     box(door,trim,.16,.457,.294,3.556,2.963,side*.333,.075)
     box(door,steel,.056,.373,.222,3.488,2.963,side*.333,.024)
-    label(door,"नगर निगम भोपाल",2.739,2.07,side*.082,1.89,.37,"#2b2c2e").rotation.y = side < 0 ? Math.PI : 0
+    if (lettering) label(door,"नगर निगम भोपाल",2.739,2.07,side*.082,1.89,.37,"#2b2c2e").rotation.y = side < 0 ? Math.PI : 0
     hinge(pivot,"Cab",side,"y",0,side*1.05)
   }
 
@@ -272,7 +272,7 @@ function buildBhopalVan({ T, scene, tools }) {
         box(body,paint,.09,1.17,.135,1.281*edge,2.65,1.539,.015)
         box(body,"#ffe36b",.076,.272,.021,1.28*edge,2.285,1.611)
       }
-      label(body,caption,0,2.72,1.544,2.09,.53,"#fffde6")
+      if (lettering) label(body,caption,0,2.72,1.544,2.09,.53,"#fffde6")
       tag(body,bay,side)
       const lid = group(flank,0,4.023,.096)
       box(lid,paint,2.5,.077,1.636,0,0,.82,.028)
@@ -296,7 +296,7 @@ function buildBhopalVan({ T, scene, tools }) {
     box(gate,"#0a497f",.078,1.11,.094,-.065,-.544,side*1.39,.02)
     box(gate,"#ffda5a",.04,.096,.851,-.062,-.895,side*.786)
   }
-  label(gate,"नगर निगम भोपाल",-.061,-.473,0,2.42,.385,"white").rotation.y = -Math.PI/2
+  if (lettering) label(gate,"नगर निगम भोपाल",-.061,-.473,0,2.42,.385,"white").rotation.y = -Math.PI/2
   hinge(gate,"Rear",0,"z",0,-1.17)
   return {van, hinges, wheels}
 }
