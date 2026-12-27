@@ -51,10 +51,12 @@ function buildBhopalVan({ T, scene, tools }) {
   }
 
   // The two axles share a tyre and pressed-steel wheel design.
+  const wheels = []
   const tyre = new T.TorusGeometry(.526,.149,16,48)
   const lip = new T.TorusGeometry(.365,.024,8,40)
   function wheel(parent,x) {
     const hub = group(parent,x,.675,1.29)
+    wheels.push({ hub, side: parent.rotation.y ? -1 : 1 })
     part(hub,tyre,rubber,0,0,0)
     cylinder(hub,rubber,.57,.307,0,0,0)
     cylinder(hub,"#303338",.49,.317,0,0,0)
@@ -296,7 +298,7 @@ function buildBhopalVan({ T, scene, tools }) {
   }
   label(gate,"नगर निगम भोपाल",-.061,-.473,0,2.42,.385,"white").rotation.y = -Math.PI/2
   hinge(gate,"Rear",0,"z",0,-1.17)
-  return {van,hinges}
+  return {van, hinges, wheels}
 }
 
 async function setupVehicle(page) {

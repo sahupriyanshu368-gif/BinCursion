@@ -42,8 +42,9 @@ A verified category and a local collection arrangement answer different question
 ### Interactive guide
 
 - **At the bins**, drag to rotate a model, tap to toggle its lid or use the arrow keys and Space. A confirmed match highlights the corresponding waste stream.
+- **Set up your home** with the four photo guides next to the Ward 48 radar. Select a waste stream to see where to keep it and open its 3D bin.
 - **Inside the collection vehicle**, turn the yellow mini tipper to inspect both sides. Open the wet and dry hatches, cab doors and rear gate. The [vehicle](ui/vehicle.js) and [lakeside skyline](ui/lakeside.svg) illustrate Bhopal. The exact vehicle assigned to Ward 48 and its collection times remain unverified.
-- **Explore each bin up close** by scrolling forward or back. As one bin turns away, the next rises into view. The text, group counts and examples change with it. Pick any smaller bin to jump directly to that category. On short screens or with reduced motion enabled, use those buttons to switch bins.
+- **Explore each bin up close** by scrolling forward or back. As one bin turns away, the next rises into view. The text, group counts and examples change with it. Pick any smaller bin to jump directly to that category. On short screens, use those buttons to switch bins.
 - Select an example to try it in search. Choose **Browse all** to open the full list for the selected stream.
 
 ### Ward 48 coverage
@@ -108,7 +109,7 @@ Run the browser checks with the local app still running. Chromium needs access t
 | --- | --- |
 | [Guide](tests/browser/guide_flow.py) | Ward selection, typo correction, confirmation, Unknown, keyboard controls and bin studio |
 | [Vehicle](tests/browser/vehicle_flow.py) | Loading hatches, rotation, touch, keyboard and static preview |
-| [Bin guide](tests/browser/showcase_flow.py) | Forward and reverse scrolling, category links, example search, small screens and reduced motion |
+| [Bin guide](tests/browser/showcase_flow.py) | Forward and reverse scrolling, category links, example search, small screens and static previews |
 | [Condition prompts](tests/browser/conditions_flow.py) | Positive, negative and unsure answers, citations, mobile layout and keyboard navigation in the audit |
 | [Catalog audit](bincursion/evaluation.py) | Whether the expected rule appears among the suggestions and whether unsupported queries stay unresolved |
 

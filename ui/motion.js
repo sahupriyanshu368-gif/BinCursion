@@ -1,6 +1,5 @@
 /* Shared GSAP 3 + ScrollTrigger choreography for all BinCursion routes.
    - Loads GSAP & ScrollTrigger once and caches the promise across components.
-   - Respects prefers-reduced-motion via gsap.matchMedia().
    - Uses GPU-only properties (x, y, scale, opacity, clipPath) and cleans up on unmount.
    - Never leaves content hidden if offline or CDN-blocked. */
 
@@ -29,10 +28,6 @@ function loadGsapRuntime() {
   return _bcMotionState.promise
 }
 
-function bcReducedMotion() {
-  return Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-}
-
 function bcNormalizeTargets(targets) {
   if (!targets) return []
   if (targets instanceof Element) return [targets]
@@ -42,18 +37,9 @@ function bcNormalizeTargets(targets) {
 function bcAnimateSwap(targets, opts = {}) {
   const list = bcNormalizeTargets(targets)
   if (!list.length) return
-  const reduce = bcReducedMotion()
   const run = gsap => {
     if (!gsap) return
     gsap.killTweensOf(list)
-    if (reduce) {
-      gsap.fromTo(
-        list,
-        { opacity: 0.01 },
-        { opacity: 1, duration: 0.2, stagger: 0.02, ease: "power2.out", overwrite: "auto", clearProps: "opacity" }
-      )
-      return
-    }
     gsap.fromTo(
       list,
       {
@@ -80,16 +66,11 @@ function bcAnimateSwap(targets, opts = {}) {
 
 function bcAnimatePanel(panel, opening, origin = "top right") {
   if (!panel) return
-  const reduce = bcReducedMotion()
   if (opening) {
     panel.hidden = false
     const run = gsap => {
       if (!gsap) return
       gsap.killTweensOf(panel)
-      if (reduce) {
-        gsap.fromTo(panel, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: "power2.out", clearProps: "opacity" })
-        return
-      }
       gsap.fromTo(
         panel,
         { opacity: 0, y: -8, scale: 0.96, transformOrigin: origin },
@@ -102,7 +83,7 @@ function bcAnimatePanel(panel, opening, origin = "top right") {
     const finish = () => {
       panel.hidden = true
     }
-    if (reduce || !_bcMotionState.gsap) {
+    if (!_bcMotionState.gsap) {
       finish()
       return
     }
@@ -132,98 +113,84 @@ function setupMotion(shell) {
     if (!gsap || !shell.isConnected || signal?.aborted) return
 
     const scroller = shell.closest(".stMain") || undefined
-    const mm = gsap.matchMedia()
-
-    mm.add(
-      {
-        motion: "(prefers-reduced-motion: no-preference)",
-        reduce: "(prefers-reduced-motion: reduce)"
-      },
-      context => {
-        const { reduce } = context.conditions
-
-        // 1. Subtle first-paint hero entrance for above-the-fold copy
-        const heroBits = shell.querySelectorAll(
-          ".hero-copy h1, .hero-copy #intro, .hero-copy #search, .sc-hero h1, .sc-hero > .sc-inner > p, .rk-hero h1, .mp-hero h1, .art-hero h1, .bins-hero h1"
+    const context = gsap.context(() => {
+      // 1. Subtle first-paint hero entrance for above-the-fold copy
+      const heroBits = shell.querySelectorAll(
+        ".hero-copy h1, .hero-copy #intro, .hero-copy #search, .sc-hero h1, .sc-hero > .sc-inner > p, .rk-hero h1, .mp-hero h1, .art-hero h1, .bins-hero h1"
+      )
+      if (heroBits.length) {
+        gsap.fromTo(
+          heroBits,
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.58, stagger: 0.075, delay: 0.08, ease: "power3.out", overwrite: "auto", clearProps: "transform,opacity" }
         )
-        if (heroBits.length && !reduce) {
-          gsap.fromTo(
-            heroBits,
-            { opacity: 0, y: 18 },
-            { opacity: 1, y: 0, duration: 0.58, stagger: 0.075, delay: 0.08, ease: "power3.out", overwrite: "auto", clearProps: "transform,opacity" }
-          )
-        }
+      }
 
-        // 2. Scroll-triggered section & card reveals (only elements currently below the fold)
-        const revealSelectors = [
-          ".analytics-inner",
-          ".coverage-row",
-          ".van-band .scene-heading",
-          ".van-controls",
-          ".civic-preview-band .civic-head",
-          ".real-map-grid",
-          ".sc-dossier",
-          ".sc-feedback-box",
-          ".steward-band",
-          ".mp-matrix-band",
-          ".art-card",
-          ".audit-kpi",
-          ".gap-card",
-          ".foot-inner"
-        ].join(", ")
+      // 2. Scroll-triggered section & card reveals (only elements currently below the fold)
+      const revealSelectors = [
+        ".analytics-inner",
+        ".van-band .scene-heading",
+        ".van-controls",
+        ".civic-preview-band .civic-head",
+        ".real-map-grid",
+        ".sc-dossier",
+        ".sc-feedback-box",
+        ".steward-band",
+        ".mp-matrix-band",
+        ".art-card",
+        ".audit-kpi",
+        ".gap-card",
+        ".foot-inner"
+      ].join(", ")
 
-        const candidates = Array.from(shell.querySelectorAll(revealSelectors)).filter(el => {
-          const rect = el.getBoundingClientRect()
-          return rect.top > window.innerHeight * 0.92
+      const candidates = Array.from(shell.querySelectorAll(revealSelectors)).filter(el => {
+        const rect = el.getBoundingClientRect()
+        return rect.top > window.innerHeight * 0.92
+      })
+
+      if (ScrollTrigger && candidates.length) {
+        ScrollTrigger.batch(candidates, {
+          scroller,
+          start: "top 90%",
+          once: true,
+          interval: 0.08,
+          batchMax: 6,
+          onEnter: batch => {
+            gsap.fromTo(
+              batch,
+              { opacity: 0, y: 24, scale: 0.985 },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.62,
+                stagger: 0.065,
+                ease: "power3.out",
+                overwrite: "auto",
+                clearProps: "transform,opacity"
+              }
+            )
+          }
         })
+      }
 
-        if (ScrollTrigger && candidates.length && !reduce) {
-          ScrollTrigger.batch(candidates, {
-            scroller,
-            start: "top 90%",
-            once: true,
-            interval: 0.08,
-            batchMax: 6,
-            onEnter: batch => {
-              gsap.fromTo(
-                batch,
-                { opacity: 0, y: 24, scale: 0.985 },
-                {
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                  duration: 0.62,
-                  stagger: 0.065,
-                  ease: "power3.out",
-                  overwrite: "auto",
-                  clearProps: "transform,opacity"
-                }
-              )
-            }
-          })
-        }
-
-        // 3. Smooth left-to-right fill on Ward 48 coverage & scenario meters
-        const meters = Array.from(shell.querySelectorAll(".coverage-meter i, .scenario-line i"))
-        if (ScrollTrigger && meters.length && !reduce) {
-          ScrollTrigger.batch(meters, {
-            scroller,
-            start: "top 92%",
-            once: true,
-            onEnter: batch => {
-              gsap.fromTo(
-                batch,
-                { scaleX: 0, transformOrigin: "left center" },
-                { scaleX: 1, duration: 0.78, stagger: 0.08, ease: "power3.out", clearProps: "transform" }
-              )
-            }
-          })
-        }
-
-        return () => {}
-      },
-      shell
-    )
+      // 3. Smooth left-to-right fill on scenario meters
+      const meters = Array.from(shell.querySelectorAll(".scenario-line i"))
+      if (ScrollTrigger && meters.length) {
+        ScrollTrigger.batch(meters, {
+          scroller,
+          start: "top 92%",
+          once: true,
+          onEnter: batch => {
+            gsap.fromTo(
+              batch,
+              { scaleX: 0, transformOrigin: "left center" },
+              { scaleX: 1, duration: 0.78, stagger: 0.08, ease: "power3.out", clearProps: "transform" }
+            )
+          }
+        })
+      }
+    }, shell)
 
     if (ScrollTrigger) {
       requestAnimationFrame(() => {
@@ -231,6 +198,6 @@ function setupMotion(shell) {
       })
     }
 
-    signal?.addEventListener("abort", () => mm.revert(), { once: true })
+    signal?.addEventListener("abort", () => context.revert(), { once: true })
   })
 }

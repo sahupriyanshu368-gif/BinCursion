@@ -6,15 +6,15 @@ from streamlit_app import schemes_response
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_motion_engine_and_transitions_are_wired_with_reduced_motion():
+def test_motion_engine_and_transitions_are_wired():
     motion_js = (ROOT / "ui" / "motion.js").read_text(encoding="utf-8")
     transition_js = (ROOT / "ui" / "transition.js").read_text(encoding="utf-8")
     tokens_css = (ROOT / "ui" / "tokens.css").read_text(encoding="utf-8")
     app_py = (ROOT / "streamlit_app.py").read_text(encoding="utf-8")
 
     assert "ScrollTrigger" in motion_js
-    assert "gsap.matchMedia()" in motion_js
-    assert "prefers-reduced-motion: reduce" in motion_js
+    assert "gsap.context(" in motion_js
+    assert "context.revert()" in motion_js
     assert "bcAnimateSwap" in motion_js
     assert "bcAnimatePanel" in motion_js
     assert "gsap.timeline" in transition_js

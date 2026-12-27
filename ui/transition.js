@@ -18,14 +18,6 @@ function setupTransitions(shell) {
 
   const runReveal = (holdMs = 120) => {
     clearTimeout(navTimer)
-    const reduce = typeof bcReducedMotion === "function" && bcReducedMotion()
-    if (reduce) {
-      overlay.dataset.engine = "css"
-      overlay.dataset.phase = "enter"
-      navTimer = setTimeout(settleIdle, 180)
-      return
-    }
-
     // Hard safety cap so the curtain can never stall even if CDN is blocked
     navTimer = setTimeout(settleIdle, holdMs + 1050)
 
@@ -111,13 +103,6 @@ function setupTransitions(shell) {
     event.preventDefault()
     try { sessionStorage.setItem("bc.route_wipe", "1") } catch {}
     const go = () => window.location.assign(href)
-    const reduce = typeof bcReducedMotion === "function" && bcReducedMotion()
-
-    if (reduce) {
-      go()
-      return
-    }
-
     const gsap = window.__bcMotionCache?.gsap
     if (gsap) {
       overlay.dataset.engine = "gsap"

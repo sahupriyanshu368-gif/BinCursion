@@ -8,6 +8,15 @@ from guide_flow import guide
 def check_showcase():
     with guide() as page:
         band = page.locator("#bin-showcase")
+        for key in ("dry", "sanitary", "special-care", "wet"):
+            option = page.locator(f'[data-setup="{key}"]')
+            option.click()
+            expect(option).to_have_attribute("aria-pressed", "true")
+            expect(page.locator(".setup-step:visible")).to_have_count(1)
+            image = page.locator(f"#setup-{key} img")
+            expect(image).to_be_visible()
+            image.evaluate("el => el.decode()")
+            assert image.evaluate("el => el.naturalWidth * 9 === el.naturalHeight * 16")
         page.locator('[data-jump-stream="Wet"]').click()
         page.locator(".sc-stage.webgl-ready").wait_for()
         page.mouse.move(450, 450)
@@ -27,9 +36,10 @@ def check_showcase():
         expect(page.locator(".option").first).to_be_visible()
 
     with guide(mobile=True) as page:
-        page.emulate_media(reduced_motion="reduce")
+        page.locator('[data-setup="dry"]').tap()
         page.locator('[data-jump-stream="Dry"]').tap()
         expect(page.locator("#sc-title")).to_have_text("Dry waste")
+        page.set_viewport_size({"width": 390, "height": 540})
         expect(page.locator(".sc-pinned")).to_have_count(0)
         page.locator('[data-sc-bin="Wet"]').tap()
         expect(page.locator("#sc-open-cat")).to_contain_text("56 items")
@@ -39,6 +49,7 @@ def check_showcase():
             assert page.locator(".stMain").evaluate("el => el.scrollWidth <= el.clientWidth")
 
     with guide(mobile=True, still=True) as page:
+        page.locator('[data-setup="special-care"]').tap()
         page.locator('[data-jump-stream="Special care"]').tap()
         expect(page.locator("#sc-main")).to_be_disabled()
         expect(page.locator("#sc-main img")).to_be_visible()
@@ -49,4 +60,4 @@ def check_showcase():
 
 if __name__ == "__main__":
     check_showcase()
-    print("Showcase scroll, links, touch, reduced motion and static previews passed.")
+    print("Showcase scroll, links, touch and static previews passed.")

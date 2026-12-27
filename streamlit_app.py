@@ -118,36 +118,26 @@ def design_system_payload_json():
     return json.dumps(design_system_payload(), ensure_ascii=False).replace("</", "<\\/")
 
 
-STREAM_IMAGES = {
-    "Wet": "/app/static/bins/green.webp",
-    "Dry": "/app/static/bins/blue.webp",
-    "Sanitary": "/app/static/bins/red.webp",
-    "Special care": "/app/static/bins/black.webp",
-}
-
-STREAM_STICKERS = {
-    "Wet": (
-        '<svg viewBox="0 0 32 32" aria-hidden="true">'
-        '<path d="M16 5c1 5-1 10-7 16-3 3-4 4-3 5 3 2 9-1 13-6 2 3 5 5 8 4 1-1-1-4-3-6-3-3-4-8-4-13Z" '
-        'fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/>'
-        '<path d="M15 5h4v3h-4Z" fill="#713f12"/></svg>'
+HOME_SETUP = {
+    "wet": (
+        "Keep a caddy by the kitchen counter",
+        "Put fruit peels, loose tea leaves and leftover food here. Remove wrappers and drain excess liquid first.",
+        "Green food scrap caddy beside a chopping board",
     ),
-    "Dry": (
-        '<svg viewBox="0 0 32 32" aria-hidden="true">'
-        '<path d="M5 12l11-5 11 5-11 5Z" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.7" stroke-linejoin="round"/>'
-        '<path d="M5 12v9l11 5 11-5v-9" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.7" stroke-linejoin="round"/>'
-        '<path d="M16 17v9" stroke="#1d4ed8" stroke-width="1.6"/></svg>'
+    "dry": (
+        "Choose a sheltered balcony corner",
+        "Empty bottles and let them dry. Flatten clean cardboard and keep it away from rain and food spills.",
+        "Blue bin with clean bottles and flattened cardboard on a covered balcony",
     ),
-    "Sanitary": (
-        '<svg viewBox="0 0 32 32" aria-hidden="true">'
-        '<rect x="7" y="6" width="18" height="20" rx="5" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.7"/>'
-        '<path d="M16 11v10M11 16h10" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/></svg>'
+    "sanitary": (
+        "Keep wrapping paper near the bathroom bin",
+        "Wrap used pads and diapers securely before putting them in a separate covered bin. Keep them apart from recyclables.",
+        "Covered red pedal bin beside a washbasin and folded newspapers",
     ),
-    "Special care": (
-        '<svg viewBox="0 0 32 32" aria-hidden="true">'
-        '<rect x="12" y="4" width="8" height="3.5" rx="1.2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>'
-        '<rect x="8.5" y="7.5" width="15" height="20" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.7"/>'
-        '<path d="M17.5 13l-3.5 5h2.7l-1.2 4 4-5.5h-2.8Z" fill="#fde047"/></svg>'
+    "special-care": (
+        "Set aside a dry shelf for spent batteries",
+        "Keep spent batteries separate from household waste and out of children’s reach. Verify the collection point before handover.",
+        "Closed battery box on a high shelf beside two individually packed cells",
     ),
 }
 
@@ -155,79 +145,41 @@ STREAM_STICKERS = {
 @cache
 def hero_stats_html():
     analytics = ward48_coverage_analytics()
-    top_count = max((s.count for s in analytics.streams), default=0)
-
-    rows = []
-    for stream in analytics.streams:
-        sub_summary = " · ".join(sub.split(" & ")[0] for sub, _ in stream.top_subgroups)
-        featured = ' data-featured="true"' if stream.count == top_count else ""
-        rows.append(
-            f'<button type="button" class="coverage-row" data-stream="{stream.key}" '
-            f'data-jump-stream="{stream.label}"{featured}>'
-            f'<span class="cov-visual" aria-hidden="true">'
-            f'<img class="cov-bin-img" src="{stream.image}" alt="" width="321" height="520" loading="lazy">'
-            f'<span class="cov-sticker">{STREAM_STICKERS[stream.label]}</span>'
-            f'</span>'
-            f'<span class="cov-body">'
-            f'<span class="coverage-name">{stream.label}</span>'
-            f'<span class="cov-nums"><b>{stream.count} items</b><span class="coverage-share">{stream.share_pct}%</span></span>'
-            f'<span class="coverage-detail">{stream.detail}</span>'
-            f'<span class="coverage-meter" aria-hidden="true"><i style="width:{stream.share_pct}%"></i></span>'
-            f'<span class="cov-foot">'
-            f'<span class="cov-sub-pill">{sub_summary}</span>'
-            f'<span class="coverage-link" aria-hidden="true">Explore ↘</span>'
-            f'</span>'
-            f'</span>'
-            f'</button>'
+    controls = []
+    panels = []
+    for index, stream in enumerate(analytics.streams):
+        title, action, alt = HOME_SETUP[stream.key]
+        selected = "true" if index == 0 else "false"
+        hidden = "" if index == 0 else " hidden"
+        controls.append(
+            f'<button type="button" data-setup="{stream.key}" aria-pressed="{selected}" '
+            f'aria-controls="setup-{stream.key}">{stream.label}</button>'
         )
-
-    max_rules = max((r.rule_count for r in analytics.matrix_rows), default=1)
-    bar_rows = []
-    for row in sorted(analytics.matrix_rows, key=lambda r: (-r.rule_count, r.subgroup))[:8]:
-        width_pct = max(14, round(100 * row.rule_count / max_rules))
-        bar_rows.append(
-            f'<div class="sub-bar-row" data-stream="{row.stream_key}">'
-            f'<div class="sub-bar-head"><strong>{row.subgroup}</strong>'
-            f'<span><b>{row.rule_count} rules</b> · {row.hindi_count} Hindi</span></div>'
-            f'<div class="sub-bar-track" aria-hidden="true"><i style="width:{width_pct}%"></i></div>'
-            f'</div>'
+        panels.append(
+            f'<div class="setup-step" id="setup-{stream.key}"{hidden}>'
+            f'<img src="/app/static/home/{stream.key}.webp" width="1152" height="648" '
+            f'alt="{alt}" loading="lazy">'
+            f'<h3>{title}</h3><p>{action}</p>'
+            f'<button type="button" class="setup-jump" data-jump-stream="{stream.label}">'
+            f'Explore the {stream.label.lower()} bin in 3D ↓</button></div>'
         )
-
-    radar_svg = render_radar_svg(analytics)
 
     return (
-        '<div class="coverage-head"><div>'
-        '<span class="coverage-eyebrow">Ward 48 · Rule Distribution</span>'
-        '<h2>Ward 48 catalog coverage</h2>'
-        '<p>Pick any bin card to inspect its 3D model, or review how all 169 verified rules and '
-        f'{analytics.total_aliases:,} multilingual search terms cover everyday Bhopal household waste.</p></div>'
-        f'<div class="coverage-total"><strong>{analytics.total_rules}</strong>'
-        f'<span>verified items<small>{analytics.total_hindi_aliases} Hindi terms</small></span></div></div>'
-        f'<div class="coverage-list">{"".join(rows)}</div>'
         '<div class="coverage-viz-grid">'
-        '<div class="viz-panel radar-panel">'
-        '<div class="viz-head"><div><h3>Subgroup balance &amp; search depth</h3>'
-        '<p>Comparing verified rule counts against English, Hindi and Hinglish search aliases.</p></div>'
-        '<div class="radar-legend" aria-hidden="true">'
+        '<div class="radar-panel">'
+        '<h2>Ward 48 catalog coverage</h2>'
+        f'<p>Search <strong>{analytics.total_rules}</strong> verified items using '
+        f'{analytics.total_aliases:,} terms in English, Hindi and Hinglish.</p>'
+        '<div class="radar-legend">'
         '<span><i class="leg-rule"></i>Verified rules</span>'
-        '<span><i class="leg-alias"></i>Search aliases</span>'
+        '<span><i class="leg-alias"></i>Search terms</span></div>'
+        f'{render_radar_svg(analytics)}'
+        '<p class="coverage-note">Each line uses its own scale. The labels show exact counts for eight common groups.</p>'
+        '</div>'
+        '<div class="setup-guide"><h2>Set up your bins at home</h2>'
+        f'<div class="setup-options" role="group" aria-label="Waste stream">{"".join(controls)}</div>'
+        f'<div aria-live="polite">{"".join(panels)}</div>'
         '</div></div>'
-        f'{radar_svg}'
-        '</div>'
-        '<div class="viz-panel breakdown-panel">'
-        '<div class="viz-head"><div><h3>Top household clusters &amp; verification proof</h3>'
-        '<p>Every rule links to official SWM Rules 2026 or Battery Rules 2022.</p></div></div>'
-        '<div class="proof-strip">'
-        '<div><strong>169</strong><span>Verified rules</span></div>'
-        f'<div><strong>{analytics.total_aliases}</strong><span>Search terms</span></div>'
-        '<div><strong>224/224</strong><span>Audit pass</span></div>'
-        '<div><strong>0</strong><span>Unsafe guesses</span></div>'
-        '</div>'
-        f'<div class="sub-bar-list">{"".join(bar_rows)}</div>'
-        '</div>'
-        '</div>'
-        '<p class="coverage-note">Charts reflect verified rule and alias coverage in Ward 48’s catalog '
-        '(169 rules). They do not measure household waste weight or municipal tonnage.</p>'
     )
 
 

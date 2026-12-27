@@ -265,7 +265,6 @@ function renderPage({ parentElement, data, setStateValue }) {
     activateWard48()
 
     const signal = page.closest(".shell")?.listeners?.signal
-    const reduceMotion = motionOff.matches
     const angles = [-.33, -.2, .22, .34]
     const swayOffsets = [0, 0, 0, 0]
     const reveal = [0, 0, 0, 0]
@@ -277,6 +276,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     let tourStep = 0
     let banterPaused = false
     let speakStartedAt = 0
+    let speechDuration = 0
     const shellNode = page.closest(".shell")
     const cloud = find("#bin-cloud")
     const cloudTag = cloud.querySelector(".bin-cloud-tag")
@@ -296,7 +296,19 @@ function renderPage({ parentElement, data, setStateValue }) {
       if (speaker !== -1) {
         cloudTag.textContent = labels[speaker].textContent
         const lines = state.selected ? CLOUD_LINES : CHAT_LINES
-        cloudText.textContent = lines[binTiles[speaker].dataset.bin][lang]
+        const words = lines[binTiles[speaker].dataset.bin][lang].split(" ")
+        // Reserve the final line breaks from the start, including Hindi vowel marks.
+        speechDuration = words.length * 0.18
+        speakStartedAt = performance.now()
+        cloudText.replaceChildren()
+        words.forEach((word, index) => {
+          const part = document.createElement("span")
+          part.textContent = word
+          cloudText.append(part, " ")
+          part.animate([{ opacity: 0 }, { opacity: 1 }], {
+            delay: index * 180, duration: 130, fill: "backwards"
+          })
+        })
       }
       if (state.selected) {
         stageNote.textContent = banterPaused
@@ -348,7 +360,6 @@ function renderPage({ parentElement, data, setStateValue }) {
       stopAutoTour()
       if (banterPaused || signal.aborted) return
       speaker = index
-      speakStartedAt = performance.now()
       const tile = binTiles[index]
       tile.dataset.auto = "true"
       cloud.dataset.stream = tile.dataset.bin
@@ -360,7 +371,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       updateCopy()
       cloud.dataset.visible = "true"
       if (state.selected) tile.setAttribute("aria-describedby", cloud.id)
-      if (!state.selected && !reduceMotion) {
+      if (!state.selected) {
         listener = [1, 0, 3, 2][index]
         spinner = (index + 2) % 4
         swayOffsets[index] = Math.sign(listener - index) * 0.24
@@ -392,13 +403,14 @@ function renderPage({ parentElement, data, setStateValue }) {
     let heroVan3d = null
     let vanDriveActive = false
     let vanStartAt = 0
-    const VAN_DURATION_MS = 4600
+    const VAN_DURATION_MS = 4900
     let introDone = false
 
     function finishIntro() {
       if (introDone) return
       introDone = true
       vanDriveActive = false
+      stage.dataset.intro = "complete"
       if (heroVan3d) heroVan3d.visible = false
       for (let i = 0; i < 4; i++) {
         reveal[i] = 1
@@ -450,8 +462,11 @@ function renderPage({ parentElement, data, setStateValue }) {
       })
       const muted = new T.Color("#68686b")
       let vanHalfWidth = 0
-      if (typeof buildBhopalVan === "function" && !reduceMotion && !introDone) {
-        heroVan3d = buildBhopalVan({ T, scene, tools }).van
+      let wheels = []
+      if (typeof buildBhopalVan === "function" && !introDone) {
+        const vehicle = buildBhopalVan({ T, scene, tools })
+        heroVan3d = vehicle.van
+        wheels = vehicle.wheels
         heroVan3d.scale.setScalar(0.56)
         heroVan3d.rotation.y = Math.PI
         heroVan3d.position.set(0, -1.12, 2)
@@ -467,12 +482,42 @@ function renderPage({ parentElement, data, setStateValue }) {
       colObs.observe(stage)
       signal.addEventListener("abort", () => colObs.disconnect(), { once: true })
 
-      const easeOutBack = u => {
-        const c1 = 1.1, c3 = c1 + 1
-        return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2)
-      }
       const dropAt = [0, 0, 0, 0]
-      const dropDurMs = 440
+      const dropDuration = 520
+
+      function driveVan(now) {
+        const elapsed = now - vanStartAt
+        const progress = Math.min(1, elapsed / VAN_DURATION_MS)
+        const start = camera.right + vanHalfWidth
+        const distance = (start - camera.left + vanHalfWidth) * progress
+        const vanX = start - distance
+        heroVan3d.visible = true
+        heroVan3d.position.x = vanX
+        heroVan3d.position.y = -1.12 + Math.sin(distance * 3) * 0.025
+        heroVan3d.rotation.z = Math.sin(distance * 2) * 0.008
+        for (const { hub, side } of wheels) {
+          hub.rotation.z = -side * distance / (0.675 * heroVan3d.scale.x)
+        }
+
+        // Release each bin at the tailgate, then let it land and settle on its wheels.
+        for (let i = bins.length - 1; i >= 0; i--) {
+          if (!dropAt[i] && vanX + vanHalfWidth <= binWorldX[i] + 0.85) {
+            dropAt[i] = now
+          }
+          if (!dropAt[i]) continue
+          const u = Math.min(1, (now - dropAt[i]) / dropDuration)
+          const fall = Math.min(1, u / 0.58)
+          const rebound = (u - 0.58) / 0.42
+          const height = u < 0.58 ? 0.64 * (1 - fall * fall) : 0.105 * Math.sin(rebound * Math.PI)
+          bins[i].root.position.y = -1.62 + height
+          reveal[i] = 0.76 + 0.24 * (1 - (1 - fall) ** 3)
+          labels[i].parentElement.style.opacity = String(Math.min(1, u * 1.8))
+        }
+        if (progress === 1 && dropAt[0] && now - dropAt[0] >= dropDuration) {
+          finishIntro()
+          scheduleAutoTour(380)
+        }
+      }
 
       return blend => {
         let moving = false
@@ -489,31 +534,11 @@ function renderPage({ parentElement, data, setStateValue }) {
           columnsDirty = false
         }
 
-        // 1. Full-viewport 3D Bhopal Van right-to-left cruise revealing each bin right behind its bumper!
-        if (vanDriveActive && !introDone) {
-          const elapsed = now - vanStartAt
-          const p = Math.min(1, elapsed / VAN_DURATION_MS)
-          const startX = camera.right + vanHalfWidth
-          const endX = camera.left - vanHalfWidth
-          const vanX = startX + (endX - startX) * p
-          heroVan3d.visible = true
-          heroVan3d.position.x = vanX
-          heroVan3d.position.y = -1.12 + Math.sin(elapsed * 0.011) * 0.024
-          for (let idx = 0; idx < 4; idx++) {
-            if (!dropAt[idx] && vanX + vanHalfWidth <= binWorldX[idx] + 0.35) dropAt[idx] = now
-            const u = dropAt[idx] ? Math.max(0, Math.min(1, (now - dropAt[idx]) / dropDurMs)) : 0
-            reveal[idx] = u > 0 ? Math.max(0.01, easeOutBack(u)) : 0
-            const lbl = binTiles[idx].querySelector("span")
-            if (lbl) lbl.style.opacity = String(Math.min(1, u * 1.35))
-          }
+        if (vanDriveActive) {
+          driveVan(now)
           moving = true
-          if (elapsed >= VAN_DURATION_MS + 240) {
-            finishIntro()
-            scheduleAutoTour(380)
-          }
         }
 
-        // 2. Living 4-bin ensemble conversation: Speaker talks to Listener, Listener nods/reacts, 3rd bin spins 360°!
         const t = (now - speakStartedAt) / 1000
         const talkingNow = introDone && !stage.dataset.active && speaker !== -1 && !banterPaused
         bins.forEach((bin, i) => {
@@ -530,12 +555,13 @@ function renderPage({ parentElement, data, setStateValue }) {
           let targetTilt = 0
           let talkBounce = 0
 
-          if (isSpeaker && !reduceMotion) {
-            const chatter = Math.sin(t * 6) * 0.07
-            targetLid = -0.74 + chatter
-            targetYaw = angles[i] + swayOffsets[i] + Math.sin(t * 1.35) * 0.22
+          if (isSpeaker) {
+            const speaking = t < speechDuration
+            const syllable = Math.sin(Math.PI * t / 0.18) ** 2
+            targetLid = speaking ? -0.42 - 0.48 * syllable : -0.58 + Math.sin(t * 4) * 0.05
+            targetYaw = angles[i] + swayOffsets[i] + Math.sin(t * 2.4) * 0.23
             targetTilt = Math.sin(t * 2.0) * 0.038
-            talkBounce = Math.abs(Math.sin(t * 2.0)) * 0.05
+            talkBounce = Math.abs(Math.sin(t * 3.4)) * 0.08
             moving = true
           } else if (isListener) {
             // Conversation partner actively turns toward speaker, peeks lid & nods happily in response!
@@ -555,7 +581,7 @@ function renderPage({ parentElement, data, setStateValue }) {
             talkBounce = Math.sin(spinProgress * Math.PI) * 0.08
             targetTilt = Math.sin(spinProgress * Math.PI) * 0.05
             moving = true
-          } else if (introDone && !reduceMotion) {
+          } else if (introDone) {
             const phase = now * 0.00125 + i * 1.7
             targetYaw += Math.sin(phase) * 0.055
             targetTilt = Math.cos(phase) * 0.012
@@ -563,20 +589,20 @@ function renderPage({ parentElement, data, setStateValue }) {
             moving = true
           }
 
-          const smooth = reduceMotion ? 1 : blend
-          moving = approach(bin, "focus", manuallyOpen ? 1 : 0, smooth) || moving
-          moving = approach(bin, "dim", state.selected && !manuallyOpen ? 1 : 0, smooth) || moving
+          moving = approach(bin, "focus", manuallyOpen ? 1 : 0, blend) || moving
+          moving = approach(bin, "dim", state.selected && !manuallyOpen ? 1 : 0, blend) || moving
           for (const paint of bin.paints) paint.color.copy(bin.base).lerp(muted, bin.dim)
           root.visible = reveal[i] > 0
           root.scale.setScalar(reveal[i] * (1 + bin.focus * 0.075))
           root.position.z = bin.focus * 0.34
           const targetY = -1.62 + talkBounce
-          moving = approach(root.position, "y", targetY, smooth) || moving
+          if (introDone) moving = approach(root.position, "y", targetY, blend) || moving
           // Return by the shortest path when a tap interrupts a spin.
           targetYaw -= Math.round((targetYaw - body.rotation.y) / (2 * Math.PI)) * 2 * Math.PI
-          moving = approach(body.rotation, "y", targetYaw, smooth) || moving
-          moving = approach(body.rotation, "z", targetTilt, smooth) || moving
-          moving = approach(lid.rotation, "x", targetLid, smooth) || moving
+          moving = approach(body.rotation, "y", targetYaw, blend) || moving
+          moving = approach(body.rotation, "z", targetTilt, blend) || moving
+          const lidBlend = isSpeaker ? 1 - (1 - blend) ** 2 : blend
+          moving = approach(lid.rotation, "x", targetLid, lidBlend) || moving
         })
         return moving
       }
@@ -594,6 +620,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       const start3dVanDrive = () => {
         if (signal.aborted || introDone) return
         vanStartAt = performance.now()
+        stage.dataset.intro = "driving"
         vanDriveActive = true
         state.drawBins?.()
       }

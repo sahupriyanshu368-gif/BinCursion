@@ -30,6 +30,10 @@ def guide(*, mobile=False, still=False):
 
 def check_guide():
     with guide() as page:
+        stage = page.locator(".hero-stage")
+        expect(stage).to_have_attribute("data-intro", "driving")
+        expect(stage).to_have_attribute("data-intro", "complete", timeout=12000)
+        expect(page.locator('#bin-cloud[data-manual="false"]')).to_be_visible()
         first = page.locator(".bin-tile").first
         first.press("Enter")
         expect(first).to_have_attribute("aria-pressed", "true")

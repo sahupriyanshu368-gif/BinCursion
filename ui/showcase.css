@@ -124,6 +124,3 @@
   #sc-open-cat, #sc-source, #sc-chips button { font-size: 14px; }
   #sc-open-cat { padding: 12px; }
 }
-@media(prefers-reduced-motion:reduce) {
-  .showcase-band { transition: none; }
-}

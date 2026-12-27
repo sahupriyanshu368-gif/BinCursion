@@ -46,7 +46,6 @@ def check_vehicle():
         expect(page.locator('.van-controls [aria-pressed="true"]')).to_have_count(0)
 
     with guide(mobile=True) as page:
-        page.emulate_media(reduced_motion="reduce")
         stage = open_van(page)
         for _ in range(4):
             page.get_by_role("button", name="Rotate van right").press("Enter")

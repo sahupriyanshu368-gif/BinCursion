@@ -1,7 +1,5 @@
 // A single WebGL surface per scene. The host supplies native controls and a still fallback.
 const binPaint = { Wet: "#119855", Dry: "#1769da", Sanitary: "#da302a", "Special care": "#33363e" }
-const motionOff = matchMedia("(prefers-reduced-motion: reduce)")
-
 function turnModel(element, rotate, tap) {
   let start = null
   element.onpointerdown = event => {
@@ -244,7 +242,7 @@ async function modelScene(canvas, width, height, build) {
       if (!visible || signal.aborted) return
       const dt = Math.min(60, now - last)
       last = now
-      const blend = motionOff.matches ? 1 : 1 - Math.exp(-dt / 78)
+      const blend = 1 - Math.exp(-dt / 78)
       if (tick(blend)) draw()
       renderer.render(scene,camera)
       canvas.parentElement.classList.add("webgl-ready")

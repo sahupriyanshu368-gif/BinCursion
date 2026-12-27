@@ -110,11 +110,11 @@ function setupShowcase(page) {
       if (chips.childElementCount < 2) chips.append(example(entries[0].item))
     }
   }
-  // Pin only when every control fits. Short screens and reduced motion retain direct selection.
+  // Pin only when every control fits. Short screens retain direct selection.
   function measure() {
     const nav = parseFloat(getComputedStyle(page).getPropertyValue("--nav"))
     const fits = frame.offsetHeight + nav <= innerHeight + 1
-    band.classList.toggle("sc-pinned", fits && !motionOff.matches)
+    band.classList.toggle("sc-pinned", fits)
     readPosition()
   }
   function readPosition() {
@@ -145,7 +145,6 @@ function setupShowcase(page) {
     clearTimeout(settleTimer)
     size.disconnect()
   }, {once:true})
-  motionOff.addEventListener("change", measure, {signal})
   window.addEventListener("resize", measure, {signal})
   let scheduled = false
   document.addEventListener("scroll", () => {

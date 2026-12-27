@@ -76,10 +76,3 @@
   font: 700 18px/1 'Caveat', cursive;
   color: #c52e21;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .bc-transition[data-phase="enter"],
-  .bc-transition[data-phase="leave"] {
-    transition: opacity 200ms ease-out;
-  }
-}

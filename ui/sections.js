@@ -2,6 +2,19 @@ function setupSections(parentElement) {
   const page = parentElement.querySelector(".page")
   if (!page || page.sectionsReady) return
   page.sectionsReady = true
+  const options = page.querySelectorAll("[data-setup]")
+  for (const button of options) {
+    button.onclick = () => {
+      if (button.getAttribute("aria-pressed") === "true") return
+      for (const option of options) {
+        const selected = button === option
+        option.setAttribute("aria-pressed", String(selected))
+        const step = page.querySelector("#" + option.getAttribute("aria-controls"))
+        step.hidden = !selected
+        if (selected) bcAnimateSwap(step.children, { y: 10, duration: 0.32, stagger: 0.04 })
+      }
+    }
+  }
   setupVehicle(page)
   setupShowcase(page)
 }

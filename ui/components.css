@@ -1464,7 +1464,3 @@ button { border: 0; background: none; cursor: pointer; }
   .ds-routes-grid { grid-template-columns: 1fr; }
   .ds-studio-foot { flex-direction: column; gap: 8px; align-items: flex-start; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; }
-}

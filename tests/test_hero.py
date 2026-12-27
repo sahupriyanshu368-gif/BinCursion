@@ -81,18 +81,16 @@ def test_hero_stats_and_catalog_payload_reflect_all_169_rules():
     assert "<strong>169</strong>" in stats
     assert 'class="coverage-radar-svg"' in stats
     assert 'class="radar-area-alias"' in stats
-    assert 'class="sub-bar-list"' in stats
-    assert 'class="proof-strip"' in stats
-    assert "/app/static/bins/green.webp" in stats
-    assert "/app/static/bins/blue.webp" in stats
-    assert "/app/static/bins/red.webp" in stats
-    assert "/app/static/bins/black.webp" in stats
+    assert "sub-bar-list" not in stats
+    assert "coverage-row" not in stats
+    assert stats.count('class="setup-step"') == 4
     items = json.loads(catalog_payload_json())
     for stream in ("Wet", "Dry", "Sanitary", "Special care"):
-        count = sum(item["category"] == stream for item in items)
-        row = stats.split(f'data-jump-stream="{stream}"')[1].split("</button>")[0]
-        assert f"{count} items" in row
-        assert f"{round(count * 100 / len(items))}%" in row
+        key = stream.lower().replace(" ", "-")
+        assert f'data-setup="{key}"' in stats
+        assert f'data-jump-stream="{stream}"' in stats
+        assert f"/app/static/home/{key}.webp" in stats
+        assert (ROOT / "static" / "home" / f"{key}.webp").is_file()
     assert len(items) == 169
     assert all(entry["group"] for entry in items)
     by_id = {entry["id"]: entry for entry in items}
