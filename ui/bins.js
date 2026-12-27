@@ -212,23 +212,98 @@ function renderPage({ parentElement, data }) {
     if (reset3dBtn) reset3dBtn.onclick = () => { angle = -0.32; draw() }
   }
 
-  function entryMatches(entry, normQ) {
-    if (!normQ) return true
-    const streamMeta = STREAM_INFO[entry.category]
-    const haystack = normalizeQuery([
-      entry.item,
-      entry.hi,
-      entry.aliases,
-      entry.id,
-      entry.group,
-      groupsHi[entry.group] || "",
-      entry.category,
-      streamMeta?.labelEn || "",
-      streamMeta?.labelHi || "",
-      streamMeta?.keywords || ""
-    ].join(" "))
+  function editDistance(a, b) {
+    const m = a.length, n = b.length
+    if (Math.abs(m - n) > 2) return 3
+    const dp = Array.from({ length: m + 1 }, () => new Uint8Array(n + 1))
+    for (let i = 0; i <= m; i++) dp[i][0] = i
+    for (let j = 0; j <= n; j++) dp[0][j] = j
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1
+        let best = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost)
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          best = Math.min(best, dp[i - 2][j - 2] + 1)
+        }
+        dp[i][j] = best
+      }
+    }
+    return dp[m][n]
+  }
+
+  const hayCache = new WeakMap()
+  function entryHaystack(entry) {
+    let cached = hayCache.get(entry)
+    if (cached) return cached
+    const itemEn = normalizeQuery(entry.item)
+    const itemHi = normalizeQuery(entry.hi)
+    const aliasList = String(entry.aliases || "")
+      .split(/[,;|/]+/)
+      .map(s => normalizeQuery(s))
+      .filter(Boolean)
+    const primary = [itemEn, itemHi, ...aliasList, normalizeQuery(entry.id)].filter(Boolean)
+    const text = primary.join(" ")
+    const tokens = Array.from(new Set(text.split(" ").filter(tok => tok.length >= 2)))
+    cached = { itemEn, itemHi, aliasList, primary, text, tokens }
+    hayCache.set(entry, cached)
+    return cached
+  }
+
+  function wordScore(word, hay) {
+    for (const tok of hay.tokens) {
+      if (tok === word) return 90
+      if (word.length >= 3 && tok.startsWith(word)) return 76
+    }
+    if (hay.text.includes(word)) return 64
+    if (word.length < 4) return 0
+    const maxDist = word.length <= 6 ? 1 : 2
+    let best = 0
+    for (const tok of hay.tokens) {
+      if (tok.length < 3 || Math.abs(tok.length - word.length) > maxDist) continue
+      if (tok[0] !== word[0] && tok.length <= 5 && word.length <= 5) continue
+      const d = editDistance(word, tok)
+      if (d <= maxDist) {
+        const sc = 56 - d * 12
+        if (sc > best) best = sc
+      }
+    }
+    return best
+  }
+
+  function scoreEntry(entry, normQ) {
+    if (!normQ) return 1
+    const hay = entryHaystack(entry)
+    if (hay.itemEn === normQ || hay.itemHi === normQ || hay.aliasList.includes(normQ)) return 140
+    if (hay.itemEn.startsWith(normQ) || hay.itemHi.startsWith(normQ) || hay.aliasList.some(a => a.startsWith(normQ))) {
+      return 120 - Math.min(20, hay.itemEn.length * 0.2)
+    }
     const words = normQ.split(" ").filter(Boolean)
-    return words.every(w => haystack.includes(w))
+    let sum = 0
+    for (const w of words) {
+      const ws = wordScore(w, hay)
+      if (!ws) return 0
+      sum += ws
+    }
+    const avg = sum / words.length
+    // Prefer everyday concise items (e.g. AA/AAA household battery) over niche long descriptions
+    const commonBoost = /\b(aa|aaa|banana|orange|tea leaves|newspaper|cardboard|sanitary pad|diaper|pet)\b/.test(hay.itemEn) ? 6 : 0
+    return avg + commonBoost - Math.min(14, hay.itemEn.length * 0.15)
+  }
+
+  function rankedMatches(list, normQ, limit = 0) {
+    if (!normQ) return list
+    const scored = []
+    for (const entry of list) {
+      const score = scoreEntry(entry, normQ)
+      if (score > 0) scored.push({ entry, score })
+    }
+    scored.sort((a, b) => b.score - a.score || a.entry.item.length - b.entry.item.length)
+    const results = scored.map(row => row.entry)
+    return limit > 0 ? results.slice(0, limit) : results
+  }
+
+  function entryMatches(entry, normQ) {
+    return scoreEntry(entry, normQ) > 0
   }
 
   function renderQuickChips() {
@@ -362,11 +437,18 @@ function renderPage({ parentElement, data }) {
       return
     }
     heroResults.hidden = false
-    const matches = catalog.filter(entry => entryMatches(entry, normQ))
+    const allMatches = rankedMatches(catalog, normQ)
+    const matches = allMatches.slice(0, 3)
     if (heroCount) {
-      heroCount.textContent = hi()
-        ? `"${state.query.trim()}" के लिए ${matches.length} मेल खाते परिणाम`
-        : `Found ${matches.length} matching ${matches.length === 1 ? "item" : "items"} for "${state.query.trim()}"`
+      if (allMatches.length > 3) {
+        heroCount.textContent = hi()
+          ? `"${state.query.trim()}" के सबसे करीबी 3 परिणाम`
+          : `Top 3 closest matches for "${state.query.trim()}"`
+      } else {
+        heroCount.textContent = hi()
+          ? `"${state.query.trim()}" के लिए ${matches.length} मेल खाते परिणाम`
+          : `Found ${matches.length} matching ${matches.length === 1 ? "item" : "items"} for "${state.query.trim()}"`
+      }
     }
     heroGallery.replaceChildren()
     if (!matches.length) {

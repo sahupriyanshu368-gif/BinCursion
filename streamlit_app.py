@@ -728,6 +728,10 @@ def main():
     ]
     # Register the requested slug before navigation falls back to the default page.
     slug = unquote(urlsplit(st.context.url or "/").path.strip("/"))
+    if slug.startswith("~/+/"):
+        slug = slug[4:].strip("/")
+    elif slug == "~/+":
+        slug = ""
     if slug.strip() and "/" not in slug and slug not in ROUTES:
         pages.append(st.Page(not_found_page, title="404 Page Not Found · BinCursion", url_path=slug))
     page = st.navigation(pages, position="hidden")

@@ -132,21 +132,23 @@ function setupBar(shell) {
   const signal = new AbortController()
   if (!bar || !menu) return signal
 
-  const currentPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/"
+  const currentPath = bcStripBase(window.location.pathname)
   const directMatch = Array.from(shell.querySelectorAll("#links .nav-top-link"))
-    .some(link => link.getAttribute("href") === currentPath)
+    .some(link => bcStripBase(link.getAttribute("href")) === currentPath)
   shell.querySelectorAll("#links a[href]").forEach(link => {
-    const href = (link.getAttribute("href") || "/").replace(/\/+$/, "") || "/"
-    if (href === currentPath) {
+    const rawHref = link.getAttribute("href") || "/"
+    const href = bcStripBase(rawHref)
+    if (href === currentPath && !rawHref.includes("#")) {
       link.setAttribute("aria-current", "page")
       const parentGroup = link.closest(".nav-group")?.querySelector(".nav-drop-btn")
       if (parentGroup && !directMatch) parentGroup.dataset.groupActive = "true"
     } else {
       link.removeAttribute("aria-current")
     }
-    if (href.startsWith("/#")) {
+    const cleanTarget = rawHref.startsWith("/~/+") ? rawHref.slice(4) : rawHref
+    if (cleanTarget.startsWith("/#")) {
       link.addEventListener("click", event => {
-        const targetId = href.slice(2)
+        const targetId = cleanTarget.slice(2)
         const target = shell.querySelector("#" + targetId)
         if (target && currentPath === "/") {
           event.preventDefault()
@@ -157,6 +159,10 @@ function setupBar(shell) {
       }, { signal: signal.signal })
     }
   })
+  if (BC_BASE) {
+    const devPill = find(".dev")
+    if (devPill) devPill.hidden = true
+  }
 
   const backTop = find(".back-top")
   if (backTop) {
@@ -521,9 +527,11 @@ export default function mount(component) {
   const shell = component.parentElement.querySelector(".shell")
   if (typeof setupToasts === "function") setupToasts(shell)
   shell.listeners ??= setupBar(shell)
+  if (typeof bcPatchBaseUrls === "function") bcPatchBaseUrls(shell)
   if (typeof setupTransitions === "function") setupTransitions(shell)
   if (typeof setupMotion === "function") setupMotion(shell)
   renderPage(component)
+  if (typeof bcPatchBaseUrls === "function") bcPatchBaseUrls(shell)
   return () => {
     if (!shell.isConnected) shell.listeners.abort()
   }

@@ -1,7 +1,76 @@
-/* Shared GSAP 3 + ScrollTrigger choreography for all BinCursion routes.
+/* Shared GSAP 3 + ScrollTrigger choreography and base-path URL helpers for all BinCursion routes.
+   - Detects Streamlit Community Cloud's /~/+/ iframe mount prefix automatically (empty on localhost/VPS).
    - Loads GSAP & ScrollTrigger once and caches the promise across components.
    - Uses GPU-only properties (x, y, scale, opacity, clipPath) and cleans up on unmount.
    - Never leaves content hidden if offline or CDN-blocked. */
+
+const BC_BASE = (location.pathname === "/~/+" || location.pathname.startsWith("/~/+/")) ? "/~/+" : ""
+
+function bcUrl(path) {
+  if (!path || typeof path !== "string") return path
+  if (!BC_BASE || !path.startsWith("/") || path.startsWith("/~/+") || path.startsWith("//")) return path
+  return BC_BASE + path
+}
+
+function bcStripBase(pathname) {
+  let clean = (pathname || "/").split(/[?#]/)[0]
+  if (clean === "/~/+") clean = "/"
+  else if (clean.startsWith("/~/+/")) clean = clean.slice(4)
+  return clean.replace(/\/+$/, "") || "/"
+}
+
+function bcPatchNodeUrls(node) {
+  if (!BC_BASE || !node || node.nodeType !== 1) return
+  if (node.tagName === "IMG") {
+    const src = node.getAttribute("src")
+    if (src && src.startsWith("/app/static/")) node.setAttribute("src", bcUrl(src))
+  } else if (node.tagName === "A") {
+    const href = node.getAttribute("href")
+    if (href && href.startsWith("/") && !href.startsWith("//") && !href.startsWith("/~/+")) {
+      node.setAttribute("href", bcUrl(href))
+    }
+  }
+  const styleAttr = node.getAttribute?.("style")
+  if (styleAttr && styleAttr.includes("/app/static/") && !styleAttr.includes("/~/+/app/static/")) {
+    node.setAttribute("style", styleAttr.replaceAll("/app/static/", BC_BASE + "/app/static/"))
+  }
+}
+
+function bcPatchBaseUrls(shell) {
+  if (!BC_BASE || !shell) return
+  const root = shell.getRootNode?.()
+  if (root && root !== document) {
+    root.querySelectorAll("style").forEach(st => {
+      if (st.textContent.includes("/app/static/") && !st.textContent.includes("/~/+/app/static/")) {
+        st.textContent = st.textContent.replaceAll("/app/static/", BC_BASE + "/app/static/")
+      }
+    })
+  }
+  const patchSubtree = el => {
+    bcPatchNodeUrls(el)
+    el.querySelectorAll?.('img[src^="/app/static/"], a[href^="/"], [style*="/app/static/"]').forEach(bcPatchNodeUrls)
+  }
+  patchSubtree(shell)
+  if (shell.dataset.bcBaseObserved === "1") return
+  shell.dataset.bcBaseObserved = "1"
+  const obs = new MutationObserver(mutations => {
+    for (const m of mutations) {
+      if (m.type === "attributes") bcPatchNodeUrls(m.target)
+      else if (m.type === "childList") {
+        for (const added of m.addedNodes) {
+          if (added.nodeType === 1) patchSubtree(added)
+        }
+      }
+    }
+  })
+  obs.observe(shell, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "href", "style"] })
+  shell.listeners?.signal?.addEventListener("abort", () => obs.disconnect(), { once: true })
+}
+
+window.BC_BASE = BC_BASE
+window.bcUrl = bcUrl
+window.bcStripBase = bcStripBase
+window.bcPatchBaseUrls = bcPatchBaseUrls
 
 // Default to full motion so 3D van entrance and transitions play smoothly out of the box.
 const bcDeviceMotion = matchMedia("(prefers-reduced-motion: reduce)")

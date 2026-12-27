@@ -103,6 +103,18 @@ function setupTransitions(shell) {
       if (token !== generation) return
       Promise.allSettled([document.fonts.ready, shell.heroReady]).then(() => requestAnimationFrame(slideUpSplash))
     })
+  } else if (!boot) {
+    // Cloud/direct Streamlit run without #bc-boot cover: open strips swiftly without stalling on remote 3D bundle.
+    try { sessionStorage.setItem("bc-splash-done", "1") } catch {}
+    const token = generation
+    const start = () => {
+      if (token === generation && !signal.aborted) reveal()
+    }
+    timer = setTimeout(start, 360)
+    requestAnimationFrame(() => {
+      if (token !== generation) return
+      Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 260))]).then(() => requestAnimationFrame(start))
+    })
   } else {
     // Refresh or route transition: seamless zero-flash handoff from #bc-boot to horizontal strips opening Right->Left.
     try { sessionStorage.setItem("bc-splash-done", "1") } catch {}
@@ -129,12 +141,13 @@ function setupTransitions(shell) {
     if (!link || event.defaultPrevented || event.button !== 0 || link.hasAttribute("download")) return
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     if (link.target && link.target !== "_self") return
-    const href = link.getAttribute("href")
-    if (!href.startsWith("/") || href.startsWith("//")) return
+    const rawHref = link.getAttribute("href")
+    if (!rawHref || !rawHref.startsWith("/") || rawHref.startsWith("//")) return
+    const href = typeof bcUrl === "function" ? bcUrl(rawHref) : rawHref
     const url = new URL(href, location.href)
     if (url.origin !== location.origin) return
     if (url.href === location.href && !url.hash) event.preventDefault()
-    if (url.pathname === location.pathname) return
+    if (bcStripBase(url.pathname) === bcStripBase(location.pathname)) return
     event.preventDefault()
     if (overlay.dataset.phase === "leave" || overlay.dataset.phase === "covered") return
     try { sessionStorage.setItem("bc-splash-done", "1") } catch {}

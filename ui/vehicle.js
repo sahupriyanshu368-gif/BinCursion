@@ -508,7 +508,7 @@ async function setupVehicle(page) {
   const vanPctNode = stage.querySelector(".van-pct")
   if (vanPctNode) vanPctNode.textContent = hi() ? "गाड़ी तैयार हो रही है…" : "Preparing the van…"
   try {
-    const face = new FontFace("VanMukta", "url(/app/static/fonts/mukta-devanagari-700.woff2)", { weight: "700" })
+    const face = new FontFace("VanMukta", `url(${bcUrl("/app/static/fonts/mukta-devanagari-700.woff2")})`, { weight: "700" })
     await face.load()
     if (signal.aborted) return
     document.fonts.add(face)

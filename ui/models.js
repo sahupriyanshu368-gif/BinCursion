@@ -241,7 +241,7 @@ async function modelScene(canvas, width, height, build) {
   }
   let renderer
   try {
-    const T = await import(location.origin + "/app/static/vendor/three-0.170.0.min.js")
+    const T = await import(location.origin + bcUrl("/app/static/vendor/three-0.170.0.min.js"))
     if (signal.aborted || !canvas.isConnected) return
     renderer = new T.WebGLRenderer({ canvas, antialias:true, alpha:true })
     const maxRatio = canvas.clientWidth > 1920 ? 1 : 1.75
