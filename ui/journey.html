@@ -1,0 +1,34 @@
+<div class="journey-page">
+  <section class="jn-hero">
+    <div class="jn-inner">
+      <span class="jn-eyebrow">Ward 48 · Arera Colony, Bhopal · Lifecycle &amp; Impact</span>
+      <h1>What happens after you bin it?</h1>
+      <p class="jn-sub">Trace each segregated waste stream from your kitchen to recovery or safe handling, then simulate how everyday mixing mistakes contaminate an entire bin.</p>
+    </div>
+  </section>
+
+  <section class="jn-lifecycle" aria-label="Segregated stream lifecycle">
+    <div class="jn-inner">
+      <div class="jn-tabs" id="jn-stream-tabs" role="tablist" aria-label="Select waste stream"></div>
+      <div class="jn-stage-view" id="jn-stage-view" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="jn-sim" id="contamination-sim" aria-labelledby="sim-heading">
+    <div class="jn-inner">
+      <div class="jn-sim-head">
+        <div>
+          <span class="jn-eyebrow">Contamination Impact Simulator</span>
+          <h2 id="sim-heading">See what happens when one wrong item enters a bin</h2>
+          <p>Click any common household mistake below to inspect its contamination severity, batch impact, and verified fix.</p>
+        </div>
+      </div>
+      <div class="jn-sim-grid">
+        <div class="jn-mistake-list" id="jn-mistake-list" role="group" aria-label="Select a mixing mistake"></div>
+        <div class="jn-impact-panel" id="jn-impact-panel" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="journey-data">{{journey_json}}</script>
+</div>

@@ -16,8 +16,8 @@ a{color:inherit}
 .bar{width:min(90%,1580px);margin:auto;height:80px;justify-content:space-between}
 .brand{font:900 25px 'DM Sans',sans-serif;letter-spacing:-.065em;gap:8px;text-decoration:none}
 .brand svg{width:39px;height:39px;rotate:-5deg}
-#links{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(16px,2.2vw,36px)}
-#links :is(a,button){text-decoration:none;gap:6px;padding:11px 0;font:600 17px 'DM Sans',sans-serif;letter-spacing:-.025em}
+#links{position:absolute;left:50%;transform:translateX(-50%);gap:clamp(12px,1.65vw,26px)}
+#links :is(a,button){text-decoration:none;gap:6px;padding:11px 0;font:600 15.5px 'DM Sans',sans-serif;letter-spacing:-.02em}
 #links span,.secondary,.browse{position:relative}
 #links span:after,.secondary:after,.browse:after{
   content:"";position:absolute;left:-4%;right:-4%;height:10px;bottom:-8px;
@@ -54,7 +54,7 @@ a{color:inherit}
 .panel dl{display:grid;grid-template-columns:auto 1fr;gap:13px}
 .panel dt{font-weight:700}.panel dd{margin:0;color:var(--muted)}
 .panel small{font-size:15px;color:var(--muted)}
-.dev{position:fixed;bottom:18px;left:18px;z-index:30;margin:0}
+.dev{position:fixed;bottom:18px;right:18px;left:auto;z-index:40;margin:0}
 .dev .dev-open{display:inline-flex;align-items:center;gap:8px;background:#302522;color:white;text-decoration:none;font:600 14px 'DM Sans',sans-serif;border-radius:16px;min-height:42px;padding:0 16px;box-shadow:0 4px 13px #35201e1f;transition:background-color var(--dur-base,280ms) var(--ease-out,ease-out),transform var(--dur-base,280ms) var(--ease-out,ease-out)}
 @media (hover:hover) and (pointer:fine){.dev .dev-open:hover{background:var(--red);transform:translateY(-2px)}}
 .dev .dev-open:active{transform:scale(.975)}
@@ -80,7 +80,7 @@ a{color:inherit}
   #area .pin{width:30px;height:30px;padding:5px;border-radius:10px}
   #ward-label{font-size:17px}
   .mode{max-width:40vw;line-height:1;font-size:17px;padding:7px}
-  .dev{bottom:12px;left:12px}
+  .dev{bottom:12px;right:12px;left:auto}
 }
 @media(max-width:355px){
   #area .pin{display:none}

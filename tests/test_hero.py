@@ -32,7 +32,6 @@ def test_interactive_hero_splash_and_clean_components_link():
     html = (ROOT / "ui" / "guide.html").read_text(encoding="utf-8")
     for marker in (
         'class="hero-eyebrow"',
-        'id="hero-van-intro"',
         'id="bin-cloud"',
         'class="bin-shelf"',
         'class="stroke-word"',
@@ -42,12 +41,12 @@ def test_interactive_hero_splash_and_clean_components_link():
         'id="bin-showcase"',
         'id="home-rankings"',
         'id="home-map-preview"',
-        'id="sorting-quiz"',
         'id="capabilities-strip"',
         'href="/bins?stream=Wet"',
     ):
         assert marker in html
     assert 'id="category-explorer"' not in html
+    assert 'id="sorting-quiz"' not in html
 
     preview = (ROOT / "ui" / "preview.html").read_text(encoding="utf-8")
     assert 'target="_blank"' in preview
@@ -60,8 +59,12 @@ def test_interactive_hero_splash_and_clean_components_link():
     assert (ROOT / "ui" / "sorter.html").exists()
     assert (ROOT / "ui" / "sorter.css").exists()
     assert (ROOT / "ui" / "sorter.js").exists()
+    assert (ROOT / "ui" / "journey.html").exists()
+    assert (ROOT / "ui" / "quiz.html").exists()
     assert 'href="/sorter"' in html
-    assert 'id="hero-replay-van"' in html
+    assert 'href="/journey"' in html
+    assert 'href="/quiz"' in html
+    assert 'id="hero-toggle-banter"' in html
 
 
 def test_dedicated_bins_route_files_exist():

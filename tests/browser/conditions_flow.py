@@ -41,7 +41,8 @@ def check_conditions():
         for width in (320, 390, 768, 1366):
             page.set_viewport_size({"width": width, "height": 844})
             assert page.locator(".stMain").evaluate("el => el.scrollWidth <= el.clientWidth")
-        expect(page.locator(".dev")).to_have_css("position", "static")
+        expect(page.locator(".dev")).to_be_visible()
+        expect(page.locator(".dev")).to_have_css("position", "fixed")
         page.locator("#tab-checks").press("ArrowRight")
         expect(page.locator("#audit-grid")).to_be_visible()
         page.locator("#tab-audit").press("Home")

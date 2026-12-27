@@ -3,14 +3,17 @@
     <div class="hero-inner">
       <div class="hero-copy">
         <div class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>Ward 48 · Arera Colony, Bhopal</div>
-        <h1>Know your bin.<br>Sort at <span class="stroke-word">source.</span></h1>
+        <h1>Know your bin. Sort at <span class="stroke-word">source.</span></h1>
         <p id="intro" aria-live="polite">Search 169 verified Ward 48 items in English, Hindi or Hinglish to see where each one goes.</p>
         <div id="search">
-          <form role="search">
-            <span class="lens" aria-hidden="true"></span>
-            <input type="search" maxlength="100" placeholder="Search kela, pizza box, बैटरी..." aria-label="Search for an item" autocomplete="off">
-            <button class="go" aria-label="Search"><span>Search</span><svg class="go-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
-          </form>
+          <div class="search-wrap">
+            <span class="search-hand-note" aria-hidden="true">EN · हिंदी · Hinglish<svg viewBox="0 0 54 28"><path d="M4 6 Q24 24 48 16 M39 10 L49 16 L41 23"/></svg></span>
+            <form role="search">
+              <span class="lens" aria-hidden="true"></span>
+              <input type="search" maxlength="100" placeholder="Search kela, pizza box, बैटरी..." aria-label="Search for an item" autocomplete="off">
+              <button class="go" aria-label="Search"><span>Search</span><svg class="go-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
+            </form>
+          </div>
           <aside aria-label="Quick lookups"><div class="quick"></div></aside>
           <div id="results" aria-live="polite"></div>
           <div class="hero-action-row">
@@ -23,47 +26,6 @@
         </div>
       </div>
       <div class="hero-stage" data-active="" role="group" aria-label="Four household waste bins">
-        <div class="hero-van-intro" id="hero-van-intro" aria-hidden="true">
-          <svg viewBox="0 0 260 112" xmlns="http://www.w3.org/2000/svg">
-            <ellipse cx="132" cy="100" rx="108" ry="8" fill="rgba(28,21,18,0.14)"/>
-            <!-- Rear Dry Hopper (Blue) -->
-            <rect x="150" y="28" width="90" height="48" rx="8" fill="#1769da" stroke="#16212b" stroke-width="2.5"/>
-            <path d="M150 42h90" stroke="#0f4fa8" stroke-width="2"/>
-            <rect x="160" y="34" width="70" height="6" rx="3" fill="#60a5fa" opacity="0.65"/>
-            <!-- Mid Wet Hopper (Green) -->
-            <rect x="92" y="28" width="58" height="48" rx="7" fill="#15803d" stroke="#16212b" stroke-width="2.5"/>
-            <path d="M92 42h58" stroke="#116430" stroke-width="2"/>
-            <rect x="100" y="34" width="42" height="6" rx="3" fill="#86efac" opacity="0.65"/>
-            <!-- Chassis -->
-            <rect x="24" y="72" width="220" height="12" rx="4" fill="#29333e"/>
-            <!-- Yellow Cab facing LEFT -->
-            <path d="M92 30H54c-7 0-12 4-16 10L24 58v20h68V30Z" fill="#ffbf0b" stroke="#16212b" stroke-width="2.5" stroke-linejoin="round"/>
-            <!-- Windshield -->
-            <path d="M62 37H53l-14 19h23V37Z" fill="#233747" stroke="#16212b" stroke-width="2" stroke-linejoin="round"/>
-            <path d="M51 40l-8 13" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
-            <!-- Roof Loudspeaker -->
-            <path d="M68 29v-7h10v7Z" fill="#29333e"/>
-            <path d="M68 23l-14-4v10l14-4Z" fill="#f5eee0" stroke="#16212b" stroke-width="2"/>
-            <!-- Headlight -->
-            <rect x="20" y="61" width="7" height="9" rx="2" fill="#fffbeb" stroke="#16212b" stroke-width="1.8"/>
-            <!-- Wheels -->
-            <g class="hero-van-wheel">
-              <circle cx="62" cy="84" r="16" fill="#181b1f" stroke="#29333e" stroke-width="2"/>
-              <circle cx="62" cy="84" r="7.5" fill="#cbd5e1"/>
-              <circle cx="62" cy="84" r="3" fill="#29333e"/>
-              <path d="M62 76v16M54 84h16" stroke="#29333e" stroke-width="1.5"/>
-            </g>
-            <g class="hero-van-wheel">
-              <circle cx="198" cy="84" r="16" fill="#181b1f" stroke="#29333e" stroke-width="2"/>
-              <circle cx="198" cy="84" r="7.5" fill="#cbd5e1"/>
-              <circle cx="198" cy="84" r="3" fill="#29333e"/>
-              <path d="M198 76v16M190 84h16" stroke="#29333e" stroke-width="1.5"/>
-            </g>
-            <!-- Soft trailing motion puffs -->
-            <circle cx="250" cy="82" r="5" fill="#d9cbb8" opacity="0.8"/>
-            <circle cx="256" cy="76" r="3.5" fill="#e8dccb" opacity="0.7"/>
-          </svg>
-        </div>
         <div class="bin-shelf">
           <div class="bin-cloud" id="bin-cloud" data-stream="" data-visible="false" aria-hidden="true">
             <div class="bin-cloud-bubble">
@@ -98,10 +60,10 @@
         </div>
         <div class="stage-bar">
           <p id="stage-note" aria-live="polite">Tap any bin to open its lid. Drag to rotate.</p>
-          <div class="stage-actions">
-            <button type="button" class="stage-pill-btn" id="hero-replay-van">↻ Replay van drop-off</button>
-            <button type="button" class="stage-pill-btn" id="hero-toggle-banter" aria-pressed="true">⏸ Pause bin chat</button>
-          </div>
+          <button type="button" class="banter-switch" id="hero-toggle-banter" aria-pressed="true">
+            <span class="banter-dot" aria-hidden="true"></span>
+            <span class="banter-lbl">Bin chat: ON</span>
+          </button>
         </div>
       </div>
     </div>
@@ -229,29 +191,15 @@
     </div>
   </section>
 
-  <!-- Section 6: Interactive Ward 48 Waste Sorting Challenge & Judge Feature Map -->
-  <section class="quiz-band" id="sorting-quiz" aria-labelledby="quiz-heading">
-    <div class="quiz-inner">
-      <div class="quiz-head">
-        <div>
-          <span class="coverage-eyebrow">Interactive Challenge · Ward 48</span>
-          <h2 id="quiz-heading">Test your Ward 48 sorting instincts</h2>
-          <p>Try 5 real household items, including contaminated traps where guessing wrong ruins a whole dry bin. Every answer cites official SWM Rules, 2026 or Battery Rules, 2022.</p>
-        </div>
-        <button type="button" class="quiz-new-btn" id="quiz-restart">New 5-item round ↻</button>
-      </div>
-      <div class="quiz-shell" id="quiz-app" aria-live="polite"></div>
-    </div>
-  </section>
-
+  <!-- Section 6: Everything Live Inside BinCursion (Dedicated Pages Directory) -->
   <section class="capabilities-band" id="capabilities-strip" aria-labelledby="cap-heading">
     <div class="capabilities-inner">
       <div class="cap-head">
         <div>
-          <span class="coverage-eyebrow">Built for Bhopal · End-to-End Platform</span>
+          <span class="coverage-eyebrow">Built for Bhopal · Dedicated Civic Tools</span>
           <h2 id="cap-heading">Everything live inside BinCursion</h2>
         </div>
-        <p>Every tool below runs on verified Ward 48 rules, local SQLite storage, and real-time 3D/map renderers with full offline fallbacks.</p>
+        <p>Every tool opens on its own clean route backed by verified Ward 48 rules, local SQLite storage, and real-time 3D/map renderers.</p>
       </div>
       <div class="cap-grid">
         <a class="cap-item" href="/bins" target="_self">
@@ -260,35 +208,35 @@
           <p>Inspect all 4 household bins in 360° WebGL, scrub lid angles, and search all 169 rules by name or rule ID.</p>
           <span class="cap-go">Open /bins →</span>
         </a>
-        <a class="cap-item" href="/rankings" target="_self">
+        <a class="cap-item" href="/sorter" target="_self">
           <span class="cap-num">02</span>
-          <h3>Swachh Survekshan Rankings</h3>
-          <p>Compare Bhopal against India’s top clean cities across 2023, 2024–25 and 2025–26 official MoHUA tiers.</p>
-          <span class="cap-go">Open /rankings →</span>
+          <h3>Multi-Item Kitchen Basket Sorter</h3>
+          <p>Sort up to 25 English or Hindi items at once, spot contamination risks, and print a Ward 48 fridge chart.</p>
+          <span class="cap-go">Open /sorter →</span>
+        </a>
+        <a class="cap-item" href="/journey" target="_self">
+          <span class="cap-num">03</span>
+          <h3>Bhopal Waste Journey &amp; Impact</h3>
+          <p>Trace each bin from kitchen to recovery and simulate how mixing mistakes contaminate an entire load.</p>
+          <span class="cap-go">Open /journey →</span>
+        </a>
+        <a class="cap-item" href="/quiz" target="_self">
+          <span class="cap-num">04</span>
+          <h3>Ward 48 Sorting Challenge Quiz</h3>
+          <p>Test your instincts on 5 real household items including oil-soaked and hazardous traps with legal citations.</p>
+          <span class="cap-go">Open /quiz →</span>
         </a>
         <a class="cap-item" href="/map" target="_self">
-          <span class="cap-num">03</span>
+          <span class="cap-num">05</span>
           <h3>Live Satellite &amp; Terrain Map</h3>
           <p>Fly across Bhopal wards on Esri Satellite &amp; OpenTopoMap tiles and resolve local colonies honestly.</p>
           <span class="cap-go">Open /map →</span>
         </a>
         <a class="cap-item" href="/schemes" target="_self">
-          <span class="cap-num">04</span>
-          <h3>Schemes &amp; Steward Review Queue</h3>
-          <p>Flag missing items into SQLite and triage community reports inside the passcode-gated Steward Queue.</p>
-          <span class="cap-go">Open /schemes →</span>
-        </a>
-        <a class="cap-item" href="/articles" target="_self">
-          <span class="cap-num">05</span>
-          <h3>Field Guides &amp; 224-Case Audit</h3>
-          <p>Verify live 169/169 accuracy and 55/55 safe-Unknown behaviour backed by Gazette PDF citations.</p>
-          <span class="cap-go">Open /articles →</span>
-        </a>
-        <a class="cap-item" href="/sorter" target="_self">
           <span class="cap-num">06</span>
-          <h3>Multi-Item Kitchen Basket Sorter</h3>
-          <p>Sort up to 25 English or Hindi items at once, spot contamination risks, and print a Ward 48 fridge chart.</p>
-          <span class="cap-go">Open /sorter →</span>
+          <h3>Schemes, Steward Queue &amp; Audit</h3>
+          <p>Flag missing items into SQLite, triage reports in the Steward Queue, or inspect the 224-case audit.</p>
+          <span class="cap-go">Open /schemes →</span>
         </a>
       </div>
     </div>
@@ -296,5 +244,4 @@
 
   <script type="application/json" id="catalog-data">{{catalog_json}}</script>
   <script type="application/json" id="civic-data">{{civic_json}}</script>
-  <script type="application/json" id="quiz-data">{{quiz_json}}</script>
 </div>

@@ -18,6 +18,7 @@ from bincursion.feedback import (
     update_report_status,
     verify_steward_passcode,
 )
+from bincursion.journey import journey_payload
 from bincursion.locality import resolve_locality
 from bincursion.lookup import response
 from bincursion.quiz import build_quiz_bank
@@ -52,6 +53,11 @@ def asset(filename):
 @cache
 def sorter_presets_json():
     return json.dumps(list(PRESET_BASKETS), ensure_ascii=False).replace("</", "<\\/")
+
+
+@cache
+def journey_payload_json():
+    return json.dumps(journey_payload(), ensure_ascii=False).replace("</", "<\\/")
 
 
 @cache
@@ -264,7 +270,6 @@ def _build_screen(name, _sig):
             .replace("{{lakeside}}", asset("lakeside.svg"))
             .replace("{{catalog_json}}", catalog_payload_json())
             .replace("{{civic_json}}", civic_payload_json())
-            .replace("{{quiz_json}}", quiz_payload_json())
         )
         css_files.extend(["vehicle.css", "showcase.css", "sections.css"])
         js_files.extend(["vehicle.js", "showcase.js", "sections.js"])
@@ -274,6 +279,12 @@ def _build_screen(name, _sig):
     elif name == "sorter":
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{sorter_presets_json}}", sorter_presets_json())
+    elif name == "journey":
+        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
+        body = body.replace("{{journey_json}}", journey_payload_json())
+    elif name == "quiz":
+        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
+        body = body.replace("{{quiz_json}}", quiz_payload_json())
     elif name in {"rankings", "map", "schemes"}:
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{civic_json}}", civic_payload_json())
@@ -284,10 +295,9 @@ def _build_screen(name, _sig):
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
     css_files.append("footer.css")
     launcher = asset("preview.html")
-    rendered_footer = footer.replace("{{launcher}}", launcher)
     return st.components.v2.component(
         f"bincursion_{name}",
-        html='<div class="shell">' + transition_html(mark) + header.replace("{{context}}", context) + body + rendered_footer + "</div>",
+        html='<div class="shell">' + transition_html(mark) + header.replace("{{context}}", context) + body + footer + launcher + "</div>",
         css="\n".join(asset(file) for file in css_files),
         js="\n".join(asset(file) for file in js_files),
     )
@@ -447,6 +457,16 @@ def sorter_page():
 
 
 @st.fragment
+def journey_page():
+    screen("journey")(key="journey_page")
+
+
+@st.fragment
+def quiz_page():
+    screen("quiz")(key="quiz_page")
+
+
+@st.fragment
 def not_found_page():
     screen("not_found")(key="not_found_page")
 
@@ -455,6 +475,8 @@ pages = [
     st.Page(resident, title="BinCursion · Bhopal", default=True),
     st.Page(bins_page, title="3D Bins & Categories · BinCursion", url_path="bins"),
     st.Page(sorter_page, title="Kitchen Basket Sorter · BinCursion", url_path="sorter"),
+    st.Page(journey_page, title="Bhopal Waste Journey & Impact · BinCursion", url_path="journey"),
+    st.Page(quiz_page, title="Ward 48 Sorting Quiz · BinCursion", url_path="quiz"),
     st.Page(rankings_page, title="Swachh Survekshan Rankings · BinCursion", url_path="rankings"),
     st.Page(map_page, title="Bhopal Ward Map · BinCursion", url_path="map"),
     st.Page(schemes_page, title="Government Schemes & Feedback · BinCursion", url_path="schemes"),

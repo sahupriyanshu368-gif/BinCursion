@@ -262,7 +262,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     const angles = [-.33, -.2, .22, .34]
     const swayOffsets = [0, 0, 0, 0]
     const hopOffsets = [0, 0, 0, 0]
-    const reveal = reduceMotion ? [1, 1, 1, 1] : [0, 0, 0, 0]
+    const reveal = [0, 0, 0, 0]
     const opened = new Set()
     state.opened = opened
     state.userTouched = false
@@ -274,21 +274,19 @@ function renderPage({ parentElement, data, setStateValue }) {
     let tourStep = 0
     let dragging = false
     let banterPaused = false
-    let forceFullMotion = false
     let speakStartedAt = 0
     const tourOrder = [0, 1, 2, 3]
+    // Compact game cloud positioned cleanly beside/in-front of each bin (never climbing up into top buttons!)
     const cloudCoords = [
-      { x: "14%", y: "92%", side: "left" },
-      { x: "36%", y: "96%", side: "mid-left" },
-      { x: "64%", y: "96%", side: "mid-right" },
-      { x: "86%", y: "92%", side: "right" }
+      { x: "23%", y: "58%", side: "right-of-wet" },
+      { x: "50%", y: "60%", side: "right-of-dry" },
+      { x: "50%", y: "60%", side: "left-of-sanitary" },
+      { x: "77%", y: "58%", side: "left-of-special" }
     ]
 
     const cloud = find("#bin-cloud")
     const cloudTag = cloud?.querySelector(".bin-cloud-tag")
     const cloudText = cloud?.querySelector(".bin-cloud-text")
-    const vanIntro = find("#hero-van-intro")
-    const replayBtn = find("#hero-replay-van")
     const toggleBanterBtn = find("#hero-toggle-banter")
 
     // Individual per-bin circular percentage buffer while WebGL initializes (no static-image flash!)
@@ -335,7 +333,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       cloudText.textContent = text.slice(0, idx)
       if (idx < text.length) {
         isTyping = true
-        typeTimer = setTimeout(() => typeCloudCopy(text, idx + 1), 24)
+        typeTimer = setTimeout(() => typeCloudCopy(text, idx + 1), 36)
       } else {
         isTyping = false
       }
@@ -357,11 +355,11 @@ function renderPage({ parentElement, data, setStateValue }) {
         else delete t.dataset.auto
       })
 
-      // Turn adjacent neighbor bins playfully toward the speaker like Cars characters listening!
+      // Neighbor bin turns gently toward speaker to listen
       swayOffsets.fill(0)
       hopOffsets.fill(0)
-      if (nextIdx + 1 < 4) swayOffsets[nextIdx + 1] = -0.32
-      if (nextIdx - 1 >= 0) swayOffsets[nextIdx - 1] = 0.32
+      if (nextIdx + 1 < 4) swayOffsets[nextIdx + 1] = -0.22
+      if (nextIdx - 1 >= 0) swayOffsets[nextIdx - 1] = 0.22
       state.drawBins?.()
 
       const info = CLOUD_LINES[name]
@@ -375,10 +373,10 @@ function renderPage({ parentElement, data, setStateValue }) {
         if (cloudText) cloudText.textContent = ""
         cloud.dataset.visible = "true"
         clearTimeout(typeTimer)
-        typeTimer = setTimeout(() => typeCloudCopy(info.copy, 1), 110)
+        typeTimer = setTimeout(() => typeCloudCopy(info.copy, 1), 150)
       }
 
-      // Hold long enough to enjoy the full talking wiggle + dialogue, then hand off smoothly
+      // Calm, comfortable hold before smoothly handing off to the next bin
       autoStepTimer = setTimeout(() => {
         if (autoIndex !== nextIdx) return
         swayOffsets.fill(0)
@@ -386,33 +384,31 @@ function renderPage({ parentElement, data, setStateValue }) {
         clearCloud()
         autoIndex = -1
         state.drawBins?.()
-        autoStepTimer = setTimeout(runAutoStep, 520)
-      }, 3900)
+        autoStepTimer = setTimeout(runAutoStep, 760)
+      }, 4700)
     }
 
-    function scheduleAutoTour(delay = 450) {
+    function scheduleAutoTour(delay = 550) {
       if (banterPaused || signal?.aborted) return
       clearTimeout(autoStepTimer)
       autoStepTimer = setTimeout(runAutoStep, delay)
     }
 
-    let introRaf = 0
-    let introAnims = []
+    let heroVan3d = null
+    let vanDriveActive = false
+    let vanStartAt = 0
+    const VAN_DURATION_MS = 3500
     let introDone = false
+
     function finishIntro() {
       if (introDone) return
       introDone = true
-      cancelAnimationFrame(introRaf)
-      introAnims.forEach(a => { try { a.cancel() } catch {} })
-      introAnims = []
+      vanDriveActive = false
+      if (heroVan3d) heroVan3d.visible = false
       for (let i = 0; i < 4; i++) {
         reveal[i] = 1
         const label = binTiles[i].querySelector("span")
         if (label) label.style.opacity = ""
-      }
-      if (vanIntro) {
-        vanIntro.style.opacity = "0"
-        vanIntro.style.display = "none"
       }
       state.drawBins?.()
     }
@@ -421,51 +417,92 @@ function renderPage({ parentElement, data, setStateValue }) {
     state.scheduleAutoTour = scheduleAutoTour
     state.finishIntro = finishIntro
 
-    modelScene(find(".bin-shelf canvas"), 8.8, 3.85, ({scene, tools, draw}) => {
+    modelScene(find(".bin-shelf canvas"), 8.8, 3.85, ({T, scene, tools, draw}) => {
       state.drawBins = draw
       const bins = binTiles.map((tile, i) => {
         const bin = buildBin(tools, scene, tile.dataset.bin)
         bin.root.position.set((i - 1.5)*2.2, -1.58, 0)
         bin.lid.rotation.x = 0
-        if (!reduceMotion) {
-          bin.root.scale.setScalar(0.01)
-        }
+        bin.root.scale.setScalar(0.01)
         return bin
       })
+
+      // Real 3D Bhopal Collection Van inside the Hero scene! Cruises slowly right-to-left along the Hero road.
+      if (typeof buildBhopalVan === "function") {
+        const built = buildBhopalVan({ T, scene, tools })
+        heroVan3d = built.van
+        heroVan3d.scale.setScalar(0.36)
+        heroVan3d.rotation.y = Math.PI
+        heroVan3d.position.set(6.8, -1.62, 1.55)
+        heroVan3d.visible = false
+      }
+
+      const easeOutBack = u => {
+        const c1 = 1.6, c3 = c1 + 1
+        return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2)
+      }
+      // Drop timing as the 3D van smoothly passes each slot right -> left (3 -> 2 -> 1 -> 0)
+      const dropStartMs = [2480, 1940, 1400, 860]
+      const dropDurMs = 560
+
       return blend => {
         let moving = false
-        const t = (performance.now() - speakStartedAt) / 1000
-        const talkingNow = !stage.dataset.active && !opened.size && autoIndex !== -1 && !banterPaused
+        const now = performance.now()
+
+        // 1. Real 3D Bhopal Van slow right-to-left cruise dropping each bin behind it
+        if (vanDriveActive && !introDone) {
+          const elapsed = now - vanStartAt
+          const p = Math.min(1, elapsed / VAN_DURATION_MS)
+          // Smooth sine-in-out cruise across the Hero road
+          const eased = 0.5 - 0.5 * Math.cos(Math.PI * p)
+          if (heroVan3d) {
+            heroVan3d.visible = true
+            heroVan3d.position.x = 6.8 - 13.8 * eased
+            heroVan3d.position.y = -1.62 + Math.abs(Math.sin(elapsed * 0.012)) * 0.032
+          }
+          for (let idx = 0; idx < 4; idx++) {
+            const u = Math.max(0, Math.min(1, (elapsed - dropStartMs[idx]) / dropDurMs))
+            reveal[idx] = u > 0 ? Math.max(0.01, easeOutBack(u)) : 0
+            const lbl = binTiles[idx].querySelector("span")
+            if (lbl) lbl.style.opacity = String(Math.min(1, u * 1.3))
+          }
+          moving = true
+          if (elapsed >= VAN_DURATION_MS + 220) {
+            finishIntro()
+            if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(420)
+          }
+        }
+
+        // 2. Calmer, organic Pixar-style talking character motion
+        const t = (now - speakStartedAt) / 1000
+        const talkingNow = introDone && !stage.dataset.active && !opened.size && autoIndex !== -1 && !banterPaused
         bins.forEach(({root, lid, body}, i) => {
           const name = binTiles[i].dataset.bin
           const chosen = stage.dataset.active === name
           const manuallyOpen = !stage.dataset.active && opened.has(name)
           const autoOpen = talkingNow && autoIndex === i
 
-          // Pixar Cars-style living character body language while speaking:
-          // continuous left-right 3D rotation, playful tilt rock, talking bounce & chattering lid!
           let targetLid = chosen ? -1.02 : manuallyOpen ? -0.92 : 0
           let targetYaw = angles[i] + swayOffsets[i]
           let targetTilt = 0
           let talkBounce = 0
 
           if (autoOpen) {
-            const chatter = isTyping ? Math.sin(t * 15) * 0.16 : Math.sin(t * 4.5) * 0.05
-            targetLid = -0.78 + chatter
-            targetYaw = angles[i] + Math.sin(t * 2.9) * 0.56
-            targetTilt = Math.sin(t * 4.8) * 0.075
-            talkBounce = Math.abs(Math.sin(t * 4.8)) * 0.13
+            const chatter = isTyping ? Math.sin(t * 7.2) * 0.09 : Math.sin(t * 2.4) * 0.03
+            targetLid = -0.74 + chatter
+            targetYaw = angles[i] + Math.sin(t * 1.35) * 0.28
+            targetTilt = Math.sin(t * 2.1) * 0.042
+            talkBounce = Math.abs(Math.sin(t * 2.1)) * 0.055
             moving = true
           } else if (talkingNow && Math.abs(i - autoIndex) === 1) {
-            // Adjacent bin tilts slightly toward speaker like it's listening!
-            targetTilt = (i < autoIndex ? -1 : 1) * 0.045
+            targetTilt = (i < autoIndex ? -1 : 1) * 0.03
             moving = true
           }
 
           const s = Math.max(0.01, reveal[i])
           root.scale.setScalar(s)
-          const targetY = -1.58 + (1 - Math.min(1, reveal[i])) * 0.72 + hopOffsets[i] + talkBounce
-          const smooth = autoOpen ? Math.min(0.28, blend) : blend
+          const targetY = -1.58 + (1 - Math.min(1, reveal[i])) * 0.62 + hopOffsets[i] + talkBounce
+          const smooth = autoOpen ? Math.min(0.16, blend) : Math.min(0.24, blend)
           moving = approach(root.position, "y", targetY, smooth) || moving
           moving = approach(body.rotation, "y", targetYaw, smooth) || moving
           moving = approach(body.rotation, "z", targetTilt, smooth) || moving
@@ -480,122 +517,41 @@ function renderPage({ parentElement, data, setStateValue }) {
         if (!stage.dataset.active) stageNote.textContent = "Select a bin to see what goes inside."
         return
       }
-      if (!reduceMotion) {
-        binTiles.forEach(t => {
-          const lbl = t.querySelector("span")
-          if (lbl) lbl.style.opacity = "0"
-        })
-      }
+      binTiles.forEach(t => {
+        const lbl = t.querySelector("span")
+        if (lbl) lbl.style.opacity = "0"
+      })
 
-      // Bulletproof native Web Animations + rAF Van Drop-Off (zero CDN dependency!)
-      const runVanDropoff = (manualReplay = false) => {
-        if (signal?.aborted) return
-        if (!manualReplay && (introDone || state.userTouched || stage.dataset.active)) {
-          finishIntro()
-          if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(350)
-          return
-        }
-        if (manualReplay) {
-          stopAutoTour()
-          cancelAnimationFrame(introRaf)
-          introAnims.forEach(a => { try { a.cancel() } catch {} })
-          introAnims = []
-          introDone = false
-          forceFullMotion = true
-          state.userTouched = false
-          opened.clear()
-          stage.dataset.active = ""
-          syncBinAria()
-          for (let i = 0; i < 4; i++) {
-            reveal[i] = 0
-            const lbl = binTiles[i].querySelector("span")
-            if (lbl) lbl.style.opacity = "0"
-          }
-          state.drawBins?.()
-        }
-        const totalMs = 2150
-        if (vanIntro) {
-          vanIntro.style.display = "flex"
-          vanIntro.style.opacity = "1"
-          const drive = vanIntro.animate(
-            [
-              { transform: "translateX(106%)", opacity: 0 },
-              { transform: "translateX(84%)", opacity: 1, offset: 0.1 },
-              { transform: "translateX(-92%)", opacity: 1, offset: 0.88 },
-              { transform: "translateX(-118%)", opacity: 0 }
-            ],
-            { duration: totalMs, easing: "cubic-bezier(0.32, 0.04, 0.68, 0.96)", fill: "forwards" }
-          )
-          introAnims.push(drive)
-          vanIntro.querySelectorAll(".hero-van-wheel").forEach(wheel => {
-            introAnims.push(wheel.animate(
-              [{ transform: "rotate(0deg)" }, { transform: "rotate(-780deg)" }],
-              { duration: totalMs, easing: "linear", fill: "forwards" }
-            ))
-          })
-          const svgEl = vanIntro.querySelector("svg")
-          if (svgEl) {
-            introAnims.push(svgEl.animate(
-              [{ transform: "translateY(0px)" }, { transform: "translateY(-4px)" }, { transform: "translateY(0px)" }],
-              { duration: 240, iterations: 9, easing: "ease-in-out" }
-            ))
-          }
-        }
-        // Drop bins sequentially from right to left behind the van: 3 -> 2 -> 1 -> 0
-        const dropStartMs = [1540, 1180, 820, 460]
-        const dropDurMs = 460
-        const t0 = performance.now()
-        const easeOutBack = t => {
-          const c1 = 1.70158, c3 = c1 + 1
-          return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
-        }
-        function step(now) {
-          if (signal?.aborted || introDone) return
-          const elapsed = now - t0
-          for (let idx = 0; idx < 4; idx++) {
-            const p = Math.max(0, Math.min(1, (elapsed - dropStartMs[idx]) / dropDurMs))
-            reveal[idx] = p > 0 ? Math.max(0.01, easeOutBack(p)) : 0
-            const lbl = binTiles[idx].querySelector("span")
-            if (lbl) lbl.style.opacity = String(Math.min(1, p * 1.4))
-          }
-          state.drawBins?.()
-          if (elapsed < totalMs + 180) {
-            introRaf = requestAnimationFrame(step)
-          } else {
-            finishIntro()
-            if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(320)
-          }
-        }
-        introRaf = requestAnimationFrame(step)
-      }
-
-      if (replayBtn) {
-        replayBtn.onclick = () => runVanDropoff(true)
-      }
       if (toggleBanterBtn) {
+        const lblNode = toggleBanterBtn.querySelector(".banter-lbl")
         toggleBanterBtn.onclick = () => {
           banterPaused = !banterPaused
           toggleBanterBtn.setAttribute("aria-pressed", String(!banterPaused))
-          toggleBanterBtn.textContent = banterPaused ? "▶ Play bin chat" : "⏸ Pause bin chat"
+          if (lblNode) lblNode.textContent = banterPaused ? "Bin chat: OFF" : "Bin chat: ON"
           if (banterPaused) {
             stopAutoTour()
           } else {
+            finishIntro()
             state.userTouched = false
             opened.clear()
             syncBinAria()
-            scheduleAutoTour(180)
+            scheduleAutoTour(220)
           }
         }
       }
 
-      if (reduceMotion) {
-        finishIntro()
-        // Even under Windows OS Reduced Motion, play the gentle non-spinning banter cloud automatically!
-        scheduleAutoTour(550)
-        return
+      const start3dVanDrive = () => {
+        if (signal?.aborted || introDone || state.userTouched || stage.dataset.active) {
+          finishIntro()
+          if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(380)
+          return
+        }
+        vanStartAt = performance.now()
+        vanDriveActive = true
+        state.drawBins?.()
       }
 
-      // Wait until the 5-strip transition curtain finishes ("idle") so the van drive-by is 100% visible!
+      // Wait cleanly for the entry curtain to settle to idle so the full 3D Bhopal van cruise is 100% visible!
       const curtain = page.closest(".shell")?.querySelector(".bc-transition")
       if (curtain && curtain.dataset.phase !== "idle") {
         let launched = false
@@ -604,7 +560,7 @@ function renderPage({ parentElement, data, setStateValue }) {
           launched = true
           obs.disconnect()
           clearTimeout(fallbackTimer)
-          setTimeout(() => runVanDropoff(false), 120)
+          setTimeout(start3dVanDrive, 120)
         }
         const obs = new MutationObserver(() => {
           if (curtain.dataset.phase === "idle") goOnce()
@@ -613,7 +569,7 @@ function renderPage({ parentElement, data, setStateValue }) {
         const fallbackTimer = setTimeout(goOnce, 1250)
         signal?.addEventListener("abort", () => { obs.disconnect(); clearTimeout(fallbackTimer) }, { once: true })
       } else {
-        setTimeout(() => runVanDropoff(false), 160)
+        setTimeout(start3dVanDrive, 160)
       }
     })
 
@@ -714,96 +670,6 @@ function renderPage({ parentElement, data, setStateValue }) {
       button.innerHTML = `<span class="sticker-ico" aria-hidden="true">${item.svg}</span><span class="sticker-lbl">${item.name}</span>`
       button.onclick = () => { search(item.name); input.focus() }
       quick.append(button)
-    }
-
-    // Wire Interactive Ward 48 5-Question Sorting Quiz
-    const quizRaw = find("#quiz-data")
-    const quizApp = find("#quiz-app")
-    const quizRestart = find("#quiz-restart")
-    if (quizRaw && quizApp) {
-      let bank = []
-      try { bank = JSON.parse(quizRaw.textContent) } catch { bank = [] }
-      let round = [], qIdx = 0, score = 0, safetyOk = 0, safetyTotal = 0, answered = false
-
-      function pickRound() {
-        const traps = bank.filter(q => q.is_safety_trap).sort(() => Math.random() - 0.5)
-        const regular = bank.filter(q => !q.is_safety_trap).sort(() => Math.random() - 0.5)
-        round = [...traps.slice(0, 2), ...regular.slice(0, 3)].sort(() => Math.random() - 0.5)
-        qIdx = 0; score = 0; safetyOk = 0; safetyTotal = round.filter(q => q.is_safety_trap).length; answered = false
-        renderQuiz()
-      }
-
-      function renderQuiz() {
-        if (!round.length) return
-        if (qIdx >= round.length) {
-          const pct = Math.round((100 * score) / round.length)
-          const tier = pct >= 80 && safetyOk === safetyTotal ? "Ward 48 Ready" : pct >= 60 ? "Almost There" : "Keep Practicing"
-          quizApp.innerHTML =
-            `<div class="quiz-summary">` +
-              `<span class="quiz-tier-badge">${tier}</span>` +
-              `<h3>You sorted ${score} of ${round.length} items right (${pct}%)</h3>` +
-              `<p>Safety &amp; contamination traps caught: <strong>${safetyOk} / ${safetyTotal}</strong>. When an item is oil-soaked or unverified, choosing <em>Not sure / Verify</em> keeps Ward 48 dry recyclables uncontaminated.</p>` +
-              `<button type="button" class="primary" id="quiz-again">Play another 5-item round →</button>` +
-            `</div>`
-          const again = quizApp.querySelector("#quiz-again")
-          if (again) again.onclick = pickRound
-          if (typeof bcAnimateSwap === "function") bcAnimateSwap(quizApp.firstElementChild, { y: 12, duration: 0.4 })
-          return
-        }
-        const q = round[qIdx]
-        answered = false
-        const pct = Math.round((100 * qIdx) / round.length)
-        quizApp.innerHTML =
-          `<div class="quiz-card">` +
-            `<div class="quiz-top">` +
-              `<span class="quiz-step">Question ${qIdx + 1} of ${round.length}</span>` +
-              `<div class="quiz-bar"><i style="width:${pct}%"></i></div>` +
-              `<span class="quiz-score">Score: ${score}/${qIdx}</span>` +
-            `</div>` +
-            `<div class="quiz-prompt-row">` +
-              `<h3>${q.prompt}</h3>` +
-              `<span class="quiz-hindi">${q.hindi_hint}</span>` +
-            `</div>` +
-            `<p class="quiz-context">${q.context}</p>` +
-            `<div class="quiz-choices">` +
-              `<button type="button" class="q-choice" data-pick="Wet">Wet (Green)</button>` +
-              `<button type="button" class="q-choice" data-pick="Dry">Dry (Blue)</button>` +
-              `<button type="button" class="q-choice" data-pick="Sanitary">Sanitary (Red)</button>` +
-              `<button type="button" class="q-choice" data-pick="Special care">Special care (Black)</button>` +
-              `<button type="button" class="q-choice" data-pick="Unknown">Not sure / Verify</button>` +
-            `</div>` +
-            `<div class="quiz-feedback" hidden></div>` +
-          `</div>`
-        const fb = quizApp.querySelector(".quiz-feedback")
-        quizApp.querySelectorAll(".q-choice").forEach(btn => {
-          btn.onclick = () => {
-            if (answered) return
-            answered = true
-            const pick = btn.dataset.pick
-            const ok = pick === q.expected
-            if (ok) score++
-            if (q.is_safety_trap && ok) safetyOk++
-            quizApp.querySelectorAll(".q-choice").forEach(b => {
-              b.disabled = true
-              if (b.dataset.pick === q.expected) b.dataset.state = "correct"
-              else if (b === btn && !ok) b.dataset.state = "wrong"
-            })
-            if (fb) {
-              fb.hidden = false
-              fb.dataset.ok = ok ? "true" : "false"
-              fb.innerHTML =
-                `<strong>${ok ? "Spot on!" : `Actually: ${q.expected === "Unknown" ? "Unknown (Verify first)" : q.expected}`}</strong>` +
-                `<p>${q.explanation}</p>` +
-                `<div class="quiz-fb-foot"><span class="quiz-basis">${q.legal_basis}</span>` +
-                `<button type="button" class="primary quiz-next">${qIdx + 1 < round.length ? "Next item →" : "See my score →"}</button></div>`
-              fb.querySelector(".quiz-next").onclick = () => { qIdx++; renderQuiz() }
-              if (typeof bcAnimateSwap === "function") bcAnimateSwap(fb, { y: 8, duration: 0.32 })
-            }
-          }
-        })
-      }
-      if (quizRestart) quizRestart.onclick = pickRound
-      pickRound()
     }
   }
 
