@@ -9,7 +9,7 @@
           <form role="search">
             <span class="lens" aria-hidden="true"></span>
             <input type="search" maxlength="100" placeholder="Search kela, pizza box, बैटरी..." aria-label="Search for an item" autocomplete="off">
-            <button class="go" aria-label="Search">Search</button>
+            <button class="go" aria-label="Search"><span>Search</span><svg class="go-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
           </form>
           <aside aria-label="Quick lookups"><div class="quick"></div></aside>
           <div id="results" aria-live="polite"></div>
@@ -47,15 +47,17 @@
             <!-- Headlight -->
             <rect x="20" y="61" width="7" height="9" rx="2" fill="#fffbeb" stroke="#16212b" stroke-width="1.8"/>
             <!-- Wheels -->
-            <g>
+            <g class="hero-van-wheel">
               <circle cx="62" cy="84" r="16" fill="#181b1f" stroke="#29333e" stroke-width="2"/>
               <circle cx="62" cy="84" r="7.5" fill="#cbd5e1"/>
               <circle cx="62" cy="84" r="3" fill="#29333e"/>
+              <path d="M62 76v16M54 84h16" stroke="#29333e" stroke-width="1.5"/>
             </g>
-            <g>
+            <g class="hero-van-wheel">
               <circle cx="198" cy="84" r="16" fill="#181b1f" stroke="#29333e" stroke-width="2"/>
               <circle cx="198" cy="84" r="7.5" fill="#cbd5e1"/>
               <circle cx="198" cy="84" r="3" fill="#29333e"/>
+              <path d="M198 76v16M190 84h16" stroke="#29333e" stroke-width="1.5"/>
             </g>
             <!-- Soft trailing motion puffs -->
             <circle cx="250" cy="82" r="5" fill="#d9cbb8" opacity="0.8"/>

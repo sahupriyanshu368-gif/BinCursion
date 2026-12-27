@@ -69,7 +69,9 @@ def test_hero_stats_and_catalog_payload_reflect_all_169_rules():
     stats = hero_stats_html()
     assert "<strong>169</strong>" in stats
     assert 'class="coverage-radar-svg"' in stats
-    assert 'class="heatmap-grid"' in stats
+    assert 'class="radar-area-alias"' in stats
+    assert 'class="heatmap-grid matrix-table"' in stats
+    assert 'class="matrix-row"' in stats
     assert "/app/static/bins/green.webp" in stats
     assert "/app/static/bins/blue.webp" in stats
     assert "/app/static/bins/red.webp" in stats

@@ -1,12 +1,11 @@
 import json
-import math
 import os
-from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 
 import streamlit as st
 
+from bincursion.analytics import item_subgroup, render_radar_svg, ward48_coverage_analytics
 from bincursion.catalog import catalog_for
 from bincursion.civic_data import civic_payload
 from bincursion.design_system import design_system_payload
@@ -39,32 +38,6 @@ VALID_STREAMS = {label for label, _, _ in STREAM_META}
 
 def asset(filename):
     return (UI / filename).read_text(encoding="utf-8")
-
-
-def item_subgroup(category, item):
-    text = item.lower()
-    core = text.split(" without ")[0].split(" with no ")[0]
-    if category == "Wet":
-        if any(word in text for word in ("tea", "coffee", "flower")):
-            return "Tea, coffee & flowers"
-        if any(word in text for word in ("peel", "rind", "core", "skin", "pod", "trimming", "leaves", "stem", "tops", "husk", "seed")):
-            return "Fruit & vegetable peels"
-        return "Cooked leftovers & kitchen"
-    if category == "Dry":
-        if any(word in core for word in ("newspaper", "magazine", "paper", "notebook", "envelope", "box", "carton", "cardboard")):
-            return "Paper & cardboard"
-        if any(word in core for word in ("glass", "metal", "aluminum", "steel", "jar", "can", "spoon", "plate", "pot")):
-            return "Glass & metal"
-        return "Plastics & packaging"
-    if category == "Sanitary":
-        if "diaper" in text:
-            return "Diapers"
-        return "Menstrual & hygiene"
-    if "battery" in text or "cell" in text:
-        return "Batteries"
-    if any(word in text for word in ("bulb", "tube", "lamp")):
-        return "Bulbs & tubes"
-    return "Medicines & household hazards"
 
 
 def catalog_payload_json():
@@ -135,96 +108,28 @@ STREAM_STICKERS = {
 }
 
 
-def _coverage_radar_svg(sub_counts):
-    axes = (
-        ("Peels & tea", sub_counts[("Wet", "Fruit & vegetable peels")] + sub_counts[("Wet", "Tea, coffee & flowers")], "#15803d"),
-        ("Cooked food", sub_counts[("Wet", "Cooked leftovers & kitchen")], "#15803d"),
-        ("Paper & boxes", sub_counts[("Dry", "Paper & cardboard")], "#1d4ed8"),
-        ("Plastics", sub_counts[("Dry", "Plastics & packaging")], "#1d4ed8"),
-        ("Glass & metal", sub_counts[("Dry", "Glass & metal")], "#1d4ed8"),
-        ("Sanitary", sub_counts[("Sanitary", "Menstrual & hygiene")] + sub_counts[("Sanitary", "Diapers")], "#b91c1c"),
-        ("Batteries & bulbs", sub_counts[("Special care", "Batteries")] + sub_counts[("Special care", "Bulbs & tubes")], "#1f2937"),
-        ("Med & hazards", sub_counts[("Special care", "Medicines & household hazards")], "#1f2937"),
-    )
-    max_val = max((val for _, val, _ in axes), default=1)
-    scale_max = max(30, math.ceil(max_val / 10) * 10)
-    cx, cy, radius = 244.0, 158.0, 92.0
-    n = len(axes)
-
-    rings = []
-    for frac in (0.25, 0.5, 0.75, 1.0):
-        pts = []
-        for i in range(n):
-            ang = -math.pi / 2 + i * (2 * math.pi / n)
-            pts.append(f"{cx + radius * frac * math.cos(ang):.1f},{cy + radius * frac * math.sin(ang):.1f}")
-        rings.append(f'<polygon points="{" ".join(pts)}" class="radar-ring"/>')
-
-    spokes = []
-    poly_pts = []
-    dots = []
-    labels = []
-    for i, (label, val, color) in enumerate(axes):
-        ang = -math.pi / 2 + i * (2 * math.pi / n)
-        cos_a, sin_a = math.cos(ang), math.sin(ang)
-        x_end, y_end = cx + radius * cos_a, cy + radius * sin_a
-        spokes.append(f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{x_end:.1f}" y2="{y_end:.1f}" class="radar-spoke"/>')
-
-        r_val = radius * max(0.12, val / scale_max)
-        px, py = cx + r_val * cos_a, cy + r_val * sin_a
-        poly_pts.append(f"{px:.1f},{py:.1f}")
-        dots.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.8" fill="{color}" stroke="#ffffff" stroke-width="2"/>')
-
-        lx = cx + (radius + 20) * cos_a
-        ly = cy + (radius + 18) * sin_a
-        anchor = "middle" if abs(cos_a) < 0.25 else ("start" if cos_a > 0 else "end")
-        dy = "-4" if sin_a < -0.5 else ("11" if sin_a > 0.5 else "3")
-        labels.append(
-            f'<text x="{lx:.1f}" y="{ly:.1f}" dy="{dy}" text-anchor="{anchor}" class="radar-lbl">'
-            f'{label} <tspan class="radar-val">({val})</tspan></text>'
-        )
-
-    return (
-        '<svg class="coverage-radar-svg" viewBox="0 0 488 318" role="img" '
-        'aria-label="Radar chart of Ward 48 verified rules across 8 household waste groups">'
-        + "".join(rings)
-        + "".join(spokes)
-        + f'<polygon points="{" ".join(poly_pts)}" class="radar-area"/>'
-        + "".join(dots)
-        + "".join(labels)
-        + "</svg>"
-    )
-
-
 def hero_stats_html():
-    catalog = catalog_for("48")
-    rules = catalog.rules if catalog else ()
-    total = len(rules)
-    counts = Counter(rule.category for rule in rules)
-    sub_counts = Counter((rule.category, item_subgroup(rule.category, rule.item)) for rule in rules)
-    stream_keys = {label: key for label, key, _ in STREAM_META}
+    analytics = ward48_coverage_analytics()
 
     rows = []
-    for label, key, detail in STREAM_META:
-        count = counts[label]
-        pct = round(100 * count / total) if total else 0
+    for stream in analytics.streams:
         sub_pills = [
-            f'<span class="cov-sub-pill">{sub} ({cnt})</span>'
-            for (cat, sub), cnt in sub_counts.most_common()
-            if cat == label
-        ][:2]
+            f'<span class="cov-sub-pill">{sub} · {cnt}</span>'
+            for sub, cnt in stream.top_subgroups
+        ]
         rows.append(
-            f'<button type="button" class="coverage-row" data-stream="{key}" data-jump-stream="{label}">'
+            f'<button type="button" class="coverage-row" data-stream="{stream.key}" data-jump-stream="{stream.label}">'
             f'<span class="cov-visual" aria-hidden="true">'
-            f'<img class="cov-bin-img" src="{STREAM_IMAGES[label]}" alt="" width="321" height="520" loading="lazy">'
-            f'<span class="cov-sticker">{STREAM_STICKERS[label]}</span>'
+            f'<img class="cov-bin-img" src="{stream.image}" alt="" width="321" height="520" loading="lazy">'
+            f'<span class="cov-sticker">{STREAM_STICKERS[stream.label]}</span>'
             f'</span>'
             f'<span class="cov-body">'
             f'<span class="cov-top">'
-            f'<span class="coverage-name">{label}</span>'
-            f'<span class="cov-nums"><b>{count} items</b><span class="coverage-share">{pct}%</span></span>'
+            f'<span class="coverage-name">{stream.label}</span>'
+            f'<span class="cov-nums"><b>{stream.count} items</b><span class="coverage-share">{stream.share_pct}%</span></span>'
             f'</span>'
-            f'<span class="coverage-detail">{detail}</span>'
-            f'<span class="coverage-meter" aria-hidden="true"><i style="width:{pct}%"></i></span>'
+            f'<span class="coverage-detail">{stream.detail}</span>'
+            f'<span class="coverage-meter" aria-hidden="true"><i style="width:{stream.share_pct}%"></i></span>'
             f'<span class="cov-foot">'
             f'<span class="cov-sub-row">{"".join(sub_pills)}</span>'
             f'<span class="coverage-link" aria-hidden="true">Explore ↘</span>'
@@ -233,54 +138,60 @@ def hero_stats_html():
             f'</button>'
         )
 
-    ordered_subs = []
-    max_sub = max(sub_counts.values(), default=1)
-    for label, key, _ in STREAM_META:
-        group_items = [
-            (sub, cnt)
-            for (cat, sub), cnt in sub_counts.items()
-            if cat == label
-        ]
-        group_items.sort(key=lambda pair: (-pair[1], pair[0]))
-        for sub, cnt in group_items:
-            ratio = cnt / max_sub if max_sub else 0
-            heat = 4 if ratio >= 0.72 else (3 if ratio >= 0.45 else (2 if ratio >= 0.22 else 1))
-            sub_pct = round(100 * cnt / total) if total else 0
-            ordered_subs.append(
-                f'<div class="heat-cell" data-stream="{key}" data-heat="{heat}">'
-                f'<span class="heat-stream">{label}</span>'
-                f'<strong class="heat-title">{sub}</strong>'
-                f'<span class="heat-meta"><b>{cnt}</b> rules · {sub_pct}%</span>'
-                f'</div>'
-            )
+    matrix_rows = []
+    for row in analytics.matrix_rows:
+        matrix_rows.append(
+            f'<div class="matrix-row" data-stream="{row.stream_key}">'
+            f'<div class="matrix-name"><span class="matrix-bar" aria-hidden="true"></span>'
+            f'<div><strong>{row.subgroup}</strong><small>{row.stream}</small></div></div>'
+            f'<span class="m-cell" data-heat="{row.rule_heat}">{row.rule_count}</span>'
+            f'<span class="m-cell" data-heat="{row.share_heat}">{row.share_pct}%</span>'
+            f'<span class="m-cell" data-heat="{row.alias_heat}">{row.alias_count}</span>'
+            f'<span class="m-cell" data-heat="{row.hindi_heat}">{row.hindi_count}</span>'
+            f'</div>'
+        )
 
-    radar_svg = _coverage_radar_svg(sub_counts)
+    radar_svg = render_radar_svg(analytics)
 
     return (
         '<div class="coverage-head"><div>'
         '<span class="coverage-eyebrow">Ward 48 · Rule Distribution</span>'
         '<h2>Ward 48 catalog coverage</h2>'
-        '<p>Click any bin card to inspect its 3D model, or review how all 169 verified rules span household waste subgroups.</p></div>'
-        f'<div class="coverage-total"><strong>{total}</strong><span>verified<br>items</span></div></div>'
+        '<p>Click any bin below to inspect its 3D model, or explore how all 169 verified rules and '
+        f'{analytics.total_aliases:,} multilingual search terms span household waste subgroups.</p></div>'
+        f'<div class="coverage-total"><strong>{analytics.total_rules}</strong>'
+        f'<span>verified items<small>{analytics.total_hindi_aliases} Hindi terms</small></span></div></div>'
         f'<div class="coverage-list">{"".join(rows)}</div>'
         '<div class="coverage-viz-grid">'
-        '<article class="viz-card radar-card">'
-        '<div class="viz-head"><div><h3>Subgroup balance radar</h3>'
-        '<p>Verified rules across 8 core household clusters.</p></div>'
-        '<span class="viz-tag">8 clusters</span></div>'
+        '<div class="viz-panel radar-panel">'
+        '<div class="viz-head"><div><h3>Subgroup balance &amp; search depth</h3>'
+        '<p>Comparing verified rule counts against English, Hindi and Hinglish search aliases.</p></div>'
+        '<div class="radar-legend" aria-hidden="true">'
+        '<span><i class="leg-rule"></i>Verified rules</span>'
+        '<span><i class="leg-alias"></i>Search aliases</span>'
+        '</div></div>'
         f'{radar_svg}'
-        '</article>'
-        '<article class="viz-card heatmap-card">'
-        '<div class="viz-head"><div><h3>Category × subgroup density heatmap</h3>'
-        '<p>Deeper tint indicates more verified rules in that subgroup.</p></div>'
+        '</div>'
+        '<div class="viz-panel matrix-panel">'
+        '<div class="viz-head"><div><h3>Subgroup readiness matrix</h3>'
+        '<p>Four live metrics per subgroup across all 11 Ward 48 waste clusters.</p></div>'
         '<div class="heat-legend" aria-hidden="true"><span>Low</span>'
         '<i data-heat="1"></i><i data-heat="2"></i><i data-heat="3"></i><i data-heat="4"></i>'
         '<span>High</span></div></div>'
-        f'<div class="heatmap-grid">{"".join(ordered_subs)}</div>'
-        '</article>'
+        '<div class="heatmap-grid matrix-table" role="table" aria-label="Ward 48 subgroup coverage matrix">'
+        '<div class="matrix-head" role="row">'
+        '<span role="columnheader">Subgroup</span>'
+        '<span role="columnheader">Rules</span>'
+        '<span role="columnheader">Share</span>'
+        '<span role="columnheader">Aliases</span>'
+        '<span role="columnheader">Hindi</span>'
         '</div>'
-        '<p class="coverage-note">Charts reflect verified rule coverage in Ward 48’s catalog (169 rules). '
-        'They do not measure household waste weight or municipal tonnage.</p>'
+        f'{"".join(matrix_rows)}'
+        '</div>'
+        '</div>'
+        '</div>'
+        '<p class="coverage-note">Charts reflect verified rule and alias coverage in Ward 48’s catalog '
+        '(169 rules). They do not measure household waste weight or municipal tonnage.</p>'
     )
 
 

@@ -419,21 +419,38 @@ function renderPage({ parentElement, data, setStateValue }) {
           }
         })
         if (vanIntro) {
+          const wheels = vanIntro.querySelectorAll(".hero-van-wheel")
+          const vanSvg = vanIntro.querySelector("svg")
           introTl.fromTo(
             vanIntro,
             { xPercent: 108, opacity: 0 },
-            { xPercent: 90, opacity: 1, duration: 0.22, ease: "power2.out" },
+            { xPercent: 86, opacity: 1, duration: 0.24, ease: "power2.out" },
             0
           )
           introTl.to(
             vanIntro,
-            { xPercent: -118, duration: 1.75, ease: "power1.inOut" },
+            { xPercent: -118, duration: 1.85, ease: "power1.inOut" },
             0.16
           )
-          introTl.to(vanIntro, { opacity: 0, duration: 0.24, ease: "power2.in" }, 1.68)
+          if (wheels.length) {
+            introTl.fromTo(
+              wheels,
+              { rotation: 0, transformOrigin: "50% 50%" },
+              { rotation: -720, duration: 1.88, ease: "none" },
+              0.14
+            )
+          }
+          if (vanSvg) {
+            introTl.to(
+              vanSvg,
+              { y: -3, duration: 0.14, repeat: 11, yoyo: true, ease: "sine.inOut" },
+              0.16
+            )
+          }
+          introTl.to(vanIntro, { opacity: 0, duration: 0.26, ease: "power2.in" }, 1.76)
         }
         // Drop bins sequentially from right to left as the van passes: 3 -> 2 -> 1 -> 0
-        const dropTimes = [1.46, 1.12, 0.78, 0.44]
+        const dropTimes = [1.54, 1.18, 0.82, 0.46]
         ;[3, 2, 1, 0].forEach(idx => {
           const at = dropTimes[idx]
           const lbl = binTiles[idx].querySelector("span")
