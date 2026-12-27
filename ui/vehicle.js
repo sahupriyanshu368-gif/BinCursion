@@ -22,10 +22,17 @@ function buildBhopalVan({ T, scene, tools }) {
   function label(parent, text, x, y, z, width, height, color) {
     return print(parent, width,height,x,y,z, (ctx,w,h) => {
       ctx.fillStyle = color
-      ctx.font = 'bold ' + Math.round(h*.76) + 'px "Nirmala UI", "Noto Sans Devanagari", sans-serif'
+      const family = 'VanMukta, "Nirmala UI", "Noto Sans Devanagari", sans-serif'
+      ctx.font = "700 100px " + family
+      const sample = ctx.measureText(text)
+      const scale = Math.min(.96*w/sample.width, .88*h/(sample.actualBoundingBoxAscent + sample.actualBoundingBoxDescent))
+      ctx.font = "700 " + Math.floor(100*scale) + "px " + family
       ctx.textAlign = "center"
-      ctx.textBaseline = "middle"
-      ctx.fillText(text,w/2,h*.57,w*.98)
+      const bounds = ctx.measureText(text)
+      const y = (h + bounds.actualBoundingBoxAscent - bounds.actualBoundingBoxDescent)/2
+      ctx.shadowColor = "rgba(15,25,30,.22)"
+      ctx.shadowOffsetY = 1.5
+      ctx.fillText(text,w/2,y)
     })
   }
   function tag(root, bay, side) {
@@ -182,7 +189,7 @@ function buildBhopalVan({ T, scene, tools }) {
     box(door,bumper,.214,.071,.35,3.539,2.764,side*.146,.022)
     box(door,trim,.16,.457,.294,3.556,2.963,side*.333,.075)
     box(door,steel,.056,.373,.222,3.488,2.963,side*.333,.024)
-    label(door,"नगर निगम भोपाल",2.739,2.07,side*.082,1.72,.33,"#2b2c2e").rotation.y = side < 0 ? Math.PI : 0
+    label(door,"नगर निगम भोपाल",2.739,2.07,side*.082,1.89,.37,"#2b2c2e").rotation.y = side < 0 ? Math.PI : 0
     hinge(pivot,"Cab",side,"y",0,side*1.05)
   }
 
@@ -220,7 +227,7 @@ function buildBhopalVan({ T, scene, tools }) {
         box(body,paint,.09,1.17,.135,1.281*edge,2.65,1.539,.015)
         box(body,"#ffe36b",.076,.272,.021,1.28*edge,2.285,1.611)
       }
-      label(body,caption,0,2.72,1.544,1.97,.478,"#fffde6")
+      label(body,caption,0,2.72,1.544,2.09,.53,"#fffde6")
       tag(body,bay,side)
       const lid = group(flank,0,4.023,.096)
       box(lid,paint,2.5,.077,1.636,0,0,.82,.028)
@@ -249,7 +256,7 @@ function buildBhopalVan({ T, scene, tools }) {
   return {van,hinges}
 }
 
-function setupVehicle(page) {
+async function setupVehicle(page) {
   const section = page.querySelector("#collection-van")
   const stage = section.querySelector(".van-stage")
   const canvas = stage.querySelector("canvas")
@@ -287,6 +294,18 @@ function setupVehicle(page) {
       draw?.()
     }
   }
+  // Canvas labels are baked into the model, so resolve the Devanagari font before drawing.
+  const signal = page.closest(".shell").listeners.signal
+  try {
+    const face = new FontFace("VanMukta", "url(/app/static/fonts/mukta-devanagari-700.woff2)", {weight:"700"})
+    await face.load()
+    if (signal.aborted) return
+    document.fonts.add(face)
+    signal.addEventListener("abort", () => document.fonts.delete(face), {once:true})
+  } catch {
+    // The system Devanagari face remains available when local font loading is blocked.
+  }
+  if (signal.aborted) return
   modelScene(canvas,11.7,6.24, context => {
     const {T, camera} = context
     const {van,hinges} = buildBhopalVan(context)

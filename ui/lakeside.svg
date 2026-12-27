@@ -1,0 +1,79 @@
+<svg class="van-lake" viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice"
+     xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="lake-water" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#b2d5d2"/>
+      <stop offset="1" stop-color="#dce8dd"/>
+    </linearGradient>
+    <linearGradient id="lake-bank" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#b3bc9e"/>
+      <stop offset="1" stop-color="#f8f4eb" stop-opacity="0"/>
+    </linearGradient>
+    <g id="lake-dome">
+      <path d="M-19 0v-9c-4-16 9-19 19-28 10 9 23 12 19 28v9Z" fill="#eee4d4"/>
+      <path d="M0-37q20 24 6 37h13v-9C23-25 10-28 0-37Z" fill="#d3c9ba"/>
+      <path d="M0-36v-9M-19-5h38" stroke="#ac9586" stroke-width="2"/>
+    </g>
+    <g id="lake-minaret">
+      <path d="M-8 0l3-76H5L8 0Z" fill="#ba8876"/>
+      <path d="M0-76h5L8 0H0Z" fill="#9d7467"/>
+      <path d="M-9-23H9M-8-48H8M-7-69H7" stroke="#e3c0a4" stroke-width="4"/>
+      <path d="M-6-78q-1-8 6-12 7 4 6 12Z" fill="#987868"/>
+      <path d="M0-89v-7" stroke="#846f62" stroke-width="1.5"/>
+    </g>
+    <g id="lake-tree">
+      <path d="M-2 0v-15l-6-6m8 12 8-9" fill="none" stroke="#656b51" stroke-width="2"/>
+      <path d="M-18-24q0-10 8-10 3-11 12-8 8-4 13 9 11 7 2 15-3 8-13 3-6 7-16 1-8 0-6-10Z" fill="currentColor"/>
+    </g>
+    <g id="lake-boat">
+      <path d="M0 0h40l-6 5H9Z" fill="#8c6254"/>
+      <path d="M19-3v-39" stroke="#6e766c" stroke-width="1.8"/>
+      <path d="M16-39v35H0Z" fill="#fffaf0"/>
+      <path d="M22-33v30h14Z" fill="#e6a566"/>
+      <path d="M4 9h34m-29 4h17" stroke="#90b4ad" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <circle cx="1218" cy="92" r="49" fill="#f7d8a0"/>
+  <g stroke="#8f9c93" stroke-width="2" fill="none" stroke-linecap="round">
+    <path d="M241 73q7-1 11 5 3-7 12-8M273 59q6 0 8 4 2-6 8-6M1086 87q6 0 9 4 3-6 10-7"/>
+  </g>
+  <path d="M0 135Q84 77 192 127T417 100L770 143Q974 77 1096 126T1333 92Q1408 63 1440 76V236H0Z" fill="#d2dfd6"/>
+  <path d="M0 173q173-52 279-20t210-8l423 25q128-77 243-26t285-31V224H0Z" fill="#b5cabe"/>
+  <g fill="#d7bf9e">
+    <path d="M0 175h40v-13h36v24h68v-10h99v-17h41v-14h37v27h59v44H0Z"/>
+    <path d="M1089 205v-54h58v14h46v-18h48v17h125v-24h27v27h47v48Z"/>
+  </g>
+  <g transform="translate(156 197)">
+    <use href="#lake-minaret" x="-71"/>
+    <use href="#lake-minaret" x="71"/>
+    <use href="#lake-dome" transform="translate(-42 -31) scale(.83)"/>
+    <use href="#lake-dome" transform="translate(42 -31) scale(.83)"/>
+    <use href="#lake-dome" transform="translate(0 -40) scale(1.18)"/>
+    <path d="M-65 0v-34h43v-10h44v10h43V0Z" fill="#cc9885"/>
+    <path d="M-11 0v-21q0-9 11-14 11 5 11 14V0M-49 0v-14q0-6 7-10 7 4 7 10V0M35 0v-14q0-6 7-10 7 4 7 10V0" fill="#9a7465"/>
+  </g>
+  <g transform="translate(1276 196)">
+    <path d="M-101 0v-22h56v-21h41v-13h37v20h49v12h31V0Z" fill="#ecd2ad"/>
+    <path d="M-101-22h56v-21h41v-13h37v20h49v12h31" fill="none" stroke="#ae7961" stroke-width="5"/>
+    <path d="M-32-32h19v9h-19Zm39-13h14v9H7Zm17 22h44v9H24Z" fill="#a98e77"/>
+  </g>
+  <g color="#86a38d">
+    <use href="#lake-tree" x="34" y="202"/>
+    <use href="#lake-tree" transform="translate(65 210) scale(1.64)"/>
+    <use href="#lake-tree" x="236" y="206"/>
+    <use href="#lake-tree" x="269" y="201"/>
+    <use href="#lake-tree" transform="translate(310 204) scale(1.52)"/>
+    <use href="#lake-tree" transform="translate(1154 204) scale(1.7)"/>
+    <use href="#lake-tree" x="1184" y="201"/>
+    <use href="#lake-tree" x="1358" y="202"/>
+    <use href="#lake-tree" transform="translate(1412 202) scale(1.9)"/>
+  </g>
+  <path d="M0 200q70-19 124-7t98-1q70-14 149 9l641-8q107-22 176 1t162-8q29-5 90 4v33H0Z" fill="#829e89"/>
+  <path d="M0 211h1440v83H0z" fill="url(#lake-water)"/>
+  <g stroke="#eef4e9" stroke-width="2" stroke-linecap="round">
+    <path d="M26 231h73m22-7h215M10 265h165m123-8h91M1120 232h132m26 13h155m-346 17h131m35 13h76"/>
+  </g>
+  <use href="#lake-boat" x="238" y="248"/>
+  <use href="#lake-boat" transform="translate(1194 255) scale(1.16)"/>
+  <path d="M0 275q230 7 395-5h713q209 12 332 2v68H0Z" fill="url(#lake-bank)"/>
+</svg>

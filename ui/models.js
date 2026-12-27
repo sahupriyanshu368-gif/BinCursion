@@ -113,7 +113,56 @@ function workshop(T) {
     })
     shade.rotation.x = -Math.PI/2
   }
-  return {group,part,box,cylinder,print,shadow}
+  // Sweep rounded rectangles up the outside, over the rim and down the inner wall.
+  // The hollow shell shares one geometry across the four paint colours.
+  function shell(parent, paint) {
+    if (!shapes.has("wheelie-bin")) {
+      // Each section gives height, half width, corner radius and relative light.
+      const rings = [
+        [.13,.544,.084,.36], [.142,.582,.09,.48], [.185,.605,.1,.74],
+        [.33,.614,.1,.88], [1.26,.670,.11,1], [1.82,.704,.115,.94],
+        [1.927,.71,.117,.67], [1.94,.715,.118,.58], [1.946,.75,.12,.66],
+        [1.96,.764,.12,.94], [2.054,.764,.12,1], [2.08,.746,.117,1.08],
+        [2.082,.69,.104,1.04], [2.063,.669,.105,.75], [1.93,.66,.107,.41],
+        [1.56,.638,.104,.19], [.265,.56,.085,.07], [.22,.535,.075,.055]
+      ]
+      const points = [], tint = [], triangles = []
+      const steps = 7
+      const stride = 4 * (steps + 1)
+      for (const [y,w,r,light] of rings) {
+        for (let corner=0; corner<4; corner++) {
+          const cx = (corner === 0 || corner === 3 ? 1 : -1) * (w-r)
+          const cz = (corner < 2 ? 1 : -1) * (w-.04-r)
+          for (let j=0; j<=steps; j++) {
+            const angle = (corner + j/steps) * Math.PI/2
+            points.push(cx + r*Math.cos(angle), y, cz + r*Math.sin(angle))
+            tint.push(light, light, light)
+          }
+        }
+      }
+      for (let ring=0; ring<rings.length-1; ring++) {
+        for (let i=0; i<stride; i++) {
+          const a = ring*stride+i, b = ring*stride+(i+1)%stride
+          triangles.push(a,a+stride,b, b,a+stride,b+stride)
+        }
+      }
+      const end = (rings.length-1)*stride
+      for (let i=1; i<stride-1; i++) {
+        triangles.push(0,i,i+1, end,end+i+1,end+i)
+      }
+      const geo = new T.BufferGeometry()
+      geo.setAttribute("position",new T.Float32BufferAttribute(points,3))
+      geo.setAttribute("color",new T.Float32BufferAttribute(tint,3))
+      geo.setIndex(triangles)
+      geo.computeVertexNormals()
+      shapes.set("wheelie-bin",geo)
+    }
+    const plastic = new T.MeshPhongMaterial({
+      color: paint, vertexColors:true, specular:0x252525, shininess:35
+    })
+    return part(parent,shapes.get("wheelie-bin"),plastic,0,0,0)
+  }
+  return {group,part,box,cylinder,print,shadow,shell}
 }
 
 function buildBin(tools, parent, stream) {
@@ -124,24 +173,22 @@ function buildBin(tools, parent, stream) {
   const body = group(root)
   shadow(root,2.23,2.25,0,-.04)
   shadow(root,1.9,1.7)
-  // Recess the inside below the rim so it remains visible when turned.
-  box(body,paint,1.35,1.42,1.28,0,.84,0,.08,.126)
-  box(body,"#151b21",1.33,.04,1.26,0,1.55,0,.02)
+  tools.shell(body,paint)
+  // Reinforced back and upper hand grip.
   for (const side of [-1,1]) {
-    box(body,paint,1.42,.56,.077,0,1.79,side*.613,.034,.047).rotation.x = .06*side
-    box(body,paint,.08,.56,1.23,side*.65,1.79,0,.035).rotation.z = -.065*side
-    box(body,paint,1.52,.13,.12,0,2.02,side*.66,.04)
-    box(body,paint,.12,.13,1.37,side*.70,2.02,0,.04)
+    box(body,paint,.069,1.39,.066,side*.45,1.17,-.629,.03).rotation.x = -.06
+    box(body,paint,.086,.11,.219,side*.476,1.85,-.744,.033)
   }
+  cylinder(body,paint,.055,1.006,0,1.85,-.826,"x")
   // The printed emblem follows the slope of the front panel.
-  print(body,.65,.65,0,1.18,.634, ctx => {
+  print(body,.69,.69,0,1.14,.628, ctx => {
     ctx.fillStyle = "#fff"
     ctx.textAlign = "center"
     ctx.textBaseline = "middle"
     ctx.font = '460px "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif'
     ctx.fillText("♻︎",256,255)
   }).rotation.x = .059
-  box(body,paint,1.24,.16,1.18,0,.17,0,.06)
+  box(body,paint,1.232,.119,1.15,0,.156,0,.055)
   box(body,rubber,.54,.09,.22,0,.15,.63,.03)
   for (let i=-2; i<=2; i++) box(body,"#505156",.025,.018,.14,i*.085,.2,.65)
   cylinder(body,rubber,.06,1.4,0,.22,-.5,"x")
@@ -149,7 +196,9 @@ function buildBin(tools, parent, stream) {
   for (const s of [-1,1]) {
     cylinder(body,rubber,.23,.15,s*.68,.23,-.5,"x")
     cylinder(body,"#494b51",.14,.16,s*.68,.23,-.5,"x")
-    cylinder(body,rubber,.076,.17,s*.68,.23,-.5,"x")
+    cylinder(body,rubber,.094,.17,s*.68,.23,-.5,"x")
+    cylinder(body,"#82878b",.046,.18,s*.68,.23,-.5,"x")
+    shadow(body,.58,.68,s*.68,-.5)
     box(body,paint,.14,.3,.18,s*.54,2,-.65,.034)
     box(body,paint,.05,.35,.085,s*.694,1.82,.37,.02).rotation.z = -.06*s
   }
@@ -157,7 +206,10 @@ function buildBin(tools, parent, stream) {
   box(lid,paint,1.59,.13,1.51,0,.039,.69,.062)
   box(lid,paint,1.39,.07,1.31,0,.099,.69,.035)
   box(lid,paint,.63,.08,.16,0,.024,1.436,.028)
+  box(lid,paint,.51,.06,.051,0,.069,1.49,.024)
+  for (const z of [.235,1.146]) box(lid,paint,1.12,.044,.035,0,-.04,z,.017)
   for (const s of [-1,1]) {
+    box(lid,paint,.038,.041,.95,s*.54,-.04,.69,.017)
     box(lid,paint,.085,.09,1,s*.48,.116,.66,.04)
     cylinder(lid,paint,.095,.24,s*.32,0,0,"x")
   }

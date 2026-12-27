@@ -56,6 +56,7 @@
     <h2 class="scene-heading" id="van-heading">Inside Bhopal’s collection van</h2>
     <p class="van-instructions">Drag to turn the van. Tap a hatch or door to open and close it.</p>
     <div class="van-stage" data-bay="">
+      {{lakeside}}
       <img class="van-still" src="/app/static/bhopal-van.webp" alt="Yellow collection van with blue dry and green wet waste hoppers" loading="lazy">
       <canvas role="img" aria-label="Yellow mini tipper with a green wet waste hopper by the cab and a blue dry waste hopper at the rear"></canvas>
     </div>
@@ -78,43 +79,28 @@
     <p class="van-caution">Modelled on a van in <a href="https://www.bhaskar.com/local/mp/bhopal/news/now-two-answers-will-have-to-be-given-while-giving-garbage-you-will-also-be-able-to-see-the-live-location-of-the-vehicle-129628377.html" target="_blank" rel="noopener noreferrer">Dainik Bhaskar’s photo&nbsp;↗</a>. The exact Ward 48 vehicle and pickup time are unverified.</p>
   </section>
 
-  <!-- Section 3: Compact Radial-Reveal 4-Bin Showcase + Live Composition Graph -->
-  <section class="showcase-band" id="bin-showcase" data-stream="wet" aria-label="Detailed bin guide">
-    <div class="radial-layer" id="radial-layer" aria-hidden="true"></div>
-    <div class="showcase-inner">
-      <div class="showcase-top">
-        <div>
-          <h2>Explore each bin up close</h2>
-          <p>Switch bins for radial spotlighting, sub-category breakdown graphs and direct links to the 3D bin studio.</p>
-        </div>
-        <div class="showcase-tabs" role="tablist" aria-label="Choose a waste bin">
-          <button type="button" class="sc-tab" role="tab" data-sc-bin="Wet" aria-selected="true">Wet</button>
-          <button type="button" class="sc-tab" role="tab" data-sc-bin="Dry" aria-selected="false">Dry</button>
-          <button type="button" class="sc-tab" role="tab" data-sc-bin="Sanitary" aria-selected="false">Sanitary</button>
-          <button type="button" class="sc-tab" role="tab" data-sc-bin="Special care" aria-selected="false">Special care</button>
+  <section class="showcase-band" id="bin-showcase" data-stream="wet" aria-labelledby="sc-heading">
+    <div class="showcase-frame">
+      <div class="sc-info">
+        <h2 id="sc-heading">Explore each bin up close</h2>
+        <h3 id="sc-title" aria-live="polite">Wet waste</h3>
+        <p id="sc-copy"></p>
+        <div id="sc-graph" aria-label="Items by group"></div>
+        <div id="sc-chips" aria-label="Look up an example"></div>
+        <div class="sc-actions">
+          <a id="sc-open-cat" href="/bins?stream=Wet" target="_self">Browse wet waste</a>
+          <a id="sc-source" target="_blank" rel="noopener noreferrer">Official rules ↗</a>
         </div>
       </div>
-
-      <div class="showcase-body">
-        <div class="showcase-visual">
-          <div class="sc-glow" aria-hidden="true"></div>
-          <img id="sc-img" src="/app/static/bins/green.webp" alt="Green bin for wet waste" width="321" height="520" decoding="async">
-          <div class="sc-count" id="sc-count">27 verified Ward 48 items</div>
+      <div class="sc-model">
+        <div class="sc-stage">
+          <canvas aria-hidden="true"></canvas>
+          <button type="button" id="sc-main" aria-label="Toggle lid" aria-pressed="true">
+            <img alt="" src="/app/static/bins/green.webp">
+          </button>
+          <div class="sc-choices" role="group" aria-label="Switch bins"></div>
         </div>
-
-        <div class="showcase-info">
-          <span class="sc-pill" id="sc-pill">Green bin · Wet waste</span>
-          <h3 id="sc-title">Kitchen peels, leftovers and compostable organics</h3>
-          <p id="sc-copy">Drain excess liquid before placing food scraps, fruit peels, tea leaves and wilted flowers into the green bin. Remove plastic wrappers and foil first.</p>
-
-          <div class="sc-graph" id="sc-graph" aria-label="Sub-category breakdown"></div>
-          <div class="sc-chips" id="sc-chips"></div>
-
-          <div class="sc-actions">
-            <a class="sc-open-cat" id="sc-open-cat" href="/bins?stream=Wet" target="_self">Open 3D Wet studio (27) →</a>
-            <a class="sc-source" id="sc-source" href="https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&amp;lang=1&amp;reg=6" target="_blank" rel="noopener noreferrer">Official rules ↗</a>
-          </div>
-        </div>
+        <p class="sc-hint"><span>Scroll to switch bins. </span>Drag to rotate. Tap the lid.</p>
       </div>
     </div>
   </section>

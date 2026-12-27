@@ -1,0 +1,129 @@
+.showcase-band {
+  --step: 0px;
+  --wash: #dbefdd;
+  --paint: #116631;
+  position: relative;
+  background: var(--wash);
+  transition: background-color 240ms ease-out;
+}
+.showcase-band[data-stream=dry] { --wash: #dae9ff; --paint: #174296; }
+.showcase-band[data-stream=sanitary] { --wash: #ffe1dc; --paint: #a6251c; }
+.showcase-band[data-stream=special-care] { --wash: #dce0e7; --paint: #292e3a; }
+.sc-waypoint {
+  position: absolute;
+  left: 0;
+  height: 1px;
+  scroll-margin-top: var(--nav);
+  pointer-events: none;
+}
+.showcase-frame {
+  min-height: var(--screen);
+  padding: clamp(24px,4vh,64px) var(--gutter);
+  display: grid;
+  grid-template-columns: 48% 48%;
+  gap: 4%;
+  align-items: center;
+  background: linear-gradient(105deg,#ffffff9c,transparent);
+}
+.sc-pinned::after { content: ""; display: block; height: calc(3 * var(--step)); }
+.sc-pinned { --step: 66svh; }
+.sc-pinned .showcase-frame { position: sticky; top: var(--nav); }
+.sc-info { max-width: 620px; }
+#sc-heading { margin: 0; font: 700 clamp(25px,2.4vw,40px)/1.15 var(--font-hand); }
+#sc-title {
+  margin: 16px 0;
+  font: 900 clamp(44px,5.6vw,100px)/1 var(--font-hero);
+  letter-spacing: -.05em;
+  color: var(--paint);
+}
+#sc-copy { margin: 0; font-size: clamp(17px,1.4vw,22px); max-width: 45ch; }
+#sc-graph { display: grid; gap: 16px; margin-block: clamp(24px,4vh,48px) 16px; }
+#sc-graph div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
+#sc-graph b { font-size: 14px; font-variant-numeric: tabular-nums; }
+#sc-graph i {
+  display: block;
+  grid-column: 1/-1;
+  height: 6px;
+  border-radius: 8px;
+  background: linear-gradient(to right,var(--paint) var(--share),#29211e18 var(--share));
+}
+.sc-actions, #sc-chips { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; }
+#sc-chips button, #sc-source {
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  text-align: left;
+}
+.sc-actions { margin-top: 16px; }
+#sc-open-cat {
+  padding: 12px 20px;
+  color: white;
+  background: var(--paint);
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 700;
+}
+#sc-open-cat:hover { background: #211c19; }
+.sc-model { min-width: 0; text-align: center; }
+.sc-stage {
+  width: min(100%, 54svh, 650px);
+  margin: auto;
+  aspect-ratio: 5.4/7;
+  position: relative;
+}
+.sc-stage canvas, .sc-stage button, .sc-choices { position: absolute; }
+.sc-stage canvas { inset: 0; width: 100%; height: 100%; }
+.sc-stage img { height: 88%; width: auto; pointer-events: none; }
+.sc-stage.webgl-ready img { visibility: hidden; }
+#sc-main { inset: 0 16% 31%; touch-action: pan-y; cursor: grab; padding: 0; }
+#sc-main:active { cursor: grabbing; }
+#sc-main:disabled { cursor: default; }
+.sc-choices { inset: 74% 0 0; display: flex; }
+.sc-choices button {
+  position: relative;
+  width: 33.3333%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+}
+.sc-choices img { height: 65%; }
+.sc-choices span { font-size: 15px; font-weight: 700; translate: 0 60%; }
+.sc-choices button:hover span { text-decoration: underline; text-underline-offset: 4px; }
+.showcase-band:not(.sc-pinned) .sc-hint span { display: none; }
+.sc-hint { margin: 32px 0 0; font-size: 14px; }
+@media(max-width: 800px) {
+  .showcase-frame {
+    grid-template-columns: 100%;
+    align-content: center;
+    justify-items: center;
+    gap: 12px;
+    padding-block: 24px;
+  }
+  .sc-model { grid-row: 1; width: 100%; }
+  .sc-stage { width: min(100%,26svh); }
+  .sc-choices { inset-inline: -14%; }
+  .sc-choices span { font-size: 13px; white-space: nowrap; }
+  .sc-hint { margin-top: 18px; font-size: 13px; }
+  #sc-heading { font-size: 22px; }
+  #sc-chips button:nth-child(n+2) { display: none; }
+  #sc-graph b { font-size: 13px; }
+  .sc-choices { min-height: 44px; }
+  #sc-title { font-size: 36px; margin: 4px 0 8px; }
+  #sc-copy { font-size: 15px; }
+  #sc-graph { gap: 8px; margin-block: 12px 4px; }
+  #sc-graph div { gap: 2px; font-size: 14px; }
+  #sc-graph i { height: 4px; }
+  .sc-actions { margin-top: 4px; gap: 8px; }
+  #sc-open-cat, #sc-source, #sc-chips button { font-size: 14px; }
+  #sc-open-cat { padding: 12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .showcase-band { transition: none; }
+}

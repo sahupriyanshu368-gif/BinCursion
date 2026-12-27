@@ -149,11 +149,12 @@ def screen(name):
         context = asset("ward.html")
         body = (
             body.replace("{{hero_stats}}", hero_stats_html())
+            .replace("{{lakeside}}", asset("lakeside.svg"))
             .replace("{{catalog_json}}", catalog_payload_json())
             .replace("{{civic_json}}", civic_payload_json())
         )
-        css_files.extend(["vehicle.css", "sections.css"])
-        js_files.extend(["vehicle.js", "sections.js"])
+        css_files.extend(["vehicle.css", "showcase.css", "sections.css"])
+        js_files.extend(["vehicle.js", "showcase.js", "sections.js"])
     elif name == "bins":
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{catalog_json}}", catalog_payload_json())
