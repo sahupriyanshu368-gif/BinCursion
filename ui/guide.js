@@ -102,18 +102,30 @@ function renderPage({ parentElement, data, setStateValue }) {
     else input.focus()
   }
 
-  function unknown() {
+  function unknown(reason) {
     setActiveBin("Unknown")
     const card = make("div", undefined, "result-card")
     card.dataset.stream = "unknown"
     const row = make("div", undefined, "stream-row", card)
     make("span", "Unknown", "stream-badge", row)
     make("p", "Rule could not be verified", "result-item", card)
-    make("p", "Try a more specific item name or check with your local waste collector before disposing.", "guidance-note", card)
+    make("p", reason || "Try a more specific item name or check with your local waste collector before disposing.", "guidance-note", card)
     const handover = make("div", undefined, "handover-note", card)
     make("strong", "Local handover", undefined, handover)
     handover.append("Ward 48 handover point and pickup time are unverified.")
     action("Search again", () => { clear(); search("") }, "reset-btn", card)
+  }
+
+  function askCondition(prompt) {
+    setActiveBin("")
+    const card = make("div", undefined, "clarify-card condition-check")
+    make("h2", prompt.question, undefined, card)
+    const choices = make("div", undefined, "clarify-actions", card)
+    for (const [answer, label] of [["yes", prompt.yes], ["no", prompt.no], ["unsure", "I’m not sure"]]) {
+      action(label, () => send({
+        answer, id: prompt.id, confirmed: answer === "yes"
+      }), "option", choices).dataset.answer = answer
+    }
   }
 
   function clarify(match) {
@@ -211,7 +223,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       search(input.value)
     }
     const quick = find(".quick")
-    for (const name of ["Banana peel", "Newspaper", "Sanitary pad", "Battery"]) {
+    for (const name of ["Banana peel", "Pizza box", "Sanitary pad", "Battery"]) {
       const button = document.createElement("button")
       button.type = "button"
       button.textContent = name
@@ -250,7 +262,8 @@ function renderPage({ parentElement, data, setStateValue }) {
     }
     action("Search again", () => { clear(); search("") }, "reset-btn", card)
   } else if (state.query.trim()) {
-    if (!data.matches.length) unknown()
+    if (data.prompt) askCondition(data.prompt)
+    else if (!data.matches.length) unknown(data.reason)
     else {
       setActiveBin("")
       make("h2", "Choose your item", "result-heading")

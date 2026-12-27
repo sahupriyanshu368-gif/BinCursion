@@ -13,8 +13,6 @@ function renderPage({ parentElement }) {
   const competitors = civic.competitors || []
 
   const modeBtns = Array.from(root.querySelectorAll("[data-mode]"))
-  const guidesPanel = find("#art-guides-panel")
-  const auditPanel = find("#art-audit-panel")
   const filtersWrap = find("#art-filters")
   const listWrap = find("#art-list")
   const readerWrap = find("#art-reader")
@@ -102,21 +100,56 @@ function renderPage({ parentElement }) {
   }
   renderList()
 
-  /* Render 11-Site Audit & Live Safety Scorecard */
-  if (scoreWrap) {
-    const kpis = [
-      { val: `${evalData.canonical_hits ?? 60}/${evalData.catalog_total ?? 60}`, lbl: "Canonical Ward 48 rules matched" },
-      { val: `${evalData.robustness_passed ?? 12}/${evalData.robustness_total ?? 12}`, lbl: "Typo, Hindi & safety checks passed" },
-      { val: String(evalData.unsafe_guesses ?? 0), lbl: "Unsafe disposal recommendations" },
-      { val: String(competitors.length), lbl: "Global & Indian waste sites audited" }
+  const report = evalData.scenarios
+  const summary = find("#scenario-summary")
+  if (report) {
+    const groups = report.groups.filter(row => row.stream !== "Unknown")
+    const unknown = report.groups.find(row => row.stream === "Unknown")
+    const sum = key => groups.reduce((count, row) => count + row[key], 0)
+    summary.textContent = `Catalog v${report.catalog_version} · ${report.cases} scenarios. Of ${sum("total")} items with a known category, the guide classified ${sum("correct")} correctly and left ${sum("unresolved")} unresolved.`
+    for (const row of groups) {
+      const line = document.createElement("a")
+      line.href = "/bins?stream=" + encodeURIComponent(row.stream)
+      line.target = "_self"
+      line.className = "scenario-line"
+      line.dataset.stream = row.stream
+      const label = document.createElement("span")
+      label.textContent = row.stream
+      const bar = document.createElement("i")
+      bar.setAttribute("aria-hidden", "true")
+      bar.style.setProperty("--fraction", (100 * row.correct / row.total) + "%")
+      const count = document.createElement("b")
+      count.textContent = `${row.correct} of ${row.total} correct`
+      line.append(label, bar, count)
+      find("#scenario-streams").append(line)
+    }
+    find("#scenario-unknown").textContent =
+      `${unknown.correct} of ${unknown.total} unsupported cases stayed Unknown. ${sum("wrong_stream")} incorrect categories. ${unknown.unsafe_guess} guesses on Unknown cases.`
+    find("#scenario-checks").textContent =
+      `${report.missing_sources} answers without sources. ${report.unsupported_directions} unsupported handover claims. ${report.unexpected_suggestions} unexpected suggestions on Unknown cases.`
+  } else {
+    summary.textContent = "No saved scenario report is available for this catalog version."
+    find("#scenario-method").hidden = true
+  }
+
+  if (scoreWrap && Number.isInteger(evalData.catalog_total)) {
+    const checks = [
+      [`${evalData.canonical_hits}/${evalData.catalog_total}`, "Catalog entries found in suggestions"],
+      [`${evalData.robustness_passed}/${evalData.robustness_total}`, "Spelling, language and fallback checks passed"],
+      [evalData.unsafe_guesses, "Unexpected matches in fallback checks"]
     ]
-    scoreWrap.replaceChildren()
-    for (const k of kpis) {
+    for (const [value, label] of checks) {
       const div = document.createElement("div")
       div.className = "audit-kpi"
-      div.innerHTML = `<strong>${k.val}</strong><span>${k.lbl}</span>`
+      const number = document.createElement("strong")
+      number.textContent = value
+      const description = document.createElement("span")
+      description.textContent = label
+      div.append(number, description)
       scoreWrap.append(div)
     }
+  } else {
+    scoreWrap.textContent = "Current checks unavailable."
   }
 
   if (auditGrid) {
@@ -132,12 +165,32 @@ function renderPage({ parentElement }) {
     }
   }
 
-  for (const btn of modeBtns) {
-    btn.onclick = () => {
-      const mode = btn.dataset.mode
-      for (const b of modeBtns) b.setAttribute("aria-selected", b.dataset.mode === mode ? "true" : "false")
-      if (guidesPanel) guidesPanel.hidden = mode !== "guides"
-      if (auditPanel) auditPanel.hidden = mode !== "audit"
+  function selectMode(active) {
+    for (const btn of modeBtns) {
+      const selected = btn === active
+      const panel = find("#art-" + btn.dataset.mode + "-panel")
+      btn.setAttribute("aria-selected", String(selected))
+      btn.tabIndex = selected ? 0 : -1
+      panel.hidden = !selected
     }
   }
+  modeBtns.forEach((btn, index) => {
+    const panel = find("#art-" + btn.dataset.mode + "-panel")
+    btn.id = "tab-" + btn.dataset.mode
+    btn.setAttribute("aria-controls", panel.id)
+    panel.setAttribute("role", "tabpanel")
+    panel.setAttribute("aria-labelledby", btn.id)
+    btn.onclick = () => selectMode(btn)
+    btn.onkeydown = event => {
+      const last = modeBtns.length - 1
+      const keys = {ArrowLeft:index ? index-1 : last, ArrowRight:index === last ? 0 : index+1, Home:0, End:last}
+      if (!Object.hasOwn(keys, event.key)) return
+      event.preventDefault()
+      const next = modeBtns[keys[event.key]]
+      selectMode(next)
+      next.focus()
+    }
+  })
+  const requested = new URLSearchParams(location.search).get("view")
+  selectMode(modeBtns.find(btn => btn.dataset.mode === requested) || modeBtns[0])
 }

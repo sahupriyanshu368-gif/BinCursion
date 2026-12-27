@@ -33,7 +33,7 @@ A verified category and a local collection arrangement answer different question
 | [Map](http://localhost:3016/map) | Explore Bhopal and check which areas have local guidance. Only Ward 48 has an active catalog. |
 | [Rankings](http://localhost:3016/rankings) | Compare saved cleanliness rankings for 2023, 2024–25 and 2025–26. |
 | [Schemes](http://localhost:3016/schemes) | Read about four initiatives or submit a report as a resident or sanitation worker. |
-| [Articles](http://localhost:3016/articles) | Read six guides, compare 11 platforms and inspect the catalog audit. |
+| [Articles](http://localhost:3016/articles) | Read six guides, compare 11 platforms and open the [Ward 48 search audit](http://localhost:3016/articles?view=checks). |
 | [Components](http://localhost:3016/component) | Inspect the interface components, type and colours used across the app. |
 
 ### Interactive guide
@@ -74,6 +74,7 @@ Open [BinCursion](http://localhost:3016/) in your browser. On macOS or Linux, us
 3. Choose **Yes, show guidance**. Check the **Special care** result and open the two official references.
 4. Choose **Search again** and try `खिचड़ी` or `chai patti`. Confirm the description to see the wet waste result.
 5. Search for `battery charger`. The guide should show **Unknown**. It should never classify a charger as a battery.
+6. Select **Pizza box**. Confirm that the box is clean, dry, uncoated and free of oil or food to see **Dry**. Try again and choose **I’m not sure**. The result stays **Unknown**. The same check for a specific item type is available for `bulb` and `glass bottle`.
 
 ## Local testing
 
@@ -93,6 +94,7 @@ Run the browser checks with the local app still running. Chromium needs access t
 .\.venv\Scripts\python.exe tests/browser/guide_flow.py
 .\.venv\Scripts\python.exe tests/browser/vehicle_flow.py
 .\.venv\Scripts\python.exe tests/browser/showcase_flow.py
+.\.venv\Scripts\python.exe tests/browser/conditions_flow.py
 ```
 
 ### What the tests cover
@@ -102,6 +104,7 @@ Run the browser checks with the local app still running. Chromium needs access t
 | [Guide](tests/browser/guide_flow.py) | Ward selection, typo correction, confirmation, Unknown, keyboard controls and bin studio |
 | [Vehicle](tests/browser/vehicle_flow.py) | Loading hatches, rotation, touch, keyboard and static preview |
 | [Bin guide](tests/browser/showcase_flow.py) | Forward and reverse scrolling, category links, example search, small screens and reduced motion |
+| [Condition prompts](tests/browser/conditions_flow.py) | Positive, negative and unsure answers, citations, mobile layout and keyboard navigation in the audit |
 | [Catalog audit](bincursion/evaluation.py) | Whether the expected rule appears among the suggestions and whether unsupported queries stay unresolved |
 
 Run the audit independently from the project root.
@@ -110,7 +113,27 @@ Run the audit independently from the project root.
 .\.venv\Scripts\python.exe -c "from bincursion.evaluation import run_ward48_audit; print(run_ward48_audit())"
 ```
 
-On 27 December 2026, **121 automated tests** and all three Chromium walkthroughs passed locally. In the separate catalog audit, the expected rule appeared in the suggestions for **60 of 60** catalog descriptions. All **13** additional checks passed, including five queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
+On 27 December 2026, **147 automated tests** and all four Chromium walkthroughs passed locally. In the separate catalog audit, the expected rule appeared in the suggestions for **60 of 60** catalog descriptions. All **13** additional checks passed, including five queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
+
+### Ward 48 scenario evaluation
+
+The [saved run](evaluation/ward48.json) covers 224 constructed descriptions using catalog version 2. The [offline runner](evaluation/ward48.py) calls the same [lookup](bincursion/lookup.py) as the resident page. It sends only the ward and description, confirms a single exact description match and compares the response with the expected category afterwards.
+
+| Expected category | Cases | Correct category | Unresolved |
+| --- | ---: | ---: | ---: |
+| Wet | 56 | 27 | 29 |
+| Dry | 60 | 20 | 40 |
+| Sanitary | 14 | 6 | 8 |
+| Special care | 39 | 7 | 32 |
+| **Answerable** | **169** | **60** | **109** |
+
+All **55 expected Unknown** cases stayed unresolved. The run recorded zero wrong categories, zero unexpected suggestions for these 55 cases and zero unsupported handover claims. Each of the 60 answers included a source. Coverage was 60 of 169 answerable cases (35.5%). Expanding the catalog requires reviewing the 109 gaps against source material.
+
+The reviewed CSV stays in the local research folder. With access to it, run the following command to compare both the dataset fingerprint and the outcomes with the saved report. Without it, pytest skips the full replay and checks the saved totals and evaluation logic.
+
+```powershell
+.\.venv\Scripts\python.exe -m evaluation.ward48 research/bhopal-waste-case-research.csv
+```
 
 ### 20-case walkthrough
 
@@ -132,8 +155,8 @@ The 26 December pilot returned the expected category in 16 cases and **Unknown**
 
 - Coverage is limited to Ward 48. Collection schedules and item-specific handover locations still need local verification.
 - The interface is in English. Hindi and Hinglish support covers selected search terms. Each description represents a specific condition.
-- The full 224-scenario evaluation is pending. We will track missed matches, incorrect categories, unsafe suggestions and unsupported local directions separately.
-- Residents and sanitation workers can submit reports on the Schemes page. A restricted review interface and condition-specific follow-up questions are still pending. Optional photo identification would suggest an item name for confirmation.
+- The 224-case evaluation measures exact descriptions. More varied household phrasing and real-world sorting outcomes still need field testing.
+- Residents and sanitation workers can submit reports on the Schemes page. A restricted review interface is pending. Optional photo identification would suggest an item name for confirmation.
 - Public deployment and a signed-out mobile check are scheduled for the final phase.
 
 ## Sources

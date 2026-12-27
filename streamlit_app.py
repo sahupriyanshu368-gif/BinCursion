@@ -11,8 +11,8 @@ from bincursion.civic_data import civic_payload
 from bincursion.design_system import design_system_payload
 from bincursion.evaluation import run_ward48_audit
 from bincursion.feedback import feedback_summary, submit_report
-from bincursion.locality import confirm_ward, resolve_locality
-from bincursion.matcher import suggest
+from bincursion.locality import resolve_locality
+from bincursion.lookup import response
 from ui.components import catalog_view
 
 UI = Path(__file__).parent / "ui"
@@ -80,7 +80,13 @@ def civic_payload_json():
 
 
 def eval_payload_json():
-    return json.dumps(asdict(run_ward48_audit()), ensure_ascii=False).replace("</", "<\\/")
+    payload = asdict(run_ward48_audit())
+    snapshot = UI.parent / "evaluation" / "ward48.json"
+    if snapshot.is_file():
+        report = json.loads(snapshot.read_text(encoding="utf-8"))
+        if report["catalog_version"] == catalog_for("48").version:
+            payload["scenarios"] = report
+    return json.dumps(payload)
 
 
 def design_system_payload_json():
@@ -183,23 +189,6 @@ map_view = screen("map")
 schemes_view = screen("schemes")
 articles_view = screen("articles")
 explorer = screen("components")
-
-
-def response(event):
-    if not isinstance(event, dict):
-        return {}
-    ward = event.get("ward")
-    coverage = confirm_ward(ward)
-    result = {"seq": event.get("seq"), "coverage": coverage}
-    if coverage != "confirmed":
-        return result
-    matches = suggest(ward, event.get("query", ""))
-    selected = next((rule for rule in matches if rule.id == event.get("id")), None)
-    if selected and event.get("confirmed") is True:
-        result.update(item=selected.item, category=selected.category, sources=selected.sources)
-    else:
-        result["matches"] = [{"id": rule.id, "item": rule.item} for rule in matches]
-    return result
 
 
 def map_response(event):

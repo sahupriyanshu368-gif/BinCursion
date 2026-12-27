@@ -1,14 +1,14 @@
 <div class="articles-page">
   <section class="art-hero">
     <div class="art-inner">
-      <a class="art-back" href="/" target="_self">← Back to Ward 48 search</a>
-      <span class="art-eyebrow">Resident Field Manual · Evidence &amp; Product Research</span>
-      <h1>FIELD GUIDES &amp; 11-SITE AUDIT</h1>
-      <p>Short practical waste segregation guides backed by SWM Rules 2026 and Battery Rules 2022, paired with our 11-platform gap audit showing what BinCursion solves differently.</p>
+      <span class="art-eyebrow">Bhopal · Ward 48</span>
+      <h1>Household sorting guides</h1>
+      <p>Read the rules for common items, check what the Ward 48 search covers or compare other waste guides.</p>
 
       <div class="art-mode-bar" role="tablist" aria-label="Choose view">
-        <button type="button" class="art-mode-btn" role="tab" data-mode="guides" aria-selected="true">Field Guides (6)</button>
-        <button type="button" class="art-mode-btn" role="tab" data-mode="audit" aria-selected="false">11-Platform Gap Matrix</button>
+        <button type="button" class="art-mode-btn" role="tab" data-mode="guides" aria-selected="true">Guides</button>
+        <button type="button" class="art-mode-btn" role="tab" data-mode="checks" aria-selected="false">Search audit</button>
+        <button type="button" class="art-mode-btn" role="tab" data-mode="audit" aria-selected="false">Compare sites</button>
       </div>
     </div>
   </section>
@@ -24,9 +24,24 @@
         </div>
       </div>
 
-      <!-- Mode 2: 11-Platform Competitor Gap Audit + Live Safety Scorecard -->
-      <div id="art-audit-panel" hidden>
+      <div id="art-checks-panel" hidden>
+        <section class="scenario-report" aria-labelledby="scenario-heading">
+          <h2 id="scenario-heading">Ward 48 search coverage</h2>
+          <p id="scenario-summary"></p>
+          <div id="scenario-streams"></div>
+          <p id="scenario-unknown"></p>
+          <details id="scenario-method">
+            <summary>How we tested the lookup</summary>
+            <p>We entered each complete description in the Ward 48 lookup and confirmed only an exact match. The expected category stayed outside the lookup. We checked sources and local handover separately.</p>
+            <p id="scenario-checks"></p>
+            <p>These are constructed examples. The counts describe the saved test run. They cannot tell us how households sort their waste.</p>
+          </details>
+        </section>
+        <h2 class="live-heading">Current catalog checks</h2>
         <div class="audit-scorecard" id="audit-scorecard"></div>
+      </div>
+
+      <div id="art-audit-panel" hidden>
         <div class="audit-grid" id="audit-grid"></div>
       </div>
     </div>

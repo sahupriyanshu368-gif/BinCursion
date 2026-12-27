@@ -352,6 +352,17 @@
 }
 
 .clarify-actions .option { width: auto; }
+.condition-check .clarify-actions { margin-top: 14px; gap: 8px; }
+.page .condition-check .option {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.condition-check .option:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .condition-check .clarify-actions { flex-direction: column; }
+}
 .clarify-actions .option::after { content: none; }
 
 .result-card {

@@ -1,0 +1,50 @@
+{
+  "dataset_sha256": "880df0e1ccdfaf6dcf46a016283058c786981845f4082b460a2285319660cb2d",
+  "catalog_version": 2,
+  "cases": 224,
+  "groups": [
+    {
+      "stream": "Wet",
+      "total": 56,
+      "correct": 27,
+      "unresolved": 29,
+      "wrong_stream": 0,
+      "unsafe_guess": 0
+    },
+    {
+      "stream": "Dry",
+      "total": 60,
+      "correct": 20,
+      "unresolved": 40,
+      "wrong_stream": 0,
+      "unsafe_guess": 0
+    },
+    {
+      "stream": "Sanitary",
+      "total": 14,
+      "correct": 6,
+      "unresolved": 8,
+      "wrong_stream": 0,
+      "unsafe_guess": 0
+    },
+    {
+      "stream": "Special care",
+      "total": 39,
+      "correct": 7,
+      "unresolved": 32,
+      "wrong_stream": 0,
+      "unsafe_guess": 0
+    },
+    {
+      "stream": "Unknown",
+      "total": 55,
+      "correct": 55,
+      "unresolved": 0,
+      "wrong_stream": 0,
+      "unsafe_guess": 0
+    }
+  ],
+  "missing_sources": 0,
+  "unsupported_directions": 0,
+  "unexpected_suggestions": 0
+}
