@@ -37,7 +37,7 @@ def test_bhopal_wards_keep_handover_unverified_and_mark_ward_48_active():
     assert len(BHOPAL_WARDS) == 6
     active = [w for w in BHOPAL_WARDS if w["status"] == "Active pilot"]
     assert len(active) == 1 and active[0]["ward"] == "48"
-    assert active[0]["rules_verified"] == 60
+    assert active[0]["rules_verified"] == 169
     assert all(w["handover_status"] == "Unverified" for w in BHOPAL_WARDS)
 
 

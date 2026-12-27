@@ -9,7 +9,7 @@ SIDEBAR_SECTIONS: tuple[dict[str, str], ...] = (
     {"id": "ds-surfaces", "num": "04", "label": "Backgrounds & Surfaces", "count": "6"},
     {"id": "ds-cards", "num": "05", "label": "Cards & Sticky Notes", "count": "6"},
     {"id": "ds-controls", "num": "06", "label": "Core UI Controls", "count": "6"},
-    {"id": "ds-inspector", "num": "07", "label": "Sticky-Note Rule Machine", "count": "60"},
+    {"id": "ds-inspector", "num": "07", "label": "Sticky-Note Rule Machine", "count": "169"},
     {"id": "ds-tokens", "num": "08", "label": "Global Token Playground", "count": "18"},
     {"id": "ds-routes", "num": "09", "label": "Application Routes", "count": "7"},
 )
@@ -331,7 +331,7 @@ ROUTE_DIRECTORY: tuple[dict[str, str], ...] = (
         "status": "Public",
         "backend": "streamlit_app.py -> bins_page() + catalog_payload_json()",
         "assets": "ui/bins.{html,css,js} + static/models/*.glb",
-        "summary": "Interactive Three.js WebGL 360-degree GLB studio with live Lid pivot (0 to 75 deg) and 60 dark studio item cards.",
+        "summary": "Interactive Three.js WebGL 360-degree GLB studio with live Lid pivot (0 to 75 deg) and 169 dark studio item cards.",
     },
     {
         "id": "BC-RT-03",

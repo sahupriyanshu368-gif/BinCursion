@@ -57,7 +57,7 @@ def resolve_locality(query: str | None) -> LocalityResolution:
             status="confirmed",
             ward="48",
             label="Ward 48 · Arera Colony",
-            message="Active pilot ward covered with 60 verified rules. Exact local handover points remain unverified.",
+            message="Active pilot ward covered with 169 verified rules. Exact local handover points remain unverified.",
         )
 
     # Explicit Ward 51 (Shahpura A/B Sector, Manisha Market)

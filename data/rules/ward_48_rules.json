@@ -1,6 +1,6 @@
 {
   "ward": 48,
-  "version": 2,
+  "version": 3,
   "local_handover": "unknown",
   "rules": [
     {
@@ -480,6 +480,889 @@
     {
       "id": "BC-W161",
       "item": "Spent AAA alkaline battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W003",
+      "item": "Sweet lime peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W007",
+      "item": "Muskmelon rind",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W008",
+      "item": "Pineapple peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W010",
+      "item": "Pear core",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W011",
+      "item": "Guava trimmings",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W012",
+      "item": "Pomegranate peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W020",
+      "item": "Beetroot peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W021",
+      "item": "Radish leaves from food preparation",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W022",
+      "item": "Cabbage outer leaves",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W023",
+      "item": "Cauliflower stalk trimmings",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W024",
+      "item": "Coriander stems from cooking",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W025",
+      "item": "Spinach stems from cooking",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W026",
+      "item": "Okra tops",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W027",
+      "item": "Tomato trimmings",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W028",
+      "item": "Brinjal stems",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W030",
+      "item": "Bottle gourd peel",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W031",
+      "item": "Pumpkin rind",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W032",
+      "item": "Squash seeds from kitchen prep",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W033",
+      "item": "Sweet corn husk from kitchen prep",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W034",
+      "item": "Capsicum core and seeds",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W035",
+      "item": "Mushroom stems from kitchen prep",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W044",
+      "item": "Leftover upma",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W047",
+      "item": "Leftover cooked chickpeas",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W049",
+      "item": "Leftover mashed potato",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W050",
+      "item": "Spoiled banana without a bag",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W051",
+      "item": "Spoiled tomato without packaging",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W053",
+      "item": "Leftover meat scraps without packaging",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W054",
+      "item": "Fish scraps without packaging",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W056",
+      "item": "Loose flower petals from a home offering without thread or packaging",
+      "category": "Wet",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6"
+      ]
+    },
+    {
+      "id": "BC-W063",
+      "item": "Dry uncoated paper flyer",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W064",
+      "item": "Dry clean paper homework worksheet",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W065",
+      "item": "Dry uncoated paper gift wrap",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W066",
+      "item": "Dry clean paper calendar sheets",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W067",
+      "item": "Dry uncoated paper index cards",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W069",
+      "item": "Dry clean cereal carton without inner liner",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W071",
+      "item": "Dry cardboard tube from a paper towel roll",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W072",
+      "item": "Dry clean tissue carton with plastic insert removed",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W075",
+      "item": "Dry clean paper divider from a shipping carton",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W076",
+      "item": "Dry clean paperboard book sleeve",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W077",
+      "item": "Dry plain kraft paper packing sheet",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W079",
+      "item": "Empty clean PET soft-drink bottle",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W080",
+      "item": "Detached clean plastic water-bottle cap",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W081",
+      "item": "Empty clean HDPE milk jug",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W083",
+      "item": "Empty clean plastic body-wash bottle",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W084",
+      "item": "Empty clean plastic yogurt tub",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W085",
+      "item": "Empty clean polypropylene ice-cream tub",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W086",
+      "item": "Detached clean plastic takeaway lid",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W087",
+      "item": "Empty clean rigid plastic takeaway tray",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W088",
+      "item": "Empty clean non-hazardous plastic soap bottle",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W089",
+      "item": "Clean solid plastic bucket without chemical residue",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W090",
+      "item": "Clean cracked plastic washbasin",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W091",
+      "item": "Clean plastic clothes hanger with no metal",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W092",
+      "item": "Clean plastic storage lid",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W093",
+      "item": "Clean dry clear plastic produce bag",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W094",
+      "item": "Clean dry plastic stretch wrap from a parcel",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W096",
+      "item": "Clean dry plastic bread bag",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W097",
+      "item": "Clean dry rigid plastic plant pot without soil",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W099",
+      "item": "Empty clean steel food can",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W100",
+      "item": "Clean detached steel lid from a food tin",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W102",
+      "item": "Clean dry aluminum food tray without food residue",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W103",
+      "item": "Clean metal clothes hanger without plastic",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W106",
+      "item": "Clean non-electronic steel plate",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W107",
+      "item": "Clean aluminum pot without electrical parts",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W108",
+      "item": "Clean metal jar screw band",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W111",
+      "item": "Empty intact clean glass spice jar",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W112",
+      "item": "Empty intact clean glass pickle jar",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W113",
+      "item": "Clean intact glass drinking tumbler",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W114",
+      "item": "Empty intact clean glass sauce bottle",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W115",
+      "item": "Clean intact glass cosmetic jar without residue",
+      "category": "Dry",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81"
+      ]
+    },
+    {
+      "id": "BC-W118",
+      "item": "Used pull-up toddler diaper",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W120",
+      "item": "Used disposable adult incontinence pad",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W121",
+      "item": "Used incontinence bed sheet",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W123",
+      "item": "Used overnight menstrual pad",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W126",
+      "item": "Used menstrual tampon with its applicator already separate",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W129",
+      "item": "Used internal condom from household use",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W130",
+      "item": "Used adult incontinence pull-up",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W131",
+      "item": "Used menstrual sanitary towel",
+      "category": "Sanitary",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W133",
+      "item": "Discarded household paint drum with dried paint residue",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W135",
+      "item": "Discarded metal garden pesticide can",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W136",
+      "item": "Discarded rigid garden pesticide bottle",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W137",
+      "item": "Discarded household pesticide container with an intact label",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W139",
+      "item": "Spent pin-base compact fluorescent lamp",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W140",
+      "item": "Broken household CFL bulb",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W142",
+      "item": "Spent circular fluorescent tube",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W144",
+      "item": "Expired household ibuprofen tablets",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W145",
+      "item": "Expired household antibiotic capsules",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W146",
+      "item": "Expired household cough syrup in its original bottle",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W147",
+      "item": "Expired household eye drops in their original bottle",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W148",
+      "item": "Expired household antiseptic cream sold as a medicine",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W149",
+      "item": "Expired household insulin vial without needle",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W150",
+      "item": "Expired household oral rehydration medicine sachet",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W153",
+      "item": "Broken household mercury fever thermometer",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W154",
+      "item": "Broken household mercury room thermometer",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W155",
+      "item": "Used household injection needle",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W156",
+      "item": "Used household insulin syringe with needle",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W157",
+      "item": "Used household syringe without attached needle",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W158",
+      "item": "Household used hypodermic needle in a sharps container",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W159",
+      "item": "Household gauze contaminated while dressing a wound",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82"
+      ]
+    },
+    {
+      "id": "BC-W162",
+      "item": "Spent zinc-carbon D cell",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W163",
+      "item": "Spent alkaline 9-volt battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W164",
+      "item": "Spent lithium coin-cell battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W165",
+      "item": "Spent zinc-air hearing aid battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W167",
+      "item": "Spent rechargeable NiCd battery removed from a device",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W168",
+      "item": "Spent rechargeable lithium camera battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W169",
+      "item": "Spent removable lithium phone battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W170",
+      "item": "Spent removable rechargeable tool battery pack",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W171",
+      "item": "Spent household UPS lead-acid battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W172",
+      "item": "Spent household inverter lead-acid battery",
+      "category": "Special care",
+      "sources": [
+        "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",
+        "https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30"
+      ]
+    },
+    {
+      "id": "BC-W174",
+      "item": "Spent sealed rechargeable toy battery removed from the toy",
       "category": "Special care",
       "sources": [
         "https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=82",

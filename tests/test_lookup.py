@@ -21,11 +21,12 @@ def test_condition_requires_a_matching_answer(query):
         assert result["handover"] == "unknown"
     result = response(dict(event, answer="yes"))
     assert result["sources"] and result["handover"] == "unknown"
-    assert result["category"] == ("Special care" if prompt["id"] == "BC-W138" else "Dry")
+    assert result["category"] == ("Special care" if prompt["id"] in {"BC-W138", "BC-W153"} else "Dry")
 
 
 @pytest.mark.parametrize("query", [
     "grease-soaked pizza box", "broken glass bottle", "bulb of unknown type",
+    "thermometer with unknown sensor type and broken casing",
     "battery charger", None, [], " " * 101 + "bulb",
 ])
 def test_specific_conditions_cannot_fall_back_to_generic_prompt(query):

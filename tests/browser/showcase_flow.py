@@ -16,7 +16,7 @@ def check_showcase():
             expect(band).to_have_attribute("data-stream", name)
         page.locator('[data-sc-bin="Special care"]').click()
         expect(page.locator("#sc-open-cat")).to_have_attribute("href", "/bins?stream=Special%20care")
-        expect(page.locator("#sc-open-cat")).to_contain_text("7 items")
+        expect(page.locator("#sc-open-cat")).to_contain_text("39 items")
         page.locator('[data-sc-bin="Wet"]').click()
         expect(band).to_have_attribute("data-stream", "wet")
         expect(page.locator(".sc-hint span")).to_be_visible()
@@ -32,7 +32,7 @@ def check_showcase():
         expect(page.locator("#sc-title")).to_have_text("Dry waste")
         expect(page.locator(".sc-pinned")).to_have_count(0)
         page.locator('[data-sc-bin="Wet"]').tap()
-        expect(page.locator("#sc-open-cat")).to_contain_text("27 items")
+        expect(page.locator("#sc-open-cat")).to_contain_text("56 items")
         expect(page.locator(".sc-choices button")).to_have_count(3)
         for width in (320, 390, 768, 1024):
             page.set_viewport_size({"width": width, "height": 844})
@@ -42,9 +42,9 @@ def check_showcase():
         page.locator('[data-jump-stream="Special care"]').tap()
         expect(page.locator("#sc-main")).to_be_disabled()
         expect(page.locator("#sc-main img")).to_be_visible()
-        expect(page.locator("#sc-open-cat")).to_contain_text("7 items")
+        expect(page.locator("#sc-open-cat")).to_contain_text("39 items")
         page.locator('[data-sc-bin="Dry"]').tap()
-        expect(page.locator("#sc-open-cat")).to_contain_text("20 items")
+        expect(page.locator("#sc-open-cat")).to_contain_text("60 items")
 
 
 if __name__ == "__main__":

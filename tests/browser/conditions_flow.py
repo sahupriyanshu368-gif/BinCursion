@@ -15,6 +15,8 @@ def check_conditions():
             ("बल्ब", "unsure", "Unknown"),
             ("bulb", "yes", "Special care"),
             ("glass bottle", "yes", "Dry"),
+            ("थर्मामीटर", "unsure", "Unknown"),
+            ("thermometer", "yes", "Special care"),
         ]:
             search.fill(item)
             button = page.locator(f'[data-answer="{answer}"]')

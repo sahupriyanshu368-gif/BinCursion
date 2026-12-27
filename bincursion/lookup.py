@@ -37,12 +37,20 @@ GLASS = Condition(
     "No, it doesn’t match",
     "This rule only covers intact, empty and clean glass beverage bottles.",
 )
+THERMOMETER = Condition(
+    "Is it a broken household mercury thermometer?",
+    "BC-W153",
+    "Yes, a broken mercury thermometer",
+    "No, digital or unknown type",
+    "The mercury thermometer rule does not cover digital or unidentified thermometers.",
+)
 PROMPTS = {
     normalize(alias): condition
     for condition, aliases in (
-        (PIZZA, ("pizza box", "piza box", "पिज्जा बॉक्स", "pizza ka dabba")),
+        (PIZZA, ("pizza box", "piza box", "पिज्जा बॉक्स", "पिज़्ज़ा बॉक्स", "pizza ka dabba")),
         (BULB, ("bulb", "light bulb", "बल्ब", "cfl bulb", "सीएफएल बल्ब")),
-        (GLASS, ("glass bottle", "कांच की बोतल", "kanch ki bottle")),
+        (GLASS, ("glass bottle", "कांच की बोतल", "काँच की बोतल", "kanch ki bottle")),
+        (THERMOMETER, ("thermometer", "broken thermometer", "थर्मामीटर", "टूटा थर्मामीटर", "tuta thermometer")),
     )
     for alias in aliases
 }

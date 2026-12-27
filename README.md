@@ -12,7 +12,7 @@ A clean pizza box and a grease-soaked one look similar. BinCursion asks you to c
 | Track | Waste Management · Sustainability Impact Award |
 | Problem statement ID | HLT-WM-07 |
 | Problem title | [Segregation mistakes at source](https://hackathon.hyperlearningtech.in/documents/problem-statements.pdf#page=5) |
-| Build status | Local prototype · Ward 48 · Catalog version 2 |
+| Build status | Local prototype · Ward 48 · Catalog version 3 |
 
 ## Problem description
 
@@ -45,11 +45,11 @@ A verified category and a local collection arrangement answer different question
 
 ### Ward 48 coverage
 
-The [Ward 48 catalog](data/rules/ward_48_rules.json) contains **60 descriptions** across four waste streams. The counts describe catalog coverage, not the quantity of waste collected.
+The [Ward 48 catalog](data/rules/ward_48_rules.json) contains **169 descriptions** across four waste streams. The counts describe catalog coverage, not the quantity of waste collected.
 
 | Wet | Dry | Sanitary | Special care |
 | ---: | ---: | ---: | ---: |
-| 27 | 20 | 6 | 7 |
+| 56 | 60 | 14 | 39 |
 
 ## Run locally
 
@@ -74,7 +74,7 @@ Open [BinCursion](http://localhost:3016/) in your browser. On macOS or Linux, us
 3. Choose **Yes, show guidance**. Check the **Special care** result and open the two official references.
 4. Choose **Search again** and try `खिचड़ी` or `chai patti`. Confirm the description to see the wet waste result.
 5. Search for `battery charger`. The guide should show **Unknown**. It should never classify a charger as a battery.
-6. Select **Pizza box**. Confirm that the box is clean, dry, uncoated and free of oil or food to see **Dry**. Try again and choose **I’m not sure**. The result stays **Unknown**. The same check for a specific item type is available for `bulb` and `glass bottle`.
+6. Select **Pizza box**. Confirm that the box is clean, dry, uncoated and free of oil or food to see **Dry**. Try again and choose **I’m not sure**. The result stays **Unknown**. The same check for a specific item type is available for `bulb`, `glass bottle` and `thermometer`.
 
 ## Local testing
 
@@ -113,21 +113,21 @@ Run the audit independently from the project root.
 .\.venv\Scripts\python.exe -c "from bincursion.evaluation import run_ward48_audit; print(run_ward48_audit())"
 ```
 
-On 27 December 2026, **147 automated tests** and all four Chromium walkthroughs passed locally. In the separate catalog audit, the expected rule appeared in the suggestions for **60 of 60** catalog descriptions. All **13** additional checks passed, including five queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
+On 27 December 2026, **282 automated tests** and all four Chromium walkthroughs passed locally. In the separate catalog audit, the expected rule appeared in the suggestions for **169 of 169** catalog descriptions. All **24** additional checks passed, including seven queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
 
 ### Ward 48 scenario evaluation
 
-The [saved run](evaluation/ward48.json) covers 224 constructed descriptions using catalog version 2. The [offline runner](evaluation/ward48.py) calls the same [lookup](bincursion/lookup.py) as the resident page. It sends only the ward and description, confirms a single exact description match and compares the response with the expected category afterwards.
+The [saved run](evaluation/ward48.json) covers 224 constructed descriptions using catalog version 3. The [offline runner](evaluation/ward48.py) calls the same [lookup](bincursion/lookup.py) as the resident page. It sends only the ward and description, confirms a single exact description match and compares the response with the expected category afterwards.
 
 | Expected category | Cases | Correct category | Unresolved |
 | --- | ---: | ---: | ---: |
-| Wet | 56 | 27 | 29 |
-| Dry | 60 | 20 | 40 |
-| Sanitary | 14 | 6 | 8 |
-| Special care | 39 | 7 | 32 |
-| **Answerable** | **169** | **60** | **109** |
+| Wet | 56 | 56 | 0 |
+| Dry | 60 | 60 | 0 |
+| Sanitary | 14 | 14 | 0 |
+| Special care | 39 | 39 | 0 |
+| **Answerable** | **169** | **169** | **0** |
 
-All **55 expected Unknown** cases stayed unresolved. The run recorded zero wrong categories, zero unexpected suggestions for these 55 cases and zero unsupported handover claims. Each of the 60 answers included a source. Coverage was 60 of 169 answerable cases (35.5%). Expanding the catalog requires reviewing the 109 gaps against source material.
+All **55 expected Unknown** cases stayed unresolved. The run recorded zero wrong categories, zero unexpected suggestions for these 55 cases and zero unsupported handover claims. Each of the 169 answers included an official source, covering 169 of 169 answerable cases (100%).
 
 The reviewed CSV stays in the local research folder. With access to it, run the following command to compare both the dataset fingerprint and the outcomes with the saved report. Without it, pytest skips the full replay and checks the saved totals and evaluation logic.
 
@@ -162,7 +162,7 @@ The 26 December pilot returned the expected category in 16 cases and **Unknown**
 ## Sources
 
 - [Government summary of the Solid Waste Management Rules, 2026](https://www.pib.gov.in/PressReleasePage.aspx?PRID=2219676&lang=1&reg=6) explains the four waste streams.
-- [Solid Waste Management Rules, 2026, pages 81–82](https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81) provide the definitions used to review the catalog.
+- [Solid Waste Management Rules, 2026, pages 81–83](https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81) provide the definitions used to review the catalog.
 - [Battery Waste Management Rules, 2022, Rule 5](https://eprbattery.cpcb.gov.in/upload/adminDoc/Battery-WasteManagementRules-2022.pdf#page=30) cover consumer responsibilities for waste batteries.
 
 ## AI assistance and external contributions

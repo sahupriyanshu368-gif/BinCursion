@@ -36,25 +36,26 @@ def asset(filename):
 
 def item_subgroup(category, item):
     text = item.lower()
+    core = text.split(" without ")[0].split(" with no ")[0]
     if category == "Wet":
-        if any(word in text for word in ("peel", "rind", "core", "skin", "pod")):
-            return "Fruit & vegetable peels"
         if any(word in text for word in ("tea", "coffee", "flower")):
             return "Tea, coffee & flowers"
+        if any(word in text for word in ("peel", "rind", "core", "skin", "pod", "trimming", "leaves", "stem", "tops", "husk", "seed")):
+            return "Fruit & vegetable peels"
         return "Cooked leftovers & kitchen"
     if category == "Dry":
-        if any(word in text for word in ("newspaper", "magazine", "paper", "notebook", "envelope", "box", "carton")):
+        if any(word in core for word in ("newspaper", "magazine", "paper", "notebook", "envelope", "box", "carton", "cardboard")):
             return "Paper & cardboard"
-        if any(word in text for word in ("glass", "metal", "aluminum", "steel", "jar", "can", "cap", "spoon")):
+        if any(word in core for word in ("glass", "metal", "aluminum", "steel", "jar", "can", "spoon", "plate", "pot")):
             return "Glass & metal"
         return "Plastics & packaging"
     if category == "Sanitary":
         if "diaper" in text:
             return "Diapers"
         return "Menstrual & hygiene"
-    if "battery" in text:
+    if "battery" in text or "cell" in text:
         return "Batteries"
-    if any(word in text for word in ("bulb", "tube")):
+    if any(word in text for word in ("bulb", "tube", "lamp")):
         return "Bulbs & tubes"
     return "Medicines & household hazards"
 

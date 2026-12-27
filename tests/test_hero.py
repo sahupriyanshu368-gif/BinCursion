@@ -62,17 +62,23 @@ def test_dedicated_bins_route_files_exist():
     assert (ROOT / "ui" / "bins.js").exists()
 
 
-def test_hero_stats_and_catalog_payload_reflect_all_60_rules():
+def test_hero_stats_and_catalog_payload_reflect_all_169_rules():
     stats = hero_stats_html()
-    assert "<strong>60</strong>" in stats
+    assert "<strong>169</strong>" in stats
     items = json.loads(catalog_payload_json())
     for stream in ("Wet", "Dry", "Sanitary", "Special care"):
         count = sum(item["category"] == stream for item in items)
         row = stats.split(f'data-jump-stream="{stream}"')[1].split("</button>")[0]
         assert f"{count} items" in row
         assert f"{round(count * 100 / len(items))}%" in row
-    assert len(items) == 60
+    assert len(items) == 169
     assert all(entry["group"] for entry in items)
+    by_id = {entry["id"]: entry for entry in items}
+    assert by_id["BC-W080"]["group"] == "Plastics & packaging"
+    assert by_id["BC-W091"]["group"] == "Plastics & packaging"
+    assert by_id["BC-W103"]["group"] == "Glass & metal"
+    assert by_id["BC-W139"]["group"] == "Bulbs & tubes"
+    assert by_id["BC-W162"]["group"] == "Batteries"
 
 
 def test_app_starts_cleanly():
