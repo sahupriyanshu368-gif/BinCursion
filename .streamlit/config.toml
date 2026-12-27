@@ -1,5 +1,4 @@
 [server]
-port = 3016
 headless = true
 enableStaticServing = true
 

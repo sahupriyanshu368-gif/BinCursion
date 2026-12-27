@@ -13,6 +13,7 @@ import hashlib
 import hmac
 import os
 import sqlite3
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -54,8 +55,15 @@ def verify_steward_passcode(candidate: str | None) -> bool:
 
 def _connect(db_path: Path | str = DEFAULT_DB) -> sqlite3.Connection:
     path = Path(db_path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    conn = sqlite3.connect(path)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(path)
+    except (OSError, sqlite3.OperationalError):
+        if db_path != DEFAULT_DB:
+            raise
+        fallback = Path(tempfile.gettempdir()) / "bincursion" / "feedback.db"
+        fallback.parent.mkdir(parents=True, exist_ok=True)
+        conn = sqlite3.connect(fallback)
     conn.row_factory = sqlite3.Row
     conn.execute(
         """

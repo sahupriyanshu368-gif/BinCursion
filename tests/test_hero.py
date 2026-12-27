@@ -5,14 +5,19 @@ import tomllib
 from PIL import Image
 from streamlit.testing.v1 import AppTest
 
-from streamlit_app import catalog_payload_json, hero_stats_html
+from streamlit_app import _sync_runtime_secrets, catalog_payload_json, hero_stats_html
 
 ROOT = Path(__file__).parent.parent
 
 
-def test_static_serving_enabled():
+def test_static_serving_enabled(monkeypatch):
     config = tomllib.loads((ROOT / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
     assert config["server"].get("enableStaticServing") is True
+    assert config["server"].get("headless") is True
+    assert "port" not in config["server"]
+    for key in ("BINCURSION_STEWARD_CODE", "BINCURSION_SMTP_HOST", "BINCURSION_SMTP_USER", "BINCURSION_SMTP_PASSWORD"):
+        monkeypatch.delenv(key, raising=False)
+    _sync_runtime_secrets()
 
 
 def test_static_fallbacks_for_all_four_bins():

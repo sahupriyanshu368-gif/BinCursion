@@ -682,7 +682,44 @@ class PagePathMiddleware:
         await self.app({**scope, "headers": headers}, receive, respond)
 
 
+_ALLOWED_RUNTIME_KEYS = (
+    "BINCURSION_STEWARD_CODE",
+    "BINCURSION_SMTP_HOST",
+    "BINCURSION_SMTP_USER",
+    "BINCURSION_SMTP_PASSWORD",
+)
+
+
+def _sync_runtime_secrets():
+    """Bridge local .env (when present) and Streamlit Cloud st.secrets into os.environ."""
+    env_file = Path(__file__).parent / ".env"
+    if env_file.is_file():
+        try:
+            for raw in env_file.read_text(encoding="utf-8").splitlines():
+                line = raw.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                key, val = line.split("=", 1)
+                key = key.strip()
+                if key in _ALLOWED_RUNTIME_KEYS:
+                    cleaned = val.strip().strip('"').strip("'")
+                    if cleaned:
+                        os.environ.setdefault(key, cleaned)
+        except OSError:
+            pass
+    try:
+        secrets = st.secrets
+        for key in _ALLOWED_RUNTIME_KEYS:
+            if key in secrets:
+                val = str(secrets[key]).strip()
+                if val:
+                    os.environ.setdefault(key, val)
+    except Exception:
+        pass
+
+
 def main():
+    _sync_runtime_secrets()
     st.set_page_config(page_title="BinCursion · Bhopal", page_icon=UI / "mark.svg", layout="wide")
     st.html("<style>" + asset("fonts.css") + "</style>")
     pages = [
