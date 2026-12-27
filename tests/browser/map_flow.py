@@ -1,0 +1,56 @@
+"""Verify locality selection, clipboard reveal, language changes and offline fallback."""
+from playwright.sync_api import expect, sync_playwright
+
+from guide_flow import BASE
+
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for width in (1366, 390):
+        mobile = width == 390
+        page = browser.new_page(viewport={"width": width, "height": 860}, has_touch=mobile)
+        page.set_default_timeout(12000)
+        if mobile:
+            page.route("https://esm.sh/leaflet**", lambda route: route.abort())
+        page.goto(BASE + "/map")
+        l = page.locator
+        l('.bc-transition[data-phase="idle"]').wait_for(state="attached")
+        board = l(".mp-workspace")
+        expect(l("#mp-ward-list button")).to_have_count(6)
+        box = board.bounding_box()
+        assert 0 < box["y"] < 860 < box["y"] + box["height"]
+        board.evaluate("el=>el.scrollIntoView({block:'start'})")
+        expect(board).to_have_css("transform", "none")
+        if mobile:
+            expect(l("#mp-leaflet")).to_contain_text("offline")
+        elif l("#mp-leaflet.leaflet-container").count():
+            l('[data-layer="street"]').click()
+            expect(l('[data-layer="street"]')).to_have_attribute("aria-pressed", "true")
+        l('[data-loc="Shahpura"]').click()
+        expect(l(".mp-cand-list button")).to_have_count(2)
+        l(".mp-cand-list button").first.click()
+        expect(l("#mp-advice h2")).to_have_text("Shahpura village")
+        expect(l('#mp-advice a[href="/"]')).to_be_visible()
+        l("#lang-toggle").click()
+        expect(l("#mp-advice h2")).to_have_text("शाहपुरा गाँव")
+        if mobile:
+            expect(l("#mp-leaflet")).to_contain_text("नक्शा उपलब्ध नहीं")
+        search = l("#mp-resolve-input")
+        search.fill("कोलार")
+        search.press("Enter")
+        expect(l(".mp-cand-list button")).to_have_count(2)
+        l(".mp-cand-list button").last.click()
+        expect(l("#mp-advice h2")).to_contain_text("दानिश")
+        expect(l('#mp-advice a[href="/guide"]')).to_be_visible()
+        search.fill("अरेरा कॉलोनी")
+        search.press("Enter")
+        expect(l('#mp-resolve-out a[href="/"]')).to_be_visible()
+        search.fill("Indore")
+        search.press("Enter")
+        expect(l('#mp-resolve-out a[href="/guide"]')).to_be_visible()
+        expect(l('#mp-resolve-out a[target="_blank"]')).to_be_visible()
+        assert l(".stMain").evaluate("el=>el.scrollWidth <= el.clientWidth + 1")
+        page.close()
+    browser.close()
+    print("Locality map, Hindi queries and offline fallback passed")
+

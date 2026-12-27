@@ -11,13 +11,14 @@ function renderPage({parentElement,data,setStateValue}) {
   const reduced=matchMedia("(prefers-reduced-motion: reduce)")
   const t=(en,hi)=>shell.dataset.lang==="hi"?hi:en
   const label=w=>localityName(w,shell.dataset.lang==="hi")
+  const selectedLabel=w=>state.village && w.ward==="48"?t("Shahpura village","शाहपुरा गाँव"):label(w)
   const portal="https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html"
   function showWard(code,move=false){
     state.ward=code
     const w=wards.find(item=>item.ward===code)
     const active=code==="48"
     for(const b of root.querySelectorAll("[data-ward]"))b.setAttribute("aria-pressed",String(b.dataset.ward===code))
-    find("#mp-hud-ward").textContent=w?label(w):t("Select a locality","इलाका चुनें")
+    find("#mp-hud-ward").textContent=w?selectedLabel(w):t("Select a locality","इलाका चुनें")
     find("#mp-hud-coords").textContent=w?w.lat.toFixed(4)+"°N · "+w.lng.toFixed(4)+"°E":""
     if(move && w && state.map){
       const point=[w.lat,w.lng]
@@ -32,15 +33,22 @@ function renderPage({parentElement,data,setStateValue}) {
       if(href){el.href=href;el.target=href.startsWith("/")?"_self":"_blank";el.rel="noopener"}
       info.append(el)
     }
-    line("h2",w?label(w):t("Check your locality","अपना इलाका जाँचें"))
+    line("h2",w?selectedLabel(w):t("Check your locality","अपना इलाका जाँचें"))
     if(w && shell.dataset.lang!=="hi")line("p",w.localities.join(" · "))
+    if(w && shell.dataset.lang==="hi")line("p",{
+      "48":"अरेरा कॉलोनी · शाहपुरा गाँव · दस नंबर मार्केट",
+      "51":"शाहपुरा ए और बी · मनीषा मार्केट","80":"सर्वधर्म ए · कोलार रोड",
+      "82":"दानिश कुंज · सर्वधर्म बी","52":"रोहित नगर · बावड़िया कलाँ","08":"संत हिरदाराम नगर"
+    }[code])
     line("p",active?t("169 verified items. Separate wet scraps, clean dry materials, wrapped sanitary waste and special care items before pickup.","169 वस्तुओं के नियम उपलब्ध हैं। गीला, साफ़ सूखा, लपेटा हुआ सैनिटरी और विशेष देखभाल वाला कचरा अलग रखें।"):
       t("Local sorting instructions are not verified for this area. Use the general guide and ask your municipality about collection.","इस क्षेत्र के स्थानीय नियमों की पुष्टि नहीं हुई है। सामान्य गाइड पढ़ें और संग्रह के लिए नगर निगम से पूछें।"))
     line("a",active?t("Look up an item →","वस्तु खोजें →"):t("Read the guide →","गाइड पढ़ें →"),active?"/":"/guide")
     line("a",t("Bhopal municipal portal ↗","भोपाल नगर निगम ↗"),portal)
     line("small",t("Markers show approximate locations, not boundaries. Pickup times and drop-off points are unverified.","निशान अनुमानित स्थान दिखाते हैं। इलाके की सीमाओं, संग्रह के समय और केंद्रों की पुष्टि नहीं हुई है।"))
   }
-  function choose(code){
+  function choose(code,village=false){
+    state.village=village
+    input.value=""
     state.seq++
     state.res=null
     out.replaceChildren()
@@ -51,14 +59,14 @@ function renderPage({parentElement,data,setStateValue}) {
     if(!res)return
     const pending=res.candidates?.length
     const text=document.createElement("strong")
-    text.textContent=pending?t("Which area do you mean?","कौन सा इलाका है?"):res.ward?label(wards.find(w=>w.ward===res.ward)):t("No matching locality found.","यह इलाका सूची में नहीं मिला।")
+    text.textContent=pending?t("Which area do you mean?","कौन सा इलाका है?"):res.ward?selectedLabel(wards.find(w=>w.ward===res.ward)):t("No matching locality found.","यह इलाका सूची में नहीं मिला।")
     out.append(text)
     const wrap=document.createElement("div")
     wrap.className="mp-cand-list"
     for(const c of res.candidates||[]){
       const button=document.createElement("button")
       button.textContent=c.ward==="48"?t("Shahpura village","शाहपुरा गाँव"):label(wards.find(w=>w.ward===c.ward))
-      button.onclick=()=>{choose(c.ward);jump()}
+      button.onclick=()=>{choose(c.ward,c.ward==="48");jump()}
       wrap.append(button)
     }
     if(!pending){
@@ -87,19 +95,21 @@ function renderPage({parentElement,data,setStateValue}) {
     input.setAttribute("aria-label",t("Bhopal locality","भोपाल का इलाका"))
     root.querySelectorAll("[data-loc]").forEach((b,i)=>b.textContent=t(b.dataset.loc,["शाहपुरा","कोलार","अरेरा कॉलोनी"][i]))
     showWard(state.ward)
+    if(state.offline)mapEl.textContent=t("Map offline. Use the locality list below.","नक्शा उपलब्ध नहीं है। नीचे इलाका चुनें।")
     resolution(state.res)
   }
   if(!root.ready){
     root.ready=true
     const {signal}=shell.listeners
     const selected=shell.querySelector("#locality-select").value
+    state.village=selected==="shahpura-48"
     if(selected==="shahpura-51")state.ward="51"
     else if(!selected.endsWith("-48"))state.ward=null
     translate()
     shell.addEventListener("bc-lang-change",translate,{signal})
     shell.addEventListener("bc-locality-change",e=>{
       const id=e.detail.id
-      choose(e.detail.covered?"48":id==="shahpura-51"?"51":null)
+      choose(e.detail.covered?"48":id==="shahpura-51"?"51":null,id==="shahpura-48")
       if(id.endsWith("-80"))submit("Kolar")
     },{signal})
     let frame
@@ -119,10 +129,11 @@ function renderPage({parentElement,data,setStateValue}) {
     function submit(query){
       if(!query.trim())return
       input.value=query
+      state.village=/shahpura|शाहपुरा/i.test(query)
       setStateValue("event",{seq:++state.seq,query})
     }
     find("#mp-resolve-form").onsubmit=e=>{e.preventDefault();submit(input.value)}
-    root.querySelectorAll("[data-loc]").forEach(b=>b.onclick=()=>submit(b.dataset.loc))
+    root.querySelectorAll("[data-loc]").forEach(b=>b.onclick=()=>submit(b.textContent))
     async function initLeaflet() {
       if (!mapEl) return
       try {
@@ -139,7 +150,7 @@ function renderPage({parentElement,data,setStateValue}) {
         if(signal.aborted)return
         const L = mod.default || mod
 
-        const map = L.map(mapEl, { center: [23.2167, 77.4344], zoom: 13, scrollWheelZoom: false })
+        const map = L.map(mapEl, { center: [23.2167, 77.4344], zoom: 13, scrollWheelZoom: false, dragging: !L.Browser.mobile })
         state.map = map
 
         const sat = L.layerGroup([
@@ -180,6 +191,7 @@ function renderPage({parentElement,data,setStateValue}) {
         observer.observe(mapEl)
         signal.addEventListener("abort",()=>observer.disconnect(),{once:true})
       } catch {
+        state.offline=true
         mapEl.textContent=t("Map offline. Use the locality list below.","नक्शा उपलब्ध नहीं है। नीचे इलाका चुनें।")
         layerBtns.forEach(b=>b.disabled=true)
       }

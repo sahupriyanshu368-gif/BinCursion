@@ -42,3 +42,16 @@ def test_arera_colony_confirms_ward_48_and_unknown_stays_outside():
 
     unknown = resolve_locality("Indore Vijay Nagar")
     assert unknown.status == "outside_coverage" and unknown.ward is None
+
+
+def test_hindi_localities_and_sector_order():
+    for text, expected in [
+        ("अरेरा कॉलोनी", "48"), ("शाहपुरा गाँव", "48"), ("शाहपुरा सेक्टर बी", "51"),
+        ("सर्वधर्म सेक्टर ए", "80"), ("दानिश कुंज", "82"), ("बैरागढ़", "08"),
+        ("Misrod", "52"), ("Sarvadharm Sector B", "82"), ("वार्ड ८२", "82"),
+    ]:
+        assert resolve_locality(text).ward == expected
+    for text in ("शाहपुरा", "कोलार"):
+        assert resolve_locality(text).status == "needs_clarification"
+    for text in ("Sector A", "E-12", "Ward 480", "Arera Hills", "शाहपुरा भोपाल"):
+        assert resolve_locality(text).ward is None

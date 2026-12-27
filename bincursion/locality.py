@@ -32,8 +32,20 @@ def confirm_ward(ward: str | None) -> Coverage:
     return "out_of_coverage"
 
 
+_LOCAL_WORDS = {
+    "शाहपुरा": "shahpura", "गाँव": "village", "गांव": "village", "सेक्टर": "sector",
+    "अरेरा": "arera", "कॉलोनी": "colony", "कोलार": "kolar", "सर्वधर्म": "sarvadharm",
+    "दानिश": "danish", "कुंज": "kunj", "मनीषा": "manisha", "मार्केट": "market",
+    "मिसरोद": "misrod", "रोहित": "rohit", "नगर": "nagar", "बैरागढ़": "bairagarh",
+    "बैरागढ": "bairagarh", "वार्ड": "ward", "नंबर": "number", "ई": "e", "ए": "a", "बी": "b",
+}
+
+
 def _norm(text: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\s/-]+", " ", text.lower())).strip()
+    text = text.lower().translate(str.maketrans("०१२३४५६७८९", "0123456789"))
+    words = re.sub(r"[^a-z0-9\u0900-\u097f/-]+", " ", text).split()
+    translated = " ".join(_LOCAL_WORDS.get(word, word) for word in words)
+    return re.sub(r"\bsector ([ab])\b", r"\1 sector", translated)
 
 
 def resolve_locality(query: str | None) -> LocalityResolution:
@@ -48,11 +60,13 @@ def resolve_locality(query: str | None) -> LocalityResolution:
 
     q = _norm(query)
 
+    def matches(*names: str) -> bool:
+        return any(re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", q) for name in names)
+
     # Explicit Ward 48 / Arera Colony / Shahpura village
-    if any(
-        token in q
-        for token in ("ward 48", "arera", "shahpura village", "shahpura gaon", "10 number", "e-1", "e-2", "e-3", "e-4", "e-5")
-    ) or q == "48":
+    if matches("ward 48", "arera colony", "shahpura village", "shahpura gaon", "10 number") or q in {
+        "48", "arera", "e-1", "e-2", "e-3", "e-4", "e-5"
+    }:
         return LocalityResolution(
             status="confirmed",
             ward="48",
@@ -61,7 +75,7 @@ def resolve_locality(query: str | None) -> LocalityResolution:
         )
 
     # Explicit Ward 51 (Shahpura A/B Sector, Manisha Market)
-    if any(token in q for token in ("ward 51", "shahpura a", "shahpura b", "sector a", "sector b", "manisha market")) or q == "51":
+    if matches("ward 51", "shahpura a", "shahpura b", "manisha market") or q == "51":
         return LocalityResolution(
             status="outside_coverage",
             ward="51",
@@ -70,7 +84,7 @@ def resolve_locality(query: str | None) -> LocalityResolution:
         )
 
     # Ambiguous plain Shahpura
-    if "shahpura" in q:
+    if matches("shahpura"):
         return LocalityResolution(
             status="needs_clarification",
             ward=None,
@@ -83,7 +97,7 @@ def resolve_locality(query: str | None) -> LocalityResolution:
         )
 
     # Explicit Ward 80 vs Ward 82 in Kolar / Sarvadharm
-    if any(token in q for token in ("ward 80", "sarvadharm a", "sarvadharam a")) or q == "80":
+    if matches("ward 80", "sarvadharm a", "sarvadharam a") or q == "80":
         return LocalityResolution(
             status="outside_coverage",
             ward="80",
@@ -91,7 +105,7 @@ def resolve_locality(query: str | None) -> LocalityResolution:
             message="Ward 80 is in our researched Kolar expansion matrix and not active in the Ward 48 pilot.",
         )
 
-    if any(token in q for token in ("ward 82", "danish kunj", "sarvadharm b", "sarvadharam b")) or q == "82":
+    if matches("ward 82", "danish kunj", "sarvadharm b", "sarvadharam b") or q == "82":
         return LocalityResolution(
             status="outside_coverage",
             ward="82",
@@ -100,7 +114,7 @@ def resolve_locality(query: str | None) -> LocalityResolution:
         )
 
     # Ambiguous plain Kolar or Sarvadharm
-    if any(token in q for token in ("kolar", "sarvadharm", "sarvadharam")):
+    if matches("kolar", "sarvadharm", "sarvadharam"):
         return LocalityResolution(
             status="needs_clarification",
             ward=None,
@@ -112,7 +126,7 @@ def resolve_locality(query: str | None) -> LocalityResolution:
             ),
         )
 
-    if any(token in q for token in ("ward 52", "misrod", "rohit nagar", "bawadiya")) or q == "52":
+    if matches("ward 52", "misrod", "rohit nagar", "bawadiya") or q == "52":
         return LocalityResolution(
             status="outside_coverage",
             ward="52",
@@ -120,7 +134,7 @@ def resolve_locality(query: str | None) -> LocalityResolution:
             message="Ward 52 is part of the 1,344-case Bhopal matrix but is outside active pilot coverage.",
         )
 
-    if any(token in q for token in ("ward 08", "ward 8", "bairagarh", "sant hirdaram")) or q in {"8", "08"}:
+    if matches("ward 08", "ward 8", "bairagarh", "sant hirdaram") or q in {"8", "08"}:
         return LocalityResolution(
             status="outside_coverage",
             ward="08",

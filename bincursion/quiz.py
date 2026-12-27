@@ -29,6 +29,7 @@ class QuizQuestion:
     clue_hi: str
     reason_hi: str
     example_of: str | None = None
+    paired_item_id: str | None = None
 
 
 # Each row starts at a catalog ID, including the gaps in the numbered catalog.
@@ -210,6 +211,8 @@ def build_quiz_bank() -> tuple[QuizQuestion, ...]:
             "क्या इसमें इलेक्ट्रॉनिक पुर्ज़े हैं?" if electronic else "क्या इस कागज़ पर खाना या तेल लगा है?",
             "ई-कचरे के लिए अलग संग्रह व्यवस्था है।" if electronic else
             "खाना लगा कागज़ साफ़ कागज़ की रीसाइक्लिंग में बाधा बन सकता है।",
+            # Classify a separable material, never the device or soiled wrapper itself.
+            paired_item_id="BC-W068" if electronic else "BC-W038",
         ))
     return tuple(questions)
 

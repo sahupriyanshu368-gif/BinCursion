@@ -5,6 +5,7 @@ function renderPage({parentElement}) {
   const shell = page.closest(".shell")
   const find = s => page.querySelector(s)
   const bank = JSON.parse(find("#quiz-data").textContent)
+  const catalog = new Map(bank.filter(item=>item.rule_id).map(item=>[item.rule_id,item]))
   const modeNav = find("#quiz-modes")
   const app = find("#quiz-app")
   const choices = [
@@ -77,10 +78,29 @@ function renderPage({parentElement}) {
     const art = c[2]==="gold" ? '<span class="qz-gold">?</span>' : `<img src="/app/static/bins/${c[2]}.webp" alt="">`
     return `<button class="q-choice" data-pick="${c[0]}" data-result="${state}" ${answered?"disabled":""}
       aria-label="${label(c)}${right||wrong?', '+verdict:''}">
-      <span class="qz-object">${art}</span>
-      <strong>${label(c)}</strong>
+      <span class="qz-visual">
+      <span class="qz-object" ${c[2]==="gold"?"":`style="--bin-image:url('/app/static/bins/${c[2]}.webp')"`}>${art}</span>
       ${right||wrong?`<span class="qz-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="${right?"M5 17l7 8L28 6":"M7 7l18 18M25 7L7 25"}"/></svg></span>`:""}
-    </button>`
+    </span><strong>${label(c)}</strong></button>`
+  }
+  function binExample(q) {
+    const sample=catalog.get(q.paired_item_id)
+    if(!sample)return ""
+    const [, ,color]=choices.find(c=>c[0]===sample.expected)
+    const material=sample.expected==="Dry"
+      ? t("Clean cardboard packaging","साफ़ गत्ते की पैकिंग")
+      : t("Leftover food removed from the packaging","पैकेट से निकला बचा खाना")
+    const note=sample.expected==="Dry"
+      ? t("Only the clean shipping box goes here. Take the device to an e-waste collection point.",
+          "सिर्फ़ साफ़ गत्ता इस डिब्बे में डालें। उपकरण ई-कचरा संग्रह केंद्र को दें।")
+      : t("Only the leftover food goes here. Check locally before discarding the stained wrapper.",
+          "सिर्फ़ बचा खाना इस डिब्बे में डालें। गंदे पैकेट के लिए स्थानीय सफ़ाईकर्मी से पूछें।")
+    return `<div class="qz-example" data-bin="${sample.expected}">
+      <img src="/app/static/bins/${color}.webp" alt="">
+      <div><b>${t("Bin example","डिब्बे का उदाहरण")} · ${answer(sample)}</b>
+      <strong>${material}</strong><p>${note}</p>
+      <a href="${sample.sources[0]}" target="_blank" rel="noopener noreferrer">${sourceName(sample.sources[0])}&nbsp;↗</a></div>
+    </div>`
   }
   function guidance(q) {
     const prep=t(q.prep_tip,q.prep_hi)
@@ -89,7 +109,7 @@ function renderPage({parentElement}) {
       ? t("E-waste collection","ई-कचरा संग्रह केंद्र")
       : t("Separate food and check the packaging","खाना अलग करें और पैकेट की जाँच करें")
     const steps=prep.split(hi()?"। ":". ")
-    return `<div class="qz-referral"><strong>${t("Our suggestion","हमारा सुझाव")} → ${destination}</strong>
+    return `${binExample(q)}<div class="qz-referral"><strong>${t("Our suggestion","हमारा सुझाव")} → ${destination}</strong>
       <ol>${steps.map(step=>`<li>${step}</li>`).join("")}</ol></div>`
   }
   function render() {
@@ -125,7 +145,7 @@ function renderPage({parentElement}) {
         </div>
         <section class="qz-review">${round.map((item,i)=>`<article>
           <strong>${correct(history[i],i)?"✓":"✗"} ${name(item)} → ${answer(item)}</strong>
-          ${mistake(i)}<p>${t(item.prep_tip,item.prep_hi)}</p>${sources(item)}</article>`).join("")}</section>`
+          ${mistake(i)}${binExample(item)}<p>${t(item.prep_tip,item.prep_hi)}</p>${sources(item)}</article>`).join("")}</section>`
       find("#quiz-again").onclick=()=>{start(round.length);focusBlock(find("h1"))}
       return
     }
@@ -191,7 +211,7 @@ function renderPage({parentElement}) {
       find(".quiz-feedback").focus({preventScroll:true})
       const grid=find(".qz-bin-grid")
       if(grid.getBoundingClientRect().top<98 || find(".quiz-feedback").getBoundingClientRect().bottom>innerHeight)
-        grid.scrollIntoView({block:"start",behavior:"instant"})
+        (innerWidth>960?find("h1"):grid).scrollIntoView({block:"start",behavior:"instant"})
     })
     if(answered)find(".qz-next").onclick=()=>goTo(index+1)
   }

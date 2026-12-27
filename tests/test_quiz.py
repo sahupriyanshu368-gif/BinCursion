@@ -71,3 +71,15 @@ def test_quiz_questions_match_catalog_and_refer_uncovered_items():
         else:
             assert q.expected == "Unknown"
     assert {q["expected"] for q in quiz_round(seed=1)} == set(QUIZ_CHOICES)
+
+
+def test_referrals_pair_a_separate_item_with_a_real_bin():
+    bank = build_quiz_bank()
+    by_id = {q.qid: q for q in bank}
+    for q in bank:
+        if q.expected != "Unknown":
+            assert q.paired_item_id is None
+            continue
+        paired = by_id[q.paired_item_id]
+        assert paired.rule_id and paired.sources
+        assert paired.expected == ("Dry" if q.art_key == "charger" else "Wet")

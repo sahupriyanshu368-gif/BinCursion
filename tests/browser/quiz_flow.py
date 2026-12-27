@@ -32,6 +32,8 @@ with sync_playwright() as pw:
         expect(l('[data-result="right"] .qz-mark')).to_have_count(1)
         if l(".qz-referral").count():
             expect(l(".qz-referral li")).to_have_count(3)
+            expect(l(".quiz-feedback .qz-example img")).to_be_visible()
+            assert l(".quiz-feedback .qz-example").get_attribute("data-bin") in ("Dry", "Wet")
             expect(l('[data-result="wrong"]')).to_have_count(0)
             referrals += 1
             expect(l(".quiz-feedback a[href='/map']")).to_be_visible()
@@ -54,6 +56,8 @@ with sync_playwright() as pw:
         l(".q-choice").first.click()
         if l(".qz-referral").count():
             expect(l(".qz-referral li")).to_have_count(3)
+            expect(l(".quiz-feedback .qz-example img")).to_be_visible()
+            assert l(".quiz-feedback .qz-example").get_attribute("data-bin") in ("Dry", "Wet")
             expect(l('[data-pick="Unknown"] .qz-mark')).to_be_visible()
             expect(l('[data-pick="Wet"][data-result="wrong"]')).to_be_visible()
         l(".qz-next").click()
@@ -73,7 +77,7 @@ with sync_playwright() as pw:
                 assert item["is_safety_trap"]
             l('.q-choice[data-pick="' + item["expected"] + '"]').click()
             expect(l(".quiz-feedback .qz-mistake")).to_have_count(0)
-            assert l(".quiz-feedback a[target='_blank']").evaluate_all(
+            assert l(".quiz-feedback .qz-fb-cards > div:last-child a[target='_blank']").evaluate_all(
                 "els=>els.map(el=>el.href)"
             ) == item["sources"]
             l(".qz-next").click()
