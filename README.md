@@ -12,7 +12,7 @@ A clean pizza box and a grease-soaked one look similar. BinCursion asks you to c
 | Track | Waste Management · Sustainability Impact Award |
 | Problem statement ID | HLT-WM-07 |
 | Problem title | [Segregation mistakes at source](https://hackathon.hyperlearningtech.in/documents/problem-statements.pdf#page=5) |
-| Build status | Local prototype · Ward 48 · Catalog version 3 |
+| Build status | Live demo ([bincursion.streamlit.app](https://bincursion.streamlit.app/)) · Ward 48 · Catalog version 3 |
 
 ## Problem description
 
@@ -76,7 +76,7 @@ Open [BinCursion](http://localhost:3016/) in your browser. On macOS or Linux, us
 
 BinCursion is a Python + Streamlit application backed by local JSON rules and optional SQLite feedback storage.
 
-- **Primary cloud host (Streamlit Community Cloud):** Connect the repository, set main file path to `streamlit_app.py`, and install dependencies from [requirements.txt](requirements.txt). No API keys are required for the core sorting flow.
+- **Primary cloud host (Streamlit Community Cloud):** Live at **[https://bincursion.streamlit.app/](https://bincursion.streamlit.app/)** (deployed from `main` via `streamlit_app.py`, Python 3.12, and [requirements.txt](requirements.txt)). No API keys are required for the core sorting flow.
 - **Environment variables:** See [.env.example](.env.example) for optional runtime settings (`BINCURSION_STEWARD_CODE` to unlock the `/schemes` steward review queue, and optional `BINCURSION_SMTP_*` variables for email notifications). Never commit `.env` or `.streamlit/secrets.toml`.
 - **Privacy & safety guarantees:** Resident lookup is anonymous (no login, no raw search logs, no stored photos, no automatic GPS tracking). Verified disposal categories are always displayed separately from unverified local pickup schedules and handover locations.
 - **Performance:** All raster assets under `static/` are served in compressed WebP format with non-blocking `decoding="async"` and `loading="lazy"` on below-the-fold media, while Three.js (`0.170.0`, MIT) is bundled locally.
@@ -176,7 +176,7 @@ On 27 December, the [automated walkthrough](tests/test_walkthrough.py) matched a
 - The interface includes an `EN / हिं` bilingual mode toggle for navigation, hero controls, quiz headings and bin labels, alongside English, Hindi and Hinglish search aliases across the catalog. Each description represents a specific condition.
 - The 224-case evaluation measures exact descriptions. More varied household phrasing and real-world sorting outcomes still need field testing.
 - Residents and sanitation workers can submit anonymous reports on the Schemes page, and stewards can filter and resolve them behind a server-checked passcode. Optional photo identification to suggest an item name for confirmation remains pending.
-- Public deployment and a signed-out mobile check are scheduled for the final phase.
+- Live public demo is deployed at **[https://bincursion.streamlit.app/](https://bincursion.streamlit.app/)**; keep confirming exact pickup schedules and item-specific drop-off locations locally.
 
 ## Sources
 

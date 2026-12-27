@@ -4,21 +4,22 @@
       <h1 data-i18n="map.title">Find your locality</h1>
       <p data-i18n="map.sub"></p>
       <form id="mp-resolve-form">
-        <input type="search" id="mp-resolve-input" required maxlength="80" data-i18n-placeholder="map.res_ph" aria-label="Locality">
-        <button type="submit" data-i18n="map.res_btn">Check</button>
+        <input type="search" id="mp-resolve-input" required maxlength="80" autocomplete="off" data-i18n-placeholder="map.res_ph" aria-label="Locality">
+        <button type="button" id="mp-resolve-clear" class="mp-clear-btn" hidden aria-label="Clear search">✕</button>
+        <button type="submit" class="mp-submit-btn" data-i18n="map.res_btn">Check</button>
       </form>
       <div class="mp-quick-loc">
-        <button data-loc="Shahpura">Shahpura</button>
-        <button data-loc="Kolar">Kolar</button>
-        <button data-loc="Arera Colony">Arera Colony</button>
+        <button type="button" data-loc="Shahpura">Shahpura</button>
+        <button type="button" data-loc="Kolar">Kolar</button>
+        <button type="button" data-loc="Arera Colony">Arera Colony</button>
       </div>
       <div id="mp-resolve-out" role="status"></div>
     </header>
     <div class="mp-workspace">
       <div class="mp-paper">
         <div id="mp-layers">
-          <button data-layer="satellite" aria-pressed="true" data-i18n="home.mp_sat">Satellite</button>
-          <button data-layer="terrain" aria-pressed="false" data-i18n="home.mp_ter">Terrain</button>
+          <button type="button" data-layer="satellite" aria-pressed="true" data-i18n="home.mp_sat">Satellite</button>
+          <button type="button" data-layer="terrain" aria-pressed="false" data-i18n="home.mp_ter">Terrain</button>
         </div>
         <div id="mp-leaflet" aria-label="Bhopal"></div>
         <div class="mp-hud"><strong id="mp-hud-ward"></strong><span id="mp-hud-coords"></span></div>

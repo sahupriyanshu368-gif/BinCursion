@@ -321,27 +321,64 @@
 }
 
 .rt-steps li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-size: 15.5px;
-  line-height: 1.48;
+  display: block;
 }
 
-.rt-steps li::before {
-  content: "✓";
+.rt-step-btn {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 6px 8px 6px 2px;
+  border-radius: 10px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  font: 500 15.5px/1.48 var(--font-ui);
+  cursor: pointer;
+  transition: background-color 160ms var(--ease-out), opacity 160ms var(--ease-out);
+}
+
+.rt-step-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rt-band-paper .rt-step-btn:hover,
+.rt-band-warm .rt-step-btn:hover,
+.rt-band-apricot .rt-step-btn:hover {
+  background: rgba(34, 27, 24, 0.05);
+}
+
+.rt-step-box {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 23px;
+  height: 23px;
   margin-top: 2px;
   border-radius: 6px;
-  background: var(--lime);
+  border: 2px solid currentColor;
+  background: transparent;
   color: var(--ink);
   display: grid;
   place-items: center;
   font-weight: 900;
   font-size: 13px;
-  border: 1.5px solid var(--ink);
+  transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 140ms var(--ease-out);
+}
+
+.rt-step-btn[aria-checked="true"] .rt-step-box {
+  background: var(--lime);
+  border-color: var(--ink);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.28);
+  transform: scale(1.04);
+}
+
+.rt-step-btn[aria-checked="true"] .rt-step-box::after {
+  content: "✓";
+}
+
+.rt-step-btn[aria-checked="true"] .rt-step-txt {
+  opacity: 0.86;
 }
 
 .rt-perspective-tip {

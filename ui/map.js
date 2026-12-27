@@ -8,6 +8,8 @@ function renderPage({parentElement,data,setStateValue}) {
   const layerBtns=Array.from(root.querySelectorAll("[data-layer]"))
   const out=find("#mp-resolve-out")
   const input=find("#mp-resolve-input")
+  const clearBtn=find("#mp-resolve-clear")
+  const syncClear=()=>{if(clearBtn)clearBtn.hidden=!input.value.trim()}
   const reduced=matchMedia("(prefers-reduced-motion: reduce)")
   const t=(en,hi)=>shell.dataset.lang==="hi"?hi:en
   const label=w=>localityName(w,shell.dataset.lang==="hi")
@@ -50,10 +52,38 @@ function renderPage({parentElement,data,setStateValue}) {
   function choose(code,village=false){
     state.village=village
     input.value=""
+    syncClear()
     state.seq++
     state.res=null
     out.replaceChildren()
+    root.querySelectorAll(".mp-quick-loc button").forEach(b=>b.setAttribute("aria-pressed","false"))
     showWard(code,true)
+  }
+  function focusCandidates(candidates){
+    if(!candidates?.length || !state.map)return
+    const matched=candidates.map(c=>wards.find(w=>w.ward===c.ward)).filter(Boolean)
+    if(!matched.length)return
+    showWard(matched[0].ward,false)
+    if(matched.length===1){
+      const pt=[matched[0].lat,matched[0].lng]
+      if(reduced.matches)state.map.setView(pt,14)
+      else state.map.flyTo(pt,14,{duration:.65})
+      return
+    }
+    const lats=matched.map(w=>w.lat), lngs=matched.map(w=>w.lng)
+    const bounds=[[Math.min(...lats)-.008,Math.min(...lngs)-.01],[Math.max(...lats)+.008,Math.max(...lngs)+.01]]
+    if(reduced.matches)state.map.fitBounds(bounds,{maxZoom:14})
+    else state.map.flyToBounds(bounds,{duration:.65,maxZoom:14})
+  }
+  function findLocalWard(raw){
+    const q=(raw||"").trim().toLowerCase()
+    if(!q)return null
+    if(/^(shahpura|शाहपुरा|kolar|कोलार|sarvadharm|सर्वधर्म)$/.test(q))return null
+    const hits=wards.filter(w=>{
+      const hay=[w.ward,w.name,...(w.localities||[])].join(" ").toLowerCase()
+      return hay.includes(q)
+    })
+    return hits.length===1 ? hits[0] : null
   }
   function resolution(res){
     out.replaceChildren()
@@ -130,11 +160,31 @@ function renderPage({parentElement,data,setStateValue}) {
     function submit(query){
       if(!query.trim())return
       input.value=query
+      syncClear()
+      const qLow=query.trim().toLowerCase()
+      root.querySelectorAll(".mp-quick-loc button").forEach(b=>{
+        const loc=(b.dataset.loc||"").toLowerCase()
+        b.setAttribute("aria-pressed",String(qLow===loc || qLow===b.textContent.trim().toLowerCase()))
+      })
       state.village=/shahpura|शाहपुरा/i.test(query)
+      const direct=findLocalWard(query)
+      if(direct)showWard(direct.ward,true)
       setStateValue("event",{seq:++state.seq,query})
     }
+    input.addEventListener("input",syncClear,{signal})
+    if(clearBtn){
+      clearBtn.onclick=()=>{
+        input.value=""
+        syncClear()
+        state.res=null
+        out.replaceChildren()
+        root.querySelectorAll(".mp-quick-loc button").forEach(b=>b.setAttribute("aria-pressed","false"))
+        input.focus()
+      }
+    }
     find("#mp-resolve-form").onsubmit=e=>{e.preventDefault();submit(input.value)}
-    root.querySelectorAll("[data-loc]").forEach(b=>b.onclick=()=>submit(b.textContent))
+    root.querySelectorAll("[data-loc]").forEach(b=>b.onclick=()=>submit(b.dataset.loc || b.textContent))
+    syncClear()
     async function initLeaflet() {
       if (!mapEl) return
       try {
@@ -237,7 +287,12 @@ function renderPage({parentElement,data,setStateValue}) {
 
   if(data?.resolution && data.seq===state.seq){
     state.res=data.resolution
-    showWard(state.res.ward,true)
+    if(state.res.ward)showWard(state.res.ward,true)
+    else if(state.res.candidates?.length)focusCandidates(state.res.candidates)
+    else{
+      const direct=findLocalWard(input.value)
+      if(direct)showWard(direct.ward,true)
+    }
     resolution(state.res)
   }
 }

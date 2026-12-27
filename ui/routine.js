@@ -7,6 +7,7 @@ function renderPage({ parentElement }) {
   const { signal } = shell.listeners
   const isHi = () => shell.dataset.lang === "hi"
   const STORAGE_KEY = "bc.routine.checked.v1"
+  const STEP_STORAGE_KEY = "bc.routine.steps.v1"
 
   const ROLE_SUMMARIES = {
     student: {
@@ -210,13 +211,48 @@ function renderPage({ parentElement }) {
   let activeRole = "student"
   let activeCadence = "daily"
   let checked = new Set()
+  let stepChecks = {}
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]")
     if (Array.isArray(saved)) checked = new Set(saved)
+    const savedSteps = JSON.parse(localStorage.getItem(STEP_STORAGE_KEY) || "{}")
+    if (savedSteps && typeof savedSteps === "object") stepChecks = savedSteps
   } catch { /* ignore storage errors */ }
 
   const saveChecked = () => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked])) } catch {}
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...checked]))
+      localStorage.setItem(STEP_STORAGE_KEY, JSON.stringify(stepChecks))
+    } catch {}
+  }
+
+  function isStepChecked(stopKey, idx) {
+    if (checked.has(stopKey)) return true
+    return Array.isArray(stepChecks[stopKey]) && stepChecks[stopKey].includes(idx)
+  }
+
+  function toggleSingleStep(stopKey, idx, totalSteps) {
+    const cur = new Set(
+      checked.has(stopKey)
+        ? Array.from({ length: totalSteps }, (_, i) => i)
+        : (Array.isArray(stepChecks[stopKey]) ? stepChecks[stopKey] : [])
+    )
+    if (cur.has(idx)) cur.delete(idx)
+    else cur.add(idx)
+    stepChecks[stopKey] = [...cur]
+    if (cur.size >= totalSteps && totalSteps > 0) checked.add(stopKey)
+    else checked.delete(stopKey)
+    saveChecked()
+    renderStepCheckStates()
+    renderProgress()
+  }
+
+  function renderStepCheckStates() {
+    for (const btn of story.querySelectorAll(".rt-step-btn")) {
+      const stopKey = btn.dataset.stopKey
+      const idx = Number(btn.dataset.stepIdx)
+      btn.setAttribute("aria-checked", String(isStepChecked(stopKey, idx)))
+    }
   }
 
   const roleBtns = Array.from(story.querySelectorAll("[data-role-tab]"))
@@ -256,11 +292,21 @@ function renderPage({ parentElement }) {
       const key = ul.dataset.steps
       const items = STOP_STEPS[key]?.[lang] || []
       ul.replaceChildren()
-      for (const text of items) {
+      items.forEach((text, idx) => {
         const li = document.createElement("li")
-        li.textContent = text
+        const btn = document.createElement("button")
+        btn.type = "button"
+        btn.className = "rt-step-btn"
+        btn.setAttribute("role", "checkbox")
+        btn.dataset.stopKey = key
+        btn.dataset.stepIdx = String(idx)
+        btn.setAttribute("aria-checked", String(isStepChecked(key, idx)))
+        btn.innerHTML = `<span class="rt-step-box" aria-hidden="true"></span><span class="rt-step-txt"></span>`
+        btn.querySelector(".rt-step-txt").textContent = text
+        btn.addEventListener("click", () => toggleSingleStep(key, idx, items.length))
+        li.append(btn)
         ul.append(li)
-      }
+      })
     }
 
     const roleLabel = {
@@ -319,16 +365,25 @@ function renderPage({ parentElement }) {
   for (const btn of checkBtns) {
     btn.addEventListener("click", () => {
       const id = btn.dataset.check
-      if (checked.has(id)) checked.delete(id)
-      else checked.add(id)
+      const count = (STOP_STEPS[id]?.en || []).length
+      if (checked.has(id)) {
+        checked.delete(id)
+        stepChecks[id] = []
+      } else {
+        checked.add(id)
+        stepChecks[id] = Array.from({ length: count }, (_, i) => i)
+      }
       saveChecked()
+      renderStepCheckStates()
       renderProgress()
     }, { signal })
   }
 
   story.querySelector("#rt-reset-btn")?.addEventListener("click", () => {
     checked.clear()
+    stepChecks = {}
     saveChecked()
+    renderStepCheckStates()
     renderProgress()
   }, { signal })
 
