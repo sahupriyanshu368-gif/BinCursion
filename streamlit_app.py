@@ -92,33 +92,24 @@ def hero_stats_html():
     rules = catalog.rules if catalog else ()
     total = len(rules)
     counts = Counter(rule.category for rule in rules)
-    segments = []
-    cards = []
+    rows = []
     for label, key, detail in STREAM_META:
-        count = counts.get(label, 0)
-        pct = round((count / total) * 100) if total else 0
-        segments.append(
-            f'<span class="stat-seg" data-stream="{key}" style="flex:{count or 1}" '
-            f'title="{label}: {count} items ({pct}%)"></span>'
-        )
-        cards.append(
-            f'<button type="button" class="stat-card" data-stream="{key}" data-jump-stream="{label}">'
-            f'<div class="stat-top"><span class="stat-dot" aria-hidden="true"></span>'
-            f'<span class="stat-name">{label}</span>'
-            f'<span class="stat-pct">{pct}%</span></div>'
-            f'<div class="stat-value">{count} <small>rules</small></div>'
-            f'<p class="stat-desc">{detail}</p>'
-            f'</button>'
+        count = counts[label]
+        pct = round(100 * count / total) if total else 0
+        rows.append(
+            f'<button type="button" class="coverage-row" data-stream="{key}" data-jump-stream="{label}">'
+            f'<span class="coverage-name">{label}</span><span class="coverage-detail">{detail}</span>'
+            f'<span class="coverage-meter" aria-hidden="true"><i style="width:{pct}%"></i></span>'
+            f'<b>{count} items</b><span class="coverage-share">{pct}%</span>'
+            '<span class="coverage-link" aria-hidden="true">↘</span></button>'
         )
     return (
-        '<div class="analytics-head">'
-        '<div><h2>Ward 48 catalog coverage</h2>'
-        '<p>Real distribution across verified Solid Waste Management Rules, 2026 and Battery Rules, 2022 entries.</p></div>'
-        f'<div class="analytics-total"><strong>{total}</strong><span>verified items</span></div>'
-        '</div>'
-        f'<div class="stat-bar" role="img" aria-label="Verified catalog breakdown across four waste streams">{"".join(segments)}</div>'
-        f'<div class="stat-grid">{"".join(cards)}</div>'
-        '<p class="analytics-note">Counts reflect verified Ward 48 catalog entries. Select any stream card to inspect its breakdown below.</p>'
+        '<div class="coverage-head"><div><h2>Ward 48 catalog coverage</h2>'
+        '<p>Choose a bin to see which items belong in it.</p></div>'
+        f'<div class="coverage-total"><strong>{total}</strong> verified items</div></div>'
+        f'<div class="coverage-list">{"".join(rows)}</div>'
+        '<p class="coverage-note">Percentages show each category’s share of the catalog. '
+        'They don’t measure how much waste Ward 48 produces.</p>'
     )
 
 
@@ -152,6 +143,8 @@ def screen(name):
     footer = asset("footer.html").replace("{{mark}}", mark)
     css_files = ["tokens.css", "navbar.css", "transition.css", name + ".css"]
     js_files = ["transition.js", "navbar.js", name + ".js"]
+    if name in {"guide", "bins"}:
+        js_files.append("models.js")
     if name == "guide":
         context = asset("ward.html")
         body = (

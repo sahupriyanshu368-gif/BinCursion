@@ -1,8 +1,6 @@
 function renderPage({ parentElement, data, setStateValue }) {
   const find = selector => parentElement.querySelector(selector)
   const page = find(".page")
-  const hero = find(".hero-band")
-  const shelf = find(".bin-shelf")
   const input = find("input")
   const results = find("#results")
   const intro = find("#intro")
@@ -10,9 +8,10 @@ function renderPage({ parentElement, data, setStateValue }) {
   const stage = find(".hero-stage")
   const stageNote = find("#stage-note")
   const binTiles = Array.from(parentElement.querySelectorAll(".bin-tile"))
-  const state = page.guideState ??= { seq: 0, query: "", ward: "48", previewBin: "" }
+  const state = page.guideState ??= { seq: 0, query: "", ward: "48" }
 
-  const DEFAULT_NOTE = "Four household streams for Ward 48. Search above or select any bin."
+  const DEFAULT_NOTE = "Tap a bin to move its lid. Drag to rotate."
+  const introCopy = state.introCopy ??= intro.textContent
   const STREAM_INFO = {
     "Wet": "Wet: food scraps, fruit peels and tea leaves.",
     "Dry": "Dry: clean paper, cardboard and dry packaging.",
@@ -33,17 +32,18 @@ function renderPage({ parentElement, data, setStateValue }) {
       const selected = Boolean(category) && tile.dataset.bin === category
       tile.setAttribute("aria-pressed", selected ? "true" : "false")
     }
+    state.drawBins?.()
     if (stageNote) {
       if (noteText) stageNote.textContent = noteText
       else if (category && STREAM_INFO[category]) stageNote.textContent = STREAM_INFO[category]
-      else stageNote.textContent = DEFAULT_NOTE
+      else stageNote.textContent = find(".bin-shelf").classList.contains("model-unavailable")
+        ? "Select a bin to see what goes inside." : DEFAULT_NOTE
     }
   }
 
   function clear() {
     clearTimeout(state.timer)
     state.seq++
-    state.previewBin = ""
     results.replaceChildren()
     setActiveBin("")
   }
@@ -74,7 +74,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     find("#search").hidden = false
     const aside = find("#search aside")
     if (aside) aside.hidden = false
-    intro.textContent = "Search 60 verified Ward 48 rules in English, Hindi or Hinglish. Press Enter or pick a suggestion."
+    intro.textContent = introCopy
     const wardLabel = find("#ward-label")
     if (wardLabel) wardLabel.textContent = "Ward 48"
     const wardBtn = find("#ward-48")
@@ -113,6 +113,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     const handover = make("div", undefined, "handover-note", card)
     make("strong", "Local handover", undefined, handover)
     handover.append("Ward 48 handover point and pickup time are unverified.")
+    action("Search again", () => { clear(); search("") }, "reset-btn", card)
   }
 
   function clarify(match) {
@@ -127,38 +128,48 @@ function renderPage({ parentElement, data, setStateValue }) {
 
   if (!state.ready) {
     state.ready = true
+    setupSections(parentElement)
+    setupHomeCivic(parentElement)
     activateWard48()
-    const shell = parentElement.querySelector(".shell")
-    const scrollSignal = shell?.listeners?.signal
-    if (hero && shelf) {
-      let ticking = false
-      const updateLift = () => {
-        ticking = false
-        const rect = hero.getBoundingClientRect()
-        const scrolled = Math.max(0, -rect.top)
-        const progress = Math.min(1, scrolled / Math.max(rect.height, 1))
-        shelf.style.setProperty("--scroll-lift", `${(-progress * 20).toFixed(1)}px`)
+    const angles = [-.33, -.2, .22, .34]
+    const closed = new Set()
+    modelScene(find(".bin-shelf canvas"), 8.8, 4.2, ({scene, tools, draw}) => {
+      state.drawBins = draw
+      const bins = binTiles.map((tile, i) => {
+        const bin = buildBin(tools, scene, tile.dataset.bin)
+        bin.root.position.set((i - 1.5)*2.2, -1.65, 0)
+        bin.lid.rotation.x = -.34
+        return bin
+      })
+      return blend => {
+        let moving = false
+        bins.forEach(({lid, body}, i) => {
+          const name = binTiles[i].dataset.bin
+          const chosen = stage.dataset.active === name
+          const open = stage.dataset.active ? chosen : !closed.has(name)
+          body.rotation.y = angles[i]
+          moving = approach(lid.rotation,"x",open ? (chosen ? -1.02 : -.34) : 0,blend) || moving
+        })
+        return moving
       }
-      document.addEventListener("scroll", () => {
-        if (!ticking) {
-          ticking = true
-          requestAnimationFrame(updateLift)
-        }
-      }, { signal: scrollSignal, capture: true, passive: true })
-    }
-
-    for (const tile of binTiles) {
-      tile.onclick = () => {
-        const chosen = tile.dataset.bin
-        if (state.previewBin === chosen) {
-          state.previewBin = ""
+    }).then(draw => {
+      if (!draw && !stage.dataset.active) stageNote.textContent = "Select a bin to see what goes inside."
+    })
+    binTiles.forEach((tile, i) => {
+      const name = tile.dataset.bin
+      turnModel(tile, delta => {
+        angles[i] += delta
+        state.drawBins?.()
+      }, () => {
+        if (stage.dataset.active === name) {
+          closed.add(name)
           setActiveBin("")
         } else {
-          state.previewBin = chosen
-          setActiveBin(chosen)
+          closed.delete(name)
+          setActiveBin(name)
         }
-      }
-    }
+      })
+    })
     const ward48Btn = find("#ward-48")
     if (ward48Btn) {
       ward48Btn.onclick = () => {
@@ -191,10 +202,16 @@ function renderPage({ parentElement, data, setStateValue }) {
     }
     find("form").onsubmit = event => {
       event.preventDefault()
+      if (input.value.trim().length < 2) {
+        clear()
+        make("p", "Enter at least two characters to search.", "result-heading")
+        input.focus()
+        return
+      }
       search(input.value)
     }
     const quick = find(".quick")
-    for (const name of ["Battery", "Banana peel", "Newspaper", "Plastic bottle", "Sanitary pad"]) {
+    for (const name of ["Banana peel", "Newspaper", "Sanitary pad", "Battery"]) {
       const button = document.createElement("button")
       button.type = "button"
       button.textContent = name
@@ -206,7 +223,6 @@ function renderPage({ parentElement, data, setStateValue }) {
   if (data?.seq !== state.seq || data.coverage !== "confirmed") return
   results.replaceChildren()
   if (data.category) {
-    state.previewBin = ""
     setActiveBin(data.category)
     const card = make("div", undefined, "result-card")
     card.dataset.stream = STREAM_KEYS[data.category] || "unknown"

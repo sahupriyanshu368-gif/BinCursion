@@ -15,15 +15,12 @@ def test_static_serving_enabled():
     assert config["server"].get("enableStaticServing") is True
 
 
-def test_bin_webp_and_glb_assets_exist():
+def test_static_fallbacks_for_all_four_bins():
     bins_dir = ROOT / "static" / "bins"
-    models_dir = ROOT / "static" / "models"
     sizes = set()
     for name in ("green", "blue", "red", "black"):
         webp = bins_dir / f"{name}.webp"
-        glb = models_dir / f"{name}.glb"
         assert webp.exists() and webp.stat().st_size > 1000
-        assert glb.exists() and glb.stat().st_size > 100_000
         with Image.open(webp) as img:
             assert img.format == "WEBP"
             assert img.mode == "RGBA"
@@ -31,13 +28,13 @@ def test_bin_webp_and_glb_assets_exist():
     assert len(sizes) == 1
 
 
-def test_infirals_hero_splash_and_clean_components_link():
+def test_interactive_hero_splash_and_clean_components_link():
     html = (ROOT / "ui" / "guide.html").read_text(encoding="utf-8")
     for marker in (
-        'class="live-eyebrow"',
+        'class="bin-shelf"',
         'class="stroke-word"',
-        'class="xskill-cta"',
-        "EXPLORE 3D BINS",
+        'role="search"',
+        "Explore 3D bins",
         'id="collection-van"',
         'id="bin-showcase"',
         'id="home-rankings"',
@@ -69,6 +66,11 @@ def test_hero_stats_and_catalog_payload_reflect_all_60_rules():
     stats = hero_stats_html()
     assert "<strong>60</strong>" in stats
     items = json.loads(catalog_payload_json())
+    for stream in ("Wet", "Dry", "Sanitary", "Special care"):
+        count = sum(item["category"] == stream for item in items)
+        row = stats.split(f'data-jump-stream="{stream}"')[1].split("</button>")[0]
+        assert f"{count} items" in row
+        assert f"{round(count * 100 / len(items))}%" in row
     assert len(items) == 60
     assert all(entry["group"] for entry in items)
 

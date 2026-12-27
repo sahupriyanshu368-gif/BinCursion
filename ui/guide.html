@@ -2,80 +2,46 @@
   <section class="hero-band">
     <div class="hero-inner">
       <div class="hero-copy">
-        <div class="live-eyebrow">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span>BinCursion · Ward 48 is live</span>
-        </div>
-        <h1>
-          <span>KNOW YOUR BIN.</span>
-          <span>SORT AT <span class="stroke-word">THE SOURCE.</span></span>
-        </h1>
-        <p id="intro" aria-live="polite">Search 60 verified Ward 48 rules in English, Hindi or Hinglish. Press Enter or pick a suggestion.</p>
-
-        <!-- Immediate live Hero Search (active by default for Ward 48) -->
+        <h1>Know your bin.<br>Sort at <span class="stroke-word">source.</span></h1>
+        <p id="intro" aria-live="polite">Search 60 verified Ward 48 items in English, Hindi or Hinglish to see where each one goes.</p>
         <div id="search">
-          <form>
+          <form role="search">
             <span class="lens" aria-hidden="true"></span>
-            <input type="search" maxlength="100" placeholder="Try battery, kela, piza box, sanitary pad..." aria-label="Search for an item" autocomplete="off">
-            <button class="go" aria-label="Search">→</button>
+            <input type="search" maxlength="100" placeholder="Search an item, like kela" aria-label="Search for an item" autocomplete="off">
+            <button class="go" aria-label="Search">Search</button>
           </form>
-          <div class="hero-action-row">
-            <a class="xskill-cta" href="/bins" target="_self">
-              <span class="cta-mark" aria-hidden="true">{{mark}}</span>
-              <span class="cta-text">EXPLORE 3D BINS</span>
-              <span class="cta-arrow" aria-hidden="true">↗</span>
-            </a>
-            <button type="button" class="secondary" id="other">I live in another ward</button>
-          </div>
           <div id="results" aria-live="polite"></div>
-          <aside>
-            <h2>Quick look-ups</h2>
-            <div class="quick"></div>
-          </aside>
+          <aside aria-label="Quick lookups"><div class="quick"></div></aside>
+          <div class="hero-action-row">
+            <a class="explore-link" href="/bins" target="_self">Explore 3D bins <span aria-hidden="true">↗</span></a>
+            <button type="button" class="other-ward" id="other">I live in another ward</button>
+          </div>
         </div>
-
-        <!-- Outside-ward guard panel (revealed only when user picks another ward) -->
         <div id="wards" hidden>
-          <button type="button" class="xskill-cta" id="confirm">
-            <span class="cta-mark" aria-hidden="true">{{mark}}</span>
-            <span class="cta-text">SWITCH TO WARD 48</span>
-            <span class="cta-arrow" aria-hidden="true">↗</span>
-          </button>
+          <button type="button" class="primary" id="confirm">Switch to Ward 48</button>
         </div>
       </div>
-
-      <div class="hero-stage" data-active="" aria-label="Four household waste bins">
+      <div class="hero-stage" data-active="" role="group" aria-label="Four household waste bins">
         <div class="bin-shelf">
-          <button type="button" class="bin-tile" data-bin="Wet" aria-label="Wet waste bin" aria-pressed="false">
-            <span class="bin-figure">
-              <img src="/app/static/bins/green.webp" alt="Green bin for wet waste" width="321" height="520" decoding="async">
-              <span class="bin-shadow" aria-hidden="true"></span>
-            </span>
-            <span class="bin-label">Wet · Green</span>
+          <canvas aria-hidden="true"></canvas>
+          <button type="button" class="bin-tile" data-bin="Wet" aria-label="Wet bin" aria-pressed="false">
+            <span>Wet<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
+            <img src="/app/static/bins/green.webp" alt="" width="321" height="520">
           </button>
-          <button type="button" class="bin-tile" data-bin="Dry" aria-label="Dry waste bin" aria-pressed="false">
-            <span class="bin-figure">
-              <img src="/app/static/bins/blue.webp" alt="Blue bin for dry waste" width="321" height="520" decoding="async">
-              <span class="bin-shadow" aria-hidden="true"></span>
-            </span>
-            <span class="bin-label">Dry · Blue</span>
+          <button type="button" class="bin-tile" data-bin="Dry" aria-label="Dry bin" aria-pressed="false">
+            <span>Dry<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
+            <img src="/app/static/bins/blue.webp" alt="" width="321" height="520">
           </button>
-          <button type="button" class="bin-tile" data-bin="Sanitary" aria-label="Sanitary waste bin" aria-pressed="false">
-            <span class="bin-figure">
-              <img src="/app/static/bins/red.webp" alt="Red bin for sanitary waste" width="321" height="520" decoding="async">
-              <span class="bin-shadow" aria-hidden="true"></span>
-            </span>
-            <span class="bin-label">Sanitary · Red</span>
+          <button type="button" class="bin-tile" data-bin="Sanitary" aria-label="Sanitary bin" aria-pressed="false">
+            <span>Sanitary<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
+            <img src="/app/static/bins/red.webp" alt="" width="321" height="520">
           </button>
-          <button type="button" class="bin-tile" data-bin="Special care" aria-label="Special care waste bin" aria-pressed="false">
-            <span class="bin-figure">
-              <img src="/app/static/bins/black.webp" alt="Black bin for special care waste" width="321" height="520" decoding="async">
-              <span class="bin-shadow" aria-hidden="true"></span>
-            </span>
-            <span class="bin-label">Special care · Black</span>
+          <button type="button" class="bin-tile" data-bin="Special care" aria-label="Special care bin" aria-pressed="false">
+            <span>Special care<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
+            <img src="/app/static/bins/black.webp" alt="" width="321" height="520">
           </button>
         </div>
-        <p class="stage-note" id="stage-note" aria-live="polite">Four household streams for Ward 48. Search above or select any bin.</p>
+        <p id="stage-note" aria-live="polite">Tap a bin to move its lid. Drag to rotate.</p>
       </div>
     </div>
   </section>

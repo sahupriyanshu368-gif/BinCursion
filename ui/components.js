@@ -503,7 +503,7 @@ function initDesignSystem(root) {
         id: "BC-UI-03",
         name: "3D Bin Lid Angle Control",
         source: "ui/bins.js & ui/bins.css",
-        searchText: "slider 3d glb lid pivot angle",
+        searchText: "slider 3d lid pivot angle",
         build(stage) {
           const box = document.createElement("div")
           box.className = "ctrl-lid-box"

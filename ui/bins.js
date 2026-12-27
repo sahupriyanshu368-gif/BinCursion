@@ -15,28 +15,24 @@ function renderPage({ parentElement, data }) {
     "Wet": {
       key: "wet",
       img: "/app/static/bins/green.webp",
-      glb: "/app/static/models/green.glb",
       heading: "Wet waste bin studio",
       summary: "Biodegradable kitchen peels, cooked leftovers, loose tea leaves and wilted flowers. Drain excess liquid and remove wrappers before disposing."
     },
     "Dry": {
       key: "dry",
       img: "/app/static/bins/blue.webp",
-      glb: "/app/static/models/blue.glb",
       heading: "Dry waste bin studio",
       summary: "Clean, dry paper, cardboard, rinsed PET bottles, metal caps and intact glass jars. Keep oil and food residue out of dry recyclables."
     },
     "Sanitary": {
       key: "sanitary",
       img: "/app/static/bins/red.webp",
-      glb: "/app/static/models/red.glb",
       heading: "Sanitary waste bin studio",
       summary: "Used diapers, disposable menstrual pads, tampons and hygiene items. Always wrap securely before placing in the red sanitary stream."
     },
     "Special care": {
       key: "special-care",
       img: "/app/static/bins/black.webp",
-      glb: "/app/static/models/black.glb",
       heading: "Special care bin studio",
       summary: "Spent household batteries, expired tablets, CFL bulbs, tube lights and paint cans. Keep separate from regular waste and use an authorised collector."
     }
@@ -69,7 +65,6 @@ function renderPage({ parentElement, data }) {
   const heading = find("#bins-heading")
   const summary = find("#bins-summary")
   const countNode = find("#bins-count")
-  const viewport = find("#bin-3d-viewport")
   const canvas = find("#bin-3d-canvas")
   const fallbackImg = find("#bin-3d-fallback")
   const hintNode = find("#studio-hint")
@@ -93,123 +88,34 @@ function renderPage({ parentElement, data }) {
     for (const btn of lidBtns) {
       btn.setAttribute("aria-pressed", Number(btn.dataset.lid) === clamped ? "true" : "false")
     }
-    if (viewer3d) viewer3d.setLidDeg(clamped)
+    viewer3d?.draw()
   }
 
-  async function init3DViewer(initialGlb) {
-    if (!canvas || root.viewerInit) return
-    root.viewerInit = true
-    try {
-      const [THREE, { GLTFLoader }, { OrbitControls }] = await Promise.all([
-        import("https://esm.sh/three@0.170.0"),
-        import("https://esm.sh/three@0.170.0/examples/jsm/loaders/GLTFLoader.js"),
-        import("https://esm.sh/three@0.170.0/examples/jsm/controls/OrbitControls.js")
-      ])
-
-      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2))
-      renderer.outputColorSpace = THREE.SRGBColorSpace
-      renderer.toneMapping = THREE.ACESFilmicToneMapping
-      renderer.toneMappingExposure = 1.08
-
-      const scene = new THREE.Scene()
-      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100)
-      const defaultPos = new THREE.Vector3(0, 2.35, 6.4)
-      camera.position.copy(defaultPos)
-
-      const controls = new OrbitControls(camera, canvas)
-      controls.enablePan = false
-      controls.enableZoom = false
-      controls.enableDamping = true
-      controls.dampingFactor = 0.08
-      controls.target.set(0, 1.55, 0)
-      controls.minPolarAngle = Math.PI * 0.22
-      controls.maxPolarAngle = Math.PI * 0.62
-      controls.update()
-
-      scene.add(new THREE.HemisphereLight(0xfffaf2, 0x3b332f, 1.25))
-      const key = new THREE.DirectionalLight(0xffffff, 1.75)
-      key.position.set(-4, 7, 5)
-      scene.add(key)
-      const rim = new THREE.DirectionalLight(0xfff1e0, 0.9)
-      rim.position.set(4, 5, -4)
-      scene.add(rim)
-
-      const loader = new GLTFLoader()
-      const cache = new Map()
-      let currentModel = null
-      let lidPivot = null
-      let targetLidRad = -(state.lidDeg * Math.PI) / 180
-      let loadToken = 0
-
-      function resize() {
-        const w = viewport?.clientWidth || 400
-        const h = viewport?.clientHeight || 300
-        renderer.setSize(w, h, false)
-        camera.aspect = w / Math.max(h, 1)
-        camera.updateProjectionMatrix()
+  async function init3DViewer() {
+    let angle = -.35
+    const draw = await modelScene(canvas, 2.65, 4.5, ({scene, tools, draw}) => {
+      const bins = new Map()
+      viewer3d = {draw}
+      return blend => {
+        if (!bins.has(state.stream)) bins.set(state.stream, buildBin(tools,scene,state.stream))
+        for (const [name, bin] of bins) bin.root.visible = name === state.stream
+        const {root,body,lid} = bins.get(state.stream)
+        root.position.y = -1.65
+        body.rotation.y = angle
+        return approach(lid.rotation,"x",-state.lidDeg*Math.PI/180,blend)
       }
-      resize()
-      const ro = new ResizeObserver(resize)
-      if (viewport) ro.observe(viewport)
-
-      function attachModel(rootObj) {
-        if (currentModel) scene.remove(currentModel)
-        currentModel = rootObj
-        lidPivot = rootObj.getObjectByName("Lid pivot") || rootObj.getObjectByName("Lid_pivot") || null
-        if (lidPivot) lidPivot.rotation.x = targetLidRad
-        scene.add(rootObj)
-        if (viewport) viewport.classList.add("webgl-ready")
-        if (hintNode) hintNode.textContent = "Drag to rotate 360° · Use slider to open lid"
-      }
-
-      async function loadGlb(url) {
-        const myToken = ++loadToken
-        if (cache.has(url)) {
-          attachModel(cache.get(url))
-          return
-        }
-        if (hintNode) hintNode.textContent = "Loading 3D model..."
-        const gltf = await loader.loadAsync(url)
-        if (myToken !== loadToken) return
-        const group = gltf.scene
-        const box = new THREE.Box3().setFromObject(group)
-        const center = box.getCenter(new THREE.Vector3())
-        group.position.x -= center.x
-        group.position.z -= center.z
-        group.position.y -= box.min.y
-        cache.set(url, group)
-        attachModel(group)
-      }
-
-      function animate() {
-        if (!root.isConnected) {
-          ro.disconnect()
-          renderer.dispose()
-          return
-        }
-        if (lidPivot) {
-          lidPivot.rotation.x += (targetLidRad - lidPivot.rotation.x) * 0.14
-        }
-        controls.update()
-        renderer.render(scene, camera)
-        requestAnimationFrame(animate)
-      }
-      requestAnimationFrame(animate)
-
-      viewer3d = {
-        load: loadGlb,
-        setLidDeg: deg => { targetLidRad = -(deg * Math.PI) / 180 },
-        reset: () => {
-          camera.position.copy(defaultPos)
-          controls.target.set(0, 1.55, 0)
-          controls.update()
-        }
-      }
-      await loadGlb(initialGlb)
-    } catch {
-      if (hintNode) hintNode.textContent = "3D preview unavailable offline · Showing studio render"
+    })
+    if (!draw) {
+      hintNode.textContent = "3D unavailable. Showing a still preview."
+      find(".lid-controls").hidden = true
+      return
     }
+    hintNode.textContent = "Drag to rotate or tap the lid"
+    turnModel(canvas, delta => {
+      angle += delta
+      draw()
+    }, () => setLidDegrees(state.lidDeg ? 0 : 72))
+    reset3dBtn.onclick = () => { angle = -.35; draw() }
   }
 
   function renderGallery() {
@@ -276,7 +182,7 @@ function renderPage({ parentElement, data }) {
       fallbackImg.src = meta.img
       fallbackImg.alt = meta.heading
     }
-    if (viewer3d) viewer3d.load(meta.glb)
+    viewer3d?.draw()
 
     for (const btn of switcher.querySelectorAll(".bin-switch-btn")) {
       btn.setAttribute("aria-selected", btn.dataset.stream === state.stream ? "true" : "false")
@@ -323,8 +229,7 @@ function renderPage({ parentElement, data }) {
       btn.onclick = () => setLidDegrees(btn.dataset.lid)
     }
     if (lidSlider) lidSlider.oninput = () => setLidDegrees(lidSlider.value)
-    if (reset3dBtn) reset3dBtn.onclick = () => { if (viewer3d) viewer3d.reset() }
     renderStream(state.stream)
-    init3DViewer(STREAM_INFO[state.stream].glb)
+    init3DViewer()
   }
 }

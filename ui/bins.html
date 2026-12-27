@@ -9,10 +9,10 @@
           <div class="bins-switcher" id="bins-switcher" role="tablist" aria-label="Select waste category"></div>
         </div>
 
-        <!-- Interactive 3D GLB Bin Studio (360° Orbit + Real Blender Lid Pivot) -->
+        <!-- Interactive bin with hinged lid -->
         <div class="bin-studio-3d">
           <div class="studio-viewport" id="bin-3d-viewport">
-            <canvas id="bin-3d-canvas" aria-label="Interactive 360-degree 3D household waste bin"></canvas>
+            <canvas id="bin-3d-canvas" tabindex="0" role="button" aria-label="Interactive 360-degree 3D household waste bin"></canvas>
             <img id="bin-3d-fallback" src="/app/static/bins/green.webp" alt="Green bin for wet waste" width="321" height="520">
             <span class="studio-hint" id="studio-hint">Loading interactive 3D bin...</span>
           </div>
