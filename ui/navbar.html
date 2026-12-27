@@ -2,62 +2,151 @@
   <div class="bar">
     <a class="brand" href="/" target="_self">{{mark}}BinCursion</a>
     <button class="menu" aria-label="Menu" aria-expanded="false" aria-controls="links">
-      <svg viewBox="0 0 24 24"><path d="M3 7h18M3 16h18"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 16h18"/></svg>
     </button>
+
     <nav id="links" aria-label="Main">
-      <a href="/" target="_self"><span data-i18n="nav.home">Home</span></a>
-      <a href="/bins" target="_self"><span data-i18n="nav.bins">Bins</span></a>
+      <a class="nav-top-link" href="/" target="_self">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1z"/></svg>
+        <span data-i18n="nav.home">Home</span>
+      </a>
+      <a class="nav-top-link" href="/bins" target="_self">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1.2 13.2a1 1 0 0 0 1 .8h7.6a1 1 0 0 0 1-.8L18 7M10 11v6m4-6v6"/></svg>
+        <span data-i18n="nav.bins">Bins</span>
+      </a>
+      <a class="nav-top-link" href="/sorter" target="_self">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L7.5 5M4 12l1.5 1.5L7.5 11M4 18l1.5 1.5L7.5 17"/></svg>
+        <span data-i18n="nav.sorter_short">Sorter</span>
+      </a>
 
-      <div class="nav-group">
-        <button type="button" class="nav-drop-btn" data-panel="nav-tools" aria-expanded="false" aria-controls="nav-tools">
-          <span data-i18n="nav.tools">Tools</span>
+      <div class="nav-group nav-mega-group">
+        <button type="button" class="nav-drop-btn" data-panel="nav-explore" aria-expanded="false" aria-controls="nav-explore">
+          <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z"/></svg>
+          <span data-i18n="nav.explore">Explore</span>
           <svg class="nav-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="panel nav-menu-panel" id="nav-tools" hidden>
-          <a class="nav-menu-item" href="/sorter" target="_self">
-            <strong data-i18n="nav.sorter">Kitchen Basket Sorter</strong>
-            <small>Sort up to 25 items &amp; print Ward 48 fridge chart</small>
-          </a>
-          <a class="nav-menu-item" href="/journey" target="_self">
-            <strong data-i18n="nav.journey">Waste Journey &amp; Impact</strong>
-            <small>Trace 3-stage recovery &amp; simulate mixing mistakes</small>
-          </a>
-          <a class="nav-menu-item" href="/quiz" target="_self">
-            <strong data-i18n="nav.quiz">Ward 48 Sorting Quiz</strong>
-            <small>Interactive 3D bin practice with safety clues</small>
-          </a>
-          <a class="nav-menu-item" href="/routine" target="_self">
-            <strong data-i18n="nav.routine">Daily Sorting Routine</strong>
-            <small data-i18n="routine.subtitle">From morning chai to the next pickup</small>
-          </a>
+
+        <div class="panel nav-mega-panel" id="nav-explore" hidden>
+          <div class="mega-cols">
+            <div class="mega-col" id="nav-tools">
+              <div class="mega-col-head" data-i18n="nav.tools">Sorting tools</div>
+              <a class="mega-item" href="/sorter" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 11H7L6 8Zm3-3h6l1 3H8l1-3Zm1 7v4m4-4v4"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.sorter">Kitchen Basket Sorter</strong>
+                  <small data-i18n="nav.sorter_desc">Sort up to 25 items and print a fridge chart</small>
+                </span>
+              </a>
+              <a class="mega-item" href="/journey" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 17a3 3 0 1 0 0 .1M19 7a3 3 0 1 0 0 .1M7.5 15.5C11 15 11 9 16.5 8.5"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.journey">Waste Journey &amp; Impact</strong>
+                  <small data-i18n="nav.journey_desc">Trace 3-stage recovery and mixing mistakes</small>
+                </span>
+              </a>
+              <a class="mega-item" href="/quiz" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Zm-3 1h3v3a3 3 0 0 1-3-3Zm14 0h-3v3a3 3 0 0 0 3-3ZM12 13v5m-4 2h8"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.quiz">Ward 48 Sorting Quiz</strong>
+                  <small data-i18n="nav.quiz_desc">Interactive 3D bin practice with safety clues</small>
+                </span>
+              </a>
+              <a class="mega-item" href="/routine" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M4.9 4.9l2.1 2.1m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17m10-10 2.1-2.1"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.routine">Daily Sorting Routine</strong>
+                  <small data-i18n="routine.subtitle">From morning chai to the next pickup</small>
+                </span>
+              </a>
+            </div>
+
+            <div class="mega-col" id="nav-bhopal">
+              <div class="mega-col-head" data-i18n="nav.bhopal">Bhopal civic</div>
+              <a class="mega-item" href="/map" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5.4-8 12-8 12S4 15.4 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.map">Locality Coverage Map</strong>
+                  <small data-i18n="nav.map_desc">Satellite and terrain view with colony check</small>
+                </span>
+              </a>
+              <a class="mega-item" href="/rankings" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20h16M7 20v-7h3v7m4 0V8h3v12M10 20v-4h4"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.rankings">Swachh Rankings</strong>
+                  <small data-i18n="nav.rankings_desc">Official 2023 to 2025-26 clean city archive</small>
+                </span>
+              </a>
+              <a class="mega-item" href="/schemes" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.2 8 9 4.6-.8 8-4 8-9V6l-8-3Zm-3 9 2 2 4-4"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.schemes">Schemes &amp; Steward Queue</strong>
+                  <small data-i18n="nav.schemes_desc">SWM 2026 rules, readiness check and reports</small>
+                </span>
+              </a>
+              <a class="mega-item" href="/articles" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5Zm0 13.5A2.5 2.5 0 0 1 6.5 16.5H20"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.articles">Field Guides &amp; Audit</strong>
+                  <small data-i18n="nav.articles_desc">6 resident guides and 224-case search audit</small>
+                </span>
+              </a>
+            </div>
+
+            <div class="mega-col" id="nav-bincursion">
+              <div class="mega-col-head" data-i18n="nav.studio">BinCursion</div>
+              <a class="mega-item" href="/bins" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12v9m0-9L4 7.5"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.studio_3d">3D Bin Studio</strong>
+                  <small data-i18n="nav.studio_3d_desc">Inspect all 4 bins in 360° and 169 rules</small>
+                </span>
+              </a>
+              <a class="mega-item" href="/#search" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.quick_search">Ward 48 Rule Search</strong>
+                  <small data-i18n="nav.quick_search_desc">Instant English, Hindi and Hinglish lookup</small>
+                </span>
+              </a>
+              <a class="mega-item" href="/schemes#readiness-audit" target="_self">
+                <span class="mega-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.4 5.2L20 9.4l-4 4 1 5.6L12 16.3 7 19l1-5.6-4-4 5.6-1.2L12 3Z"/></svg></span>
+                <span class="mega-txt">
+                  <strong data-i18n="nav.readiness_link">Household Readiness Audit</strong>
+                  <small data-i18n="nav.readiness_link_desc">Score your home segregation habits live</small>
+                </span>
+              </a>
+            </div>
+          </div>
+
+          <div class="mega-foot">
+            <span class="mega-foot-brand" data-i18n="nav.footer_brand">Made for Bhopal</span>
+            <div class="mega-foot-pills">
+              <a class="mega-pill" href="/sorter" target="_self" data-i18n="nav.pill_sorter">Kitchen Sorter</a>
+              <a class="mega-pill" href="/journey" target="_self" data-i18n="nav.pill_journey">Waste Journey</a>
+              <a class="mega-pill" href="/map" target="_self" data-i18n="nav.pill_map">Bhopal Map</a>
+              <a class="mega-pill" href="/routine" target="_self" data-i18n="nav.pill_routine">Daily Routine</a>
+            </div>
+            <div class="mega-foot-icons">
+              <a class="mega-round" href="/#search" target="_self" aria-label="Ward 48 search" title="Ward 48 search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              </a>
+              <a class="mega-round" href="/bins" target="_self" aria-label="3D Bin Studio" title="3D Bin Studio">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-9 0 1.2 13.2a1 1 0 0 0 1 .8h7.6a1 1 0 0 0 1-.8L18 7"/></svg>
+              </a>
+              <a class="mega-round" href="https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81" target="_blank" rel="noopener noreferrer" aria-label="Official SWM Rules 2026 PDF" title="SWM Rules 2026 PDF">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h7v7m0-7L10 14M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
 
-      <div class="nav-group">
-        <button type="button" class="nav-drop-btn" data-panel="nav-bhopal" aria-expanded="false" aria-controls="nav-bhopal">
-          <span data-i18n="nav.bhopal">Bhopal</span>
-          <svg class="nav-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-        </button>
-        <div class="panel nav-menu-panel" id="nav-bhopal" hidden>
-          <a class="nav-menu-item" href="/map" target="_self">
-            <strong data-i18n="nav.map">Ward Coverage Map</strong>
-            <small>Satellite &amp; terrain view + colony disambiguation</small>
-          </a>
-          <a class="nav-menu-item" href="/rankings" target="_self">
-            <strong data-i18n="nav.rankings">Swachh Rankings</strong>
-            <small>Official 2023 to 2025–26 clean city leaderboard</small>
-          </a>
-          <a class="nav-menu-item" href="/schemes" target="_self">
-            <strong data-i18n="nav.schemes">Schemes &amp; Steward Queue</strong>
-            <small>SWM 2026, readiness check &amp; anonymous reports</small>
-          </a>
-          <a class="nav-menu-item" href="/articles" target="_self">
-            <strong data-i18n="nav.articles">Field Guides &amp; Audit</strong>
-            <small>6 resident guides, 11-site matrix &amp; 224-case audit</small>
-          </a>
-        </div>
-      </div>
+      <a class="nav-top-link" href="/articles" target="_self">
+        <svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/></svg>
+        <span data-i18n="nav.guides_short">Guides</span>
+      </a>
     </nav>
+
     <div class="nav-right">
       <button type="button" class="lang-toggle" id="lang-toggle" data-active-lang="en" aria-label="Switch language between English and Hindi" aria-pressed="false" title="Switch English / हिंदी">
         <span class="lang-opt" data-lang="en">EN</span>

@@ -1,10 +1,10 @@
 <div class="schemes-page">
   <section class="sc-hero">
     <div class="sc-inner">
-      <a class="sc-back" href="/" target="_self">← Back to Ward 48 search</a>
-      <span class="sc-eyebrow">Official National Frameworks · MoEF&amp;CC &amp; MoHUA</span>
-      <h1>Government schemes &amp; waste rules</h1>
-      <p>Every disposal decision in BinCursion traces back to dated Indian rules. Inspect resident obligations, Polluter Pays mandates, and submit anonymous mis-sort or rule-gap feedback directly to our steward queue.</p>
+      <a class="sc-back" href="/" target="_self" data-i18n="bins.back">← Back to Ward 48 search</a>
+      <span class="sc-eyebrow" data-i18n="schemes.eyebrow">Official National Frameworks · MoEF&amp;CC &amp; MoHUA</span>
+      <h1 data-i18n="schemes.title">Government schemes &amp; waste rules</h1>
+      <p data-i18n="schemes.sub">Every disposal decision in BinCursion traces back to dated Indian rules. Inspect resident obligations, Polluter Pays mandates, and submit anonymous mis-sort or rule-gap feedback directly to our steward queue.</p>
 
       <div class="sc-tabs" id="sc-tabs" role="tablist" aria-label="Select government framework"></div>
     </div>
@@ -22,22 +22,22 @@
         <p class="sc-summary" id="sc-summary"></p>
 
         <div class="sc-check-head">
-          <h3>Household compliance checklist</h3>
+          <h3 data-i18n="schemes.check_title">Household compliance checklist</h3>
           <span class="sc-progress" id="sc-progress">0 / 4 checked</span>
         </div>
         <div class="sc-checklist" id="sc-checklist"></div>
 
         <div class="sc-foot">
-          <a id="sc-source" href="https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81" target="_blank" rel="noopener noreferrer">Official Gazette PDF ↗</a>
-          <a class="sc-try" href="/bins" target="_self">Open 3D bin studio →</a>
+          <a id="sc-source" href="https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81" target="_blank" rel="noopener noreferrer" data-i18n="schemes.gazette">Official Gazette PDF ↗</a>
+          <a class="sc-try" href="/bins" target="_self" data-i18n="schemes.open_bins">Open 3D bin studio →</a>
         </div>
       </article>
 
       <aside class="sc-feedback-box">
         <div class="fb-head">
-          <span class="fb-eyebrow">Anonymous Steward Queue</span>
-          <h2>Flag a rule or report a Ward 48 mis-sort</h2>
-          <p>Residents and sanitation workers can log missing items or recurring bin contamination. Zero raw searches, GPS or photos are stored.</p>
+          <span class="fb-eyebrow" data-i18n="schemes.fb_eyebrow">Anonymous Steward Queue</span>
+          <h2 data-i18n="schemes.fb_title">Flag a rule or report a Ward 48 mis-sort</h2>
+          <p data-i18n="schemes.fb_sub">Residents and sanitation workers can log missing items or recurring bin contamination. Zero raw searches, GPS or photos are stored.</p>
         </div>
 
         <div class="fb-stats" id="fb-stats">
@@ -81,7 +81,7 @@
           <label>Short note (no personal info)
             <textarea id="fb-note" rows="2" maxlength="220" placeholder="Example: Greasy foil-lined boxes frequently mixed into blue dry bins"></textarea>
           </label>
-          <button type="submit" class="fb-submit">Submit anonymous report →</button>
+          <button type="submit" class="fb-submit" data-i18n="schemes.fb_submit">Submit anonymous report →</button>
         </form>
         <div class="fb-status" id="fb-status" aria-live="polite"></div>
       </aside>
@@ -93,9 +93,9 @@
       <div class="rd-card">
         <div class="rd-head">
           <div>
-            <span class="fb-eyebrow">HLT-WM-07 · Source Segregation Check</span>
-            <h2 id="rd-heading">Ward 48 Household Readiness Audit</h2>
-            <p>Tick the habits your household already follows to compute your live source-segregation score and see priority safety fixes backed by SWM Rules, 2026.</p>
+            <span class="fb-eyebrow" data-i18n="schemes.rd_eyebrow">HLT-WM-07 · Source Segregation Check</span>
+            <h2 id="rd-heading" data-i18n="schemes.rd_title">Ward 48 Household Readiness Audit</h2>
+            <p data-i18n="schemes.rd_sub">Tick the habits your household already follows to compute your live source-segregation score and see priority safety fixes backed by SWM Rules, 2026.</p>
           </div>
           <div class="rd-badge-box" id="rd-badge-box">
             <strong id="rd-score">0%</strong>
@@ -109,8 +109,8 @@
           </div>
         </div>
         <div class="rd-actions">
-          <button type="button" class="rd-calc-btn" id="rd-calc-btn">Calculate Ward 48 readiness →</button>
-          <a class="sc-try" href="/sorter" target="_self">Print fridge chart in Sorter →</a>
+          <button type="button" class="rd-calc-btn" id="rd-calc-btn" data-i18n="schemes.rd_btn">Calculate Ward 48 readiness →</button>
+          <a class="sc-try" href="/sorter" target="_self" data-i18n="schemes.rd_sorter">Print fridge chart in Sorter →</a>
         </div>
       </div>
     </div>
@@ -121,9 +121,9 @@
       <div class="steward-card">
         <div class="steward-head">
           <div>
-            <span class="fb-eyebrow">Restricted Steward Review</span>
-            <h2 id="steward-heading">Ward 48 Steward Queue</h2>
-            <p>Review anonymous resident flags and sanitation worker mis-sort reports, update review status, and record a short resolution note. Passcode verification runs on the server.</p>
+            <span class="fb-eyebrow" data-i18n="schemes.st_eyebrow">Restricted Steward Review</span>
+            <h2 id="steward-heading" data-i18n="schemes.st_title">Ward 48 Steward Queue</h2>
+            <p data-i18n="schemes.st_sub">Review anonymous resident flags and sanitation worker mis-sort reports, update review status, and record a short resolution note. Passcode verification runs on the server.</p>
           </div>
           <button type="button" class="st-lock-btn" id="st-lock" hidden>Lock queue</button>
         </div>
@@ -132,7 +132,7 @@
           <label for="st-passcode">Steward passcode
             <input type="password" id="st-passcode" maxlength="64" autocomplete="off" placeholder="Enter Ward 48 steward passcode">
           </label>
-          <button type="submit" class="st-unlock-btn">Unlock review queue →</button>
+          <button type="submit" class="st-unlock-btn" data-i18n="schemes.st_unlock">Unlock review queue →</button>
         </form>
         <div class="st-notice" id="st-notice" aria-live="polite"></div>
 

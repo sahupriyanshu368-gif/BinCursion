@@ -22,7 +22,7 @@
           </div>
         </div>
         <div id="wards" hidden>
-          <button type="button" class="primary" id="confirm">Switch to Ward 48</button>
+          <button type="button" class="primary" id="confirm" data-i18n="hero.switch_ward48">Switch to Arera Colony (Ward 48)</button>
         </div>
       </div>
       <div class="hero-stage" data-active="" role="group" aria-label="Four household waste bins">
@@ -78,8 +78,8 @@
   </section>
 
   <section class="van-band" id="collection-van" aria-labelledby="van-heading">
-    <h2 class="scene-heading" id="van-heading">Inside Bhopal’s collection van</h2>
-    <p class="van-instructions">Drag to turn the van. Tap a hatch or door to open and close it.</p>
+    <h2 class="scene-heading" id="van-heading" data-i18n="home.van_title">Inside Bhopal’s collection van</h2>
+    <p class="van-instructions" data-i18n="home.van_sub">Drag to turn the van. Tap a hatch or door to open and close it.</p>
     <div class="van-stage" data-bay="">
       {{lakeside}}
       <div class="van-loader" aria-hidden="true">
@@ -90,28 +90,28 @@
       <canvas role="img" aria-label="Yellow mini tipper with a green wet waste hopper by the cab and a blue dry waste hopper at the rear"></canvas>
     </div>
     <div class="van-controls" role="group" aria-label="Explore the collection van">
-      <button type="button" data-bay-btn="Dry" aria-pressed="false">Dry waste</button>
-      <button type="button" data-bay-btn="Wet" aria-pressed="false">Wet waste</button>
-      <button type="button" data-bay-btn="Cab" aria-pressed="false">Cab door</button>
-      <button type="button" data-bay-btn="Rear" aria-pressed="false">Rear gate</button>
+      <button type="button" data-bay-btn="Dry" aria-pressed="false" data-i18n="home.van_dry">Dry waste</button>
+      <button type="button" data-bay-btn="Wet" aria-pressed="false" data-i18n="home.van_wet">Wet waste</button>
+      <button type="button" data-bay-btn="Cab" aria-pressed="false" data-i18n="home.van_cab">Cab door</button>
+      <button type="button" data-bay-btn="Rear" aria-pressed="false" data-i18n="home.van_rear">Rear gate</button>
       <div class="van-view" role="group" aria-label="View angle">
         <button type="button" data-turn="-1" aria-label="Rotate van left">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6"/></svg>
         </button>
-        <button type="button" id="van-reset">Reset view</button>
+        <button type="button" id="van-reset" data-i18n="home.van_reset">Reset view</button>
         <button type="button" data-turn="1" aria-label="Rotate van right">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 10a9 9 0 1 0-1 7m1-13v6h-6"/></svg>
         </button>
       </div>
     </div>
-    <p id="van-detail" aria-live="polite">Keep sanitary waste and special care items separate from both hoppers.</p>
+    <p id="van-detail" aria-live="polite" data-i18n="home.van_detail">Keep sanitary waste and special care items separate from both hoppers.</p>
     <p class="van-caution">Modelled on a van in <a href="https://www.bhaskar.com/local/mp/bhopal/news/now-two-answers-will-have-to-be-given-while-giving-garbage-you-will-also-be-able-to-see-the-live-location-of-the-vehicle-129628377.html" target="_blank" rel="noopener noreferrer">Dainik Bhaskar’s photo&nbsp;↗</a>. The exact Ward 48 vehicle and pickup time are unverified.</p>
   </section>
 
   <section class="showcase-band" id="bin-showcase" data-stream="wet" aria-labelledby="sc-heading">
     <div class="showcase-frame">
       <div class="sc-info">
-        <h2 id="sc-heading">Explore each bin up close</h2>
+        <h2 id="sc-heading" data-i18n="home.sc_title">Explore each bin up close</h2>
         <h3 id="sc-title" aria-live="polite">Wet waste</h3>
         <p id="sc-copy"></p>
         <div id="sc-graph" aria-label="Items by group"></div>
@@ -129,7 +129,7 @@
           </button>
           <div class="sc-choices" role="group" aria-label="Switch bins"></div>
         </div>
-        <p class="sc-hint"><span>Scroll to switch bins. </span>Drag to rotate. Tap the lid.</p>
+        <p class="sc-hint"><span data-i18n="home.sc_hint_scroll">Scroll to switch bins. </span><em style="font-style:normal" data-i18n="home.sc_hint_drag">Drag to rotate. Tap the lid.</em></p>
       </div>
     </div>
   </section>
@@ -139,8 +139,8 @@
     <div class="civic-preview-inner">
       <div class="civic-head">
         <div>
-          <h2>Swachh Survekshan city rankings</h2>
-          <p>Compare India's top clean cities year by year and see where Bhopal stands in official MoHUA surveys.</p>
+          <h2 data-i18n="home.rk_title">Swachh Survekshan city rankings</h2>
+          <p data-i18n="home.rk_sub">Compare India's top clean cities year by year and see where Bhopal stands in official MoHUA surveys.</p>
         </div>
         <div class="civic-head-right">
           <div class="yr-pills" id="home-yr-pills" role="tablist" aria-label="Select survey year">
@@ -148,7 +148,7 @@
             <button type="button" class="yr-pill" role="tab" data-yr="2024-25" aria-selected="false">2024–25</button>
             <button type="button" class="yr-pill" role="tab" data-yr="2023" aria-selected="false">2023</button>
           </div>
-          <a class="civic-more" href="/rankings" target="_self">Full Top 10 leaderboard →</a>
+          <a class="civic-more" href="/rankings" target="_self" data-i18n="home.rk_more">Full Top 10 leaderboard →</a>
         </div>
       </div>
       <div class="home-rank-grid" id="home-rank-grid" aria-live="polite"></div>
@@ -160,29 +160,29 @@
     <div class="civic-preview-inner">
       <div class="civic-head">
         <div>
-          <span class="map-chip">Live Satellite &amp; Terrain Coverage</span>
-          <h2>Explore Bhopal on real satellite &amp; terrain tiles</h2>
-          <p>Switch between Esri Satellite imagery, OpenTopoMap terrain contours and street view. Click any Bhopal ward to fly straight to its neighbourhood.</p>
+          <span class="map-chip" data-i18n="home.mp_chip">Live Satellite &amp; Terrain Coverage</span>
+          <h2 data-i18n="home.mp_title">Explore Bhopal on real satellite &amp; terrain tiles</h2>
+          <p data-i18n="home.mp_sub">Switch between Esri Satellite imagery, OpenTopoMap terrain contours and street view. Click any Bhopal ward to fly straight to its neighbourhood.</p>
         </div>
         <div class="civic-head-right">
           <div class="map-layer-bar" id="home-map-layers" role="group" aria-label="Choose map style">
-            <button type="button" class="layer-btn" data-layer="satellite" aria-pressed="true">Satellite</button>
-            <button type="button" class="layer-btn" data-layer="terrain" aria-pressed="false">Terrain</button>
-            <button type="button" class="layer-btn" data-layer="street" aria-pressed="false">Street</button>
+            <button type="button" class="layer-btn" data-layer="satellite" aria-pressed="true" data-i18n="home.mp_sat">Satellite</button>
+            <button type="button" class="layer-btn" data-layer="terrain" aria-pressed="false" data-i18n="home.mp_ter">Terrain</button>
+            <button type="button" class="layer-btn" data-layer="street" aria-pressed="false" data-i18n="home.mp_str">Street</button>
           </div>
-          <a class="civic-more" href="/map" target="_self">Full Bhopal map →</a>
+          <a class="civic-more" href="/map" target="_self" data-i18n="home.mp_more">Full Bhopal map →</a>
         </div>
       </div>
 
       <div class="real-map-grid">
         <div class="ward-fly-panel">
           <div class="map-metrics">
-            <div class="map-metric"><strong>1</strong><span>Active ward (48)</span></div>
-            <div class="map-metric"><strong>169</strong><span>Verified rules</span></div>
-            <div class="map-metric"><strong>1,344</strong><span>6-ward matrix</span></div>
+            <div class="map-metric"><strong>1</strong><span data-i18n="home.mp_m1">Active ward (48)</span></div>
+            <div class="map-metric"><strong>169</strong><span data-i18n="home.mp_m2">Verified rules</span></div>
+            <div class="map-metric"><strong>1,344</strong><span data-i18n="home.mp_m3">6-ward matrix</span></div>
           </div>
           <div class="ward-fly-list" id="home-ward-list"></div>
-          <p class="map-honest">Local Ward 48 handover depots and exact pickup timings remain unverified until confirmed by a dated BMC notice.</p>
+          <p class="map-honest" data-i18n="home.mp_honest">Local Ward 48 handover depots and exact pickup timings remain unverified until confirmed by a dated BMC notice.</p>
         </div>
 
         <div class="real-map-shell">
@@ -198,46 +198,46 @@
     <div class="capabilities-inner">
       <div class="cap-head">
         <div>
-          <span class="coverage-eyebrow">Built for Bhopal · Dedicated Civic Tools</span>
-          <h2 id="cap-heading">Everything live inside BinCursion</h2>
+          <span class="coverage-eyebrow" data-i18n="home.cap_eyebrow">Built for Bhopal · Dedicated Civic Tools</span>
+          <h2 id="cap-heading" data-i18n="home.cap_title">Everything live inside BinCursion</h2>
         </div>
-        <p>Every tool opens on its own clean route backed by verified Ward 48 rules, local SQLite storage, and real-time 3D/map renderers.</p>
+        <p data-i18n="home.cap_sub">Every tool opens on its own clean route backed by verified Ward 48 rules, local SQLite storage, and real-time 3D/map renderers.</p>
       </div>
       <div class="cap-grid">
         <a class="cap-item" href="/bins" target="_self">
           <span class="cap-num">01</span>
-          <h3>Interactive 3D Bin Studio</h3>
-          <p>Inspect all 4 household bins in 360° WebGL, scrub lid angles, and search all 169 rules by name or rule ID.</p>
+          <h3 data-i18n="home.cap1_title">Interactive 3D Bin Studio</h3>
+          <p data-i18n="home.cap1_body">Inspect all 4 household bins in 360° WebGL, scrub lid angles, and search all 169 rules by name or rule ID.</p>
           <span class="cap-go">Open /bins →</span>
         </a>
         <a class="cap-item" href="/sorter" target="_self">
           <span class="cap-num">02</span>
-          <h3>Multi-Item Kitchen Basket Sorter</h3>
-          <p>Sort up to 25 English or Hindi items at once, spot contamination risks, and print a Ward 48 fridge chart.</p>
+          <h3 data-i18n="home.cap2_title">Multi-Item Kitchen Basket Sorter</h3>
+          <p data-i18n="home.cap2_body">Sort up to 25 English or Hindi items at once, spot contamination risks, and print a Ward 48 fridge chart.</p>
           <span class="cap-go">Open /sorter →</span>
         </a>
         <a class="cap-item" href="/journey" target="_self">
           <span class="cap-num">03</span>
-          <h3>Bhopal Waste Journey &amp; Impact</h3>
-          <p>Trace each bin from kitchen to recovery and simulate how mixing mistakes contaminate an entire load.</p>
+          <h3 data-i18n="home.cap3_title">Bhopal Waste Journey &amp; Impact</h3>
+          <p data-i18n="home.cap3_body">Trace each bin from kitchen to recovery and simulate how mixing mistakes contaminate an entire load.</p>
           <span class="cap-go">Open /journey →</span>
         </a>
         <a class="cap-item" href="/quiz" target="_self">
           <span class="cap-num">04</span>
-          <h3>Ward 48 Sorting Challenge Quiz</h3>
-          <p>Test your instincts on 5 real household items including oil-soaked and hazardous traps with legal citations.</p>
+          <h3 data-i18n="home.cap4_title">Ward 48 Sorting Challenge Quiz</h3>
+          <p data-i18n="home.cap4_body">Test your instincts on 5 real household items including oil-soaked and hazardous traps with legal citations.</p>
           <span class="cap-go">Open /quiz →</span>
         </a>
         <a class="cap-item" href="/map" target="_self">
           <span class="cap-num">05</span>
-          <h3>Live Satellite &amp; Terrain Map</h3>
-          <p>Fly across Bhopal wards on Esri Satellite &amp; OpenTopoMap tiles and resolve local colonies honestly.</p>
+          <h3 data-i18n="home.cap5_title">Live Satellite &amp; Terrain Map</h3>
+          <p data-i18n="home.cap5_body">Fly across Bhopal wards on Esri Satellite &amp; OpenTopoMap tiles and resolve local colonies honestly.</p>
           <span class="cap-go">Open /map →</span>
         </a>
         <a class="cap-item" href="/schemes" target="_self">
           <span class="cap-num">06</span>
-          <h3>Schemes, Steward Queue &amp; Audit</h3>
-          <p>Flag missing items into SQLite, triage reports in the Steward Queue, or inspect the 224-case audit.</p>
+          <h3 data-i18n="home.cap6_title">Schemes, Steward Queue &amp; Audit</h3>
+          <p data-i18n="home.cap6_body">Flag missing items into SQLite, triage reports in the Steward Queue, or inspect the 224-case audit.</p>
           <span class="cap-go">Open /schemes →</span>
         </a>
       </div>

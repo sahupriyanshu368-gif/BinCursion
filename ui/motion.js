@@ -68,17 +68,15 @@ function bcAnimatePanel(panel, opening, origin = "top right") {
   if (!panel) return
   if (opening) {
     panel.hidden = false
-    const run = gsap => {
-      if (!gsap) return
+    if (_bcMotionState.gsap) {
+      const gsap = _bcMotionState.gsap
       gsap.killTweensOf(panel)
       gsap.fromTo(
         panel,
         { opacity: 0, y: -8, scale: 0.96, transformOrigin: origin },
-        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "power3.out", overwrite: "auto", clearProps: "transform,opacity" }
+        { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "power3.out", overwrite: "auto", clearProps: "transform,opacity" }
       )
     }
-    if (_bcMotionState.gsap) run(_bcMotionState.gsap)
-    else loadGsapRuntime().then(({ gsap }) => run(gsap))
   } else {
     const finish = () => {
       panel.hidden = true

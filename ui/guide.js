@@ -1,7 +1,7 @@
 function renderPage({ parentElement, data, setStateValue }) {
   const find = selector => parentElement.querySelector(selector)
   const page = find(".page")
-  const input = find("input")
+  const input = find("#search input")
   const results = find("#results")
   const intro = find("#intro")
   const area = find("#area")
@@ -46,26 +46,32 @@ function renderPage({ parentElement, data, setStateValue }) {
   const QUICK_STICKERS = [
     {
       name: "Banana peel",
+      hi: "केले का छिलका",
       svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5c1 5-1 10-7 16-3 3-4 4-3 5 3 2 9-1 13-6 2 3 5 5 8 4 1-1-1-4-3-6-3-3-4-8-4-13Z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 6c0 6-3 12-9 17" fill="none" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/><path d="M15 5h4v3h-4Z" fill="#713f12"/></svg>'
     },
     {
       name: "Pizza box",
+      hi: "पिज़्ज़ा बॉक्स",
       svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13l12-6 12 6-12 6Z" fill="#e6b67d" stroke="#7c4a1d" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 13v7l12 6 12-6v-7" fill="#d49b5c" stroke="#7c4a1d" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 19v7" stroke="#7c4a1d" stroke-width="1.6"/><path d="M11 12.5l5-2.6 5 2.6-5 2.4Z" fill="#ef4444"/><circle cx="15.5" cy="12.3" r="1.2" fill="#fde047"/><circle cx="18" cy="12.8" r="1" fill="#fde047"/></svg>'
     },
     {
       name: "Sanitary pad",
+      hi: "सैनिटरी पैड",
       svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="18" height="20" rx="5" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.7"/><path d="M16 11v10M11 16h10" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/><path d="M7 12l-2 2v4l2 2M25 12l2 2v4l-2 2" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5" stroke-linejoin="round"/></svg>'
     },
     {
       name: "Battery",
+      hi: "बैटरी",
       svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="12" y="4" width="8" height="3.5" rx="1.2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/><rect x="8.5" y="7.5" width="15" height="20" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.7"/><rect x="10.5" y="10" width="11" height="5" rx="1" fill="#f59e0b"/><path d="M17.5 16.5l-3.5 5h2.7l-1.2 4 4-5.5h-2.8Z" fill="#fde047"/></svg>'
     },
     {
       name: "खिचड़ी",
+      hi: "खिचड़ी",
       svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h22c0 6.5-4.5 11-11 11S5 22.5 5 16Z" fill="#15803d" stroke="#14532d" stroke-width="1.7"/><path d="M7 16c2-3.5 5.5-5 9-5s7 1.5 9 5Z" fill="#fde047" stroke="#a16207" stroke-width="1.5"/><path d="M12 8.5c0-1.6 1.2-2.2 1.2-3.5M16.5 8c0-1.6 1.2-2.2 1.2-3.5M20.5 8.5c0-1.6 1.2-2.2 1.2-3.5" fill="none" stroke="#9a5b13" stroke-width="1.6" stroke-linecap="round"/></svg>'
     },
     {
       name: "Thermometer",
+      hi: "थर्मामीटर",
       svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 5a2 2 0 0 1 4 0v13.2a4.5 4.5 0 1 1-4 0Z" fill="#f8fafc" stroke="#1e293b" stroke-width="1.7"/><circle cx="16" cy="22.5" r="2.7" fill="#dc2626"/><path d="M16 11v11" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/><path d="M19.5 9h3M19.5 12.5h2.2M19.5 16h3" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/></svg>'
     }
   ]
@@ -142,15 +148,15 @@ function renderPage({ parentElement, data, setStateValue }) {
     return button
   }
 
+  const t = (key, fallback) => (typeof window.bcT === "function" ? window.bcT(key, fallback) : fallback)
+
   function activateWard48() {
     state.ward = "48"
     find("#wards").hidden = true
     find("#search").hidden = false
     const aside = find("#search aside")
     if (aside) aside.hidden = false
-    intro.textContent = introCopy
-    const wardLabel = find("#ward-label")
-    if (wardLabel) wardLabel.textContent = "Ward 48"
+    intro.textContent = t("hero.intro", introCopy)
     const wardBtn = find("#ward-48")
     if (wardBtn) wardBtn.setAttribute("aria-pressed", "true")
   }
@@ -161,11 +167,9 @@ function renderPage({ parentElement, data, setStateValue }) {
     input.value = state.query = ""
     find("#wards").hidden = false
     find("#search").hidden = true
-    const wardLabel = find("#ward-label")
-    if (wardLabel) wardLabel.textContent = "Select ward"
     const wardBtn = find("#ward-48")
     if (wardBtn) wardBtn.setAttribute("aria-pressed", "false")
-    intro.textContent = "Only Ward 48 in Bhopal is covered right now. Please check with your local waste collector."
+    intro.textContent = t("res.other_ward_msg", "Only Ward 48 (Arera Colony) in Bhopal is covered right now. Please check with your local waste collector.")
   }
 
   function search(query) {
@@ -178,10 +182,10 @@ function renderPage({ parentElement, data, setStateValue }) {
 
   function appendHandoverBox(parent, noteText, portalUrl) {
     const handover = make("div", undefined, "handover-note", parent)
-    make("strong", "Local handover", undefined, handover)
-    handover.append(noteText || "Ward 48 handover point and pickup time are unverified.")
+    make("strong", t("res.handover", "Local handover"), undefined, handover)
+    handover.append(noteText || t("res.handover_default", "Ward 48 handover point and pickup time are unverified."))
     if (portalUrl) {
-      const link = make("a", "Check BMC Citizen Portal ↗", undefined, handover)
+      const link = make("a", t("res.bmc_portal", "Check BMC Citizen Portal ↗"), undefined, handover)
       link.href = portalUrl
       link.target = "_blank"
       link.rel = "noopener noreferrer"
@@ -214,8 +218,8 @@ function renderPage({ parentElement, data, setStateValue }) {
     appendHandoverBox(card, guidance?.handover_note, guidance?.bmc_portal_url)
 
     const foot = make("div", undefined, "result-foot", card)
-    action("Search again", () => { clear(); search("") }, "reset-btn", foot)
-    const flagLink = make("a", "Flag missing item →", "result-secondary-link", foot)
+    action(t("res.search_again", "Search again"), () => { clear(); search("") }, "reset-btn", foot)
+    const flagLink = make("a", t("res.flag_missing", "Flag missing item →"), "result-secondary-link", foot)
     flagLink.href = "/schemes"
     flagLink.target = "_self"
 
@@ -232,11 +236,11 @@ function renderPage({ parentElement, data, setStateValue }) {
     setActiveBin("")
     const card = make("div", undefined, "clarify-card condition-check")
     const header = make("div", undefined, "stage-header", card)
-    make("span", "Condition check · Verify before sorting", "stage-pill", header)
-    action("Clear", () => { clear(); search("") }, "stage-clear", header)
+    make("span", t("res.cond_pill", "Condition check · Verify before sorting"), "stage-pill", header)
+    action(t("res.clear", "Clear"), () => { clear(); search("") }, "stage-clear", header)
     make("h2", prompt.question, undefined, card)
     const choices = make("div", undefined, "clarify-actions", card)
-    for (const [answer, label] of [["yes", prompt.yes], ["no", prompt.no], ["unsure", "I’m not sure"]]) {
+    for (const [answer, label] of [["yes", prompt.yes], ["no", prompt.no], ["unsure", t("res.not_sure", "I’m not sure")]]) {
       action(label, () => send({
         answer, id: prompt.id, confirmed: answer === "yes"
       }), "option", choices).dataset.answer = answer
@@ -248,13 +252,13 @@ function renderPage({ parentElement, data, setStateValue }) {
     clear()
     const card = make("div", undefined, "clarify-card")
     const header = make("div", undefined, "stage-header", card)
-    make("span", "Step 2 of 2 · Confirm item", "stage-pill", header)
-    action("Clear", () => { clear(); search("") }, "stage-clear", header)
-    make("h2", "Does this describe your item?", undefined, card)
+    make("span", t("res.step2", "Step 2 of 2 · Confirm item"), "stage-pill", header)
+    action(t("res.clear", "Clear"), () => { clear(); search("") }, "stage-clear", header)
+    make("h2", t("res.confirm_q", "Does this describe your item?"), undefined, card)
     make("p", match.item, undefined, card)
     const actions = make("div", undefined, "clarify-actions", card)
-    action("Yes, show guidance", () => send({ id: match.id, confirmed: true }), "primary", actions).focus()
-    action("I’m not sure", () => { clear(); unknown() }, "option", actions)
+    action(t("res.yes_show", "Yes, show guidance"), () => send({ id: match.id, confirmed: true }), "primary", actions).focus()
+    action(t("res.not_sure", "I’m not sure"), () => { clear(); unknown() }, "option", actions)
     if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.42 })
   }
 
@@ -290,6 +294,9 @@ function renderPage({ parentElement, data, setStateValue }) {
       labels.forEach((label, i) => {
         label.textContent = label.dataset[lang]
         binTiles[i].setAttribute("aria-label", lang === "hi" ? label.textContent : label.textContent + " bin")
+      })
+      parentElement.querySelectorAll(".quick .sticker-lbl").forEach(lbl => {
+        if (lbl.dataset[lang]) lbl.textContent = lbl.dataset[lang]
       })
       const key = banterPaused ? "hero.banter_off" : "hero.banter_on"
       toggleBanterBtn.querySelector(".banter-lbl").textContent = strings[lang][key]
@@ -678,26 +685,23 @@ function renderPage({ parentElement, data, setStateValue }) {
       finishIntro()
     }, { once: true })
 
-    const ward48Btn = find("#ward-48")
-    if (ward48Btn) {
-      ward48Btn.onclick = () => {
-        area.click()
+    shellNode.addEventListener("bc-locality-change", event => {
+      if (event.detail?.covered) {
         activateWard48()
         input.focus()
-      }
-    }
-    const otherWardMenu = find("#other-ward")
-    if (otherWardMenu) {
-      otherWardMenu.onclick = () => {
-        area.click()
+      } else {
         showOtherWard()
       }
-    }
+    }, { signal })
     const otherBtn = find("#other")
-    if (otherBtn) otherBtn.onclick = () => showOtherWard()
+    if (otherBtn) otherBtn.onclick = () => {
+      shellNode.bcSetLocality?.("other")
+      showOtherWard()
+    }
     const confirmBtn = find("#confirm")
     if (confirmBtn) {
       confirmBtn.onclick = () => {
+        shellNode.bcSetLocality?.("arera-48")
         activateWard48()
         send()
         input.focus()
@@ -708,7 +712,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       state.query = input.value
       if (state.query.trim().length >= 2) state.timer = setTimeout(() => send(), 220)
     }
-    find("form").onsubmit = event => {
+    find("#search form").onsubmit = event => {
       event.preventDefault()
       if (input.value.trim().length < 2) {
         clear()
@@ -723,7 +727,8 @@ function renderPage({ parentElement, data, setStateValue }) {
     for (const item of QUICK_STICKERS) {
       const button = document.createElement("button")
       button.type = "button"
-      button.innerHTML = `<span class="sticker-ico" aria-hidden="true">${item.svg}</span><span class="sticker-lbl">${item.name}</span>`
+      const lbl = lang === "hi" ? item.hi : item.name
+      button.innerHTML = `<span class="sticker-ico" aria-hidden="true">${item.svg}</span><span class="sticker-lbl" data-en="${item.name}" data-hi="${item.hi}">${lbl}</span>`
       button.onclick = () => { search(item.name); input.focus() }
       quick.append(button)
     }
@@ -750,7 +755,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     const grid = make("div", undefined, "answer-grid", card)
 
     const prepBox = make("div", undefined, "prep-box", grid)
-    make("h3", "How to prepare", undefined, prepBox)
+    make("h3", t("res.prep", "How to prepare"), undefined, prepBox)
     if (Array.isArray(g.prep_steps) && g.prep_steps.length) {
       const ul = make("ul", undefined, "prep-list", prepBox)
       for (const step of g.prep_steps) make("li", step, undefined, ul)
@@ -764,7 +769,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     if (Array.isArray(data.sources) && data.sources.length) {
       const links = make("div", undefined, "source-links", metaCol)
       data.sources.forEach((url, index) => {
-        const link = make("a", index ? "Battery rules ↗" : "Official source ↗", undefined, links)
+        const link = make("a", index ? t("res.battery_src", "Battery rules ↗") : t("res.official_src", "Official source ↗"), undefined, links)
         link.href = url
         link.target = "_blank"
         link.rel = "noopener noreferrer"
@@ -772,7 +777,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     }
 
     const foot = make("div", undefined, "result-foot", card)
-    action("Search again", () => { clear(); search("") }, "reset-btn", foot)
+    action(t("res.search_again", "Search again"), () => { clear(); search("") }, "reset-btn", foot)
     const studioLink = make("a", `Browse ${data.category} bin in 3D →`, "result-secondary-link", foot)
     studioLink.href = "/bins?stream=" + encodeURIComponent(data.category)
     studioLink.target = "_self"
@@ -794,9 +799,9 @@ function renderPage({ parentElement, data, setStateValue }) {
       setActiveBin("")
       const panel = make("div", undefined, "stage-panel")
       const header = make("div", undefined, "stage-header", panel)
-      make("span", "Step 1 of 2 · Choose match", "stage-pill", header)
-      action("Clear", () => { clear(); search("") }, "stage-clear", header)
-      make("h2", "Choose your item", "result-heading", panel)
+      make("span", t("res.step1", "Step 1 of 2 · Choose match"), "stage-pill", header)
+      action(t("res.clear", "Clear"), () => { clear(); search("") }, "stage-clear", header)
+      make("h2", t("res.choose_item", "Choose your item"), "result-heading", panel)
       const list = make("div", undefined, "option-list", panel)
       for (const match of data.matches) action(match.item, () => clarify(match), "option", list)
       if (typeof bcAnimateSwap === "function") {

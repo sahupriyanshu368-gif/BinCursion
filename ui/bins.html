@@ -3,9 +3,9 @@
     <div class="bins-hero-inner">
       <div class="bins-hero-grid">
         <div class="bins-hero-copy">
-          <a class="bins-crumb" href="/" target="_self">← Back to Ward 48 search</a>
+          <a class="bins-crumb" href="/" target="_self" data-i18n="bins.back">← Back to Ward 48 search</a>
           <h1 id="bins-heading">Wet waste bin studio</h1>
-          <p id="bins-summary">Rotate the 3D household bin 360°, test the lid opening states, and browse every verified Ward 48 item by sub-category.</p>
+          <p id="bins-summary" data-i18n="bins.summary">Rotate the 3D household bin 360°, test the lid opening states, and browse every verified Ward 48 item by sub-category.</p>
           <div class="bins-switcher" id="bins-switcher" role="tablist" aria-label="Select waste category"></div>
         </div>
 
@@ -18,13 +18,13 @@
           </div>
           <div class="lid-controls">
             <div class="lid-presets" role="group" aria-label="Lid position presets">
-              <button type="button" class="lid-btn" data-lid="0" aria-pressed="false">Closed</button>
-              <button type="button" class="lid-btn" data-lid="22" aria-pressed="true">Ajar</button>
-              <button type="button" class="lid-btn" data-lid="72" aria-pressed="false">Open</button>
-              <button type="button" class="lid-btn lid-reset" id="bin-3d-reset">Reset 360°</button>
+              <button type="button" class="lid-btn" data-lid="0" aria-pressed="false" data-i18n="bins.closed">Closed</button>
+              <button type="button" class="lid-btn" data-lid="22" aria-pressed="true" data-i18n="bins.ajar">Ajar</button>
+              <button type="button" class="lid-btn" data-lid="72" aria-pressed="false" data-i18n="bins.open">Open</button>
+              <button type="button" class="lid-btn lid-reset" id="bin-3d-reset" data-i18n="bins.reset">Reset 360°</button>
             </div>
             <label class="lid-slider-wrap">
-              <span>Lid angle <strong id="lid-deg">22°</strong></span>
+              <span><span data-i18n="bins.lid_angle">Lid angle</span> <strong id="lid-deg">22°</strong></span>
               <input type="range" id="lid-slider" min="0" max="75" value="22" aria-label="Lid opening angle">
             </label>
           </div>
@@ -39,11 +39,11 @@
       <div class="bins-toolbar">
         <div class="bins-toolbar-left">
           <span id="bins-count">Showing all verified items</span>
-          <span class="bins-handover">Ward 48 pickup time and local handover points remain unverified.</span>
+          <span class="bins-handover" data-i18n="bins.handover">Ward 48 pickup time and local handover points remain unverified.</span>
         </div>
         <label class="bins-filter-box" for="bins-search">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input type="search" id="bins-search" maxlength="60" placeholder="Filter by item or rule ID..." aria-label="Filter verified items in this bin">
+          <input type="search" id="bins-search" maxlength="60" placeholder="Filter by item or rule ID..." data-i18n-placeholder="bins.search_ph" aria-label="Filter verified items in this bin">
         </label>
       </div>
       <div class="bins-gallery" id="bins-gallery" aria-live="polite"></div>

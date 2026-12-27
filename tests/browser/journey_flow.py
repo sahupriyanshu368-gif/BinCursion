@@ -34,28 +34,38 @@ def check_journey_and_quiz():
         expect(page.locator(".quiz-feedback")).to_be_visible()
         expect(page.locator(".qz-fb-cards")).to_be_visible()
 
-        # 3. Decluttered Tools dropdown + Bilingual EN / Hindi toggle + Global Toast notification
-        tools = page.locator('[data-panel="nav-tools"]')
-        bhopal = page.locator('[data-panel="nav-bhopal"]')
+        # 3. 3-column Explore mega-menu + Choose your locality popover + Bilingual EN / Hindi toggle
+        explore = page.locator('[data-panel="nav-explore"]')
         tools_labels = page.locator("#nav-tools strong")
         bhopal_labels = page.locator("#nav-bhopal strong")
-        tools.click()
-        expect(page.locator("#nav-tools")).to_be_visible()
+        explore.click()
+        expect(page.locator("#nav-explore")).to_be_visible()
         expect(tools_labels).to_have_text([
             "Kitchen Basket Sorter", "Waste Journey & Impact", "Ward 48 Sorting Quiz", "Daily Sorting Routine",
         ])
-        bhopal.click()
-        expect(page.locator("#nav-bhopal")).to_be_visible()
         expect(bhopal_labels).to_have_text([
-            "Ward Coverage Map", "Swachh Rankings", "Schemes & Steward Queue", "Field Guides & Audit",
+            "Locality Coverage Map", "Swachh Rankings", "Schemes & Steward Queue", "Field Guides & Audit",
         ])
+
+        # Locality popover with select box + Google Maps tab
+        page.locator("#area").click()
+        expect(page.locator("#ward-picker")).to_be_visible()
+        expect(page.locator("#ward-picker .loc-head-title strong")).to_have_text("Choose your locality")
+        page.locator("#locality-select").select_option("shahpura-48")
+        expect(page.locator("#ward-label")).to_have_text("Shahpura · 48")
+        page.locator('[data-loc-tab="maps"]').click()
+        expect(page.locator("#loc-pane-maps")).to_be_visible()
+        page.locator("#loc-close-btn").click()
+        expect(page.locator("#ward-picker")).to_be_hidden()
+
+        # Switch to full Hindi mode and verify mega-menu + locality + routine
         page.locator("#lang-toggle").click()
         expect(page.locator("#lang-toggle")).to_have_attribute("aria-pressed", "true")
         expect(page.locator('.bc-toast[data-type="info"]').filter(has_text="भाषा: हिंदी")).to_be_visible()
+        explore.click()
         expect(bhopal_labels).to_have_text([
-            "वार्ड सेवा का नक्शा", "स्वच्छता रैंकिंग", "योजनाएँ और रिपोर्ट की समीक्षा", "मैदानी गाइड और ऑडिट",
+            "इलाका और सेवा का नक्शा", "स्वच्छता रैंकिंग", "योजनाएँ और रिपोर्ट की समीक्षा", "मैदानी गाइड और ऑडिट",
         ])
-        tools.click()
         expect(tools_labels).to_have_text([
             "रसोई के कचरे की छँटाई", "कचरे का सफ़र और असर", "वार्ड 48 कचरा छँटाई क्विज़", "रोज़ की कचरा छँटाई",
         ])
@@ -64,7 +74,7 @@ def check_journey_and_quiz():
         expect(tools_labels.first).to_have_text("Kitchen Basket Sorter")
 
         if not tools_labels.first.is_visible():
-            tools.click()
+            explore.click()
         page.locator('#nav-tools a[href="/routine"]').click()
         expect(page.locator(".routine h1")).to_have_text("A day of sorting at home")
         expect(page.locator(".routine img")).to_have_count(5)

@@ -8,7 +8,9 @@ def test_i18n_covers_both_languages_for_every_key():
     en_keys = set(UI_TRANSLATIONS["en"].keys())
     hi_keys = set(UI_TRANSLATIONS["hi"].keys())
     assert en_keys == hi_keys
-    assert len(en_keys) >= 18
+    assert len(en_keys) >= 120
+    assert UI_TRANSLATIONS["en"]["loc.title"] == "Choose your locality"
+    assert UI_TRANSLATIONS["hi"]["loc.title"] == "अपना इलाका चुनें"
     for key in en_keys:
         assert UI_TRANSLATIONS["en"][key].strip()
         assert UI_TRANSLATIONS["hi"][key].strip()

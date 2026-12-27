@@ -103,14 +103,21 @@ def test_hero_stats_and_catalog_payload_reflect_all_169_rules():
 
 def test_bilingual_ui_telemetry_and_visual_quiz_markup():
     navbar_html = (ROOT / "ui" / "navbar.html").read_text(encoding="utf-8")
+    ward_html = (ROOT / "ui" / "ward.html").read_text(encoding="utf-8")
     guide_html = (ROOT / "ui" / "guide.html").read_text(encoding="utf-8")
     quiz_html = (ROOT / "ui" / "quiz.html").read_text(encoding="utf-8")
     quiz_js = (ROOT / "ui" / "quiz.js").read_text(encoding="utf-8")
     schemes_html = (ROOT / "ui" / "schemes.html").read_text(encoding="utf-8")
 
     assert 'id="lang-toggle"' in navbar_html
+    assert 'id="nav-explore"' in navbar_html
     assert 'id="nav-tools"' in navbar_html
     assert 'id="nav-bhopal"' in navbar_html
+    assert 'id="nav-bincursion"' in navbar_html
+    assert "Choose your locality" in ward_html
+    assert "Choose your ward" not in ward_html
+    assert 'id="locality-select"' in ward_html
+    assert 'data-loc-tab="maps"' in ward_html
     assert 'class="bin-lbl-text"' in guide_html
     assert 'data-hi="गीला कचरा"' in guide_html
     assert 'id="quiz-modes"' in quiz_html

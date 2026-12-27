@@ -147,36 +147,43 @@ def hero_stats_html():
     analytics = ward48_coverage_analytics()
     controls = []
     panels = []
+    stream_i18n = {
+        "wet": ("footer.wet", "home.setup_wet_title", "home.setup_wet_body", "home.setup_wet_cta"),
+        "dry": ("footer.dry", "home.setup_dry_title", "home.setup_dry_body", "home.setup_dry_cta"),
+        "sanitary": ("footer.sanitary", "home.setup_sanitary_title", "home.setup_sanitary_body", "home.setup_sanitary_cta"),
+        "special-care": ("footer.special", "home.setup_special_title", "home.setup_special_body", "home.setup_special_cta"),
+    }
     for index, stream in enumerate(analytics.streams):
         title, action, alt = HOME_SETUP[stream.key]
+        tab_k, title_k, body_k, cta_k = stream_i18n[stream.key]
         selected = "true" if index == 0 else "false"
         hidden = "" if index == 0 else " hidden"
         controls.append(
             f'<button type="button" data-setup="{stream.key}" aria-pressed="{selected}" '
-            f'aria-controls="setup-{stream.key}">{stream.label}</button>'
+            f'aria-controls="setup-{stream.key}" data-i18n="{tab_k}">{stream.label}</button>'
         )
         panels.append(
             f'<div class="setup-step" id="setup-{stream.key}"{hidden}>'
             f'<img src="/app/static/home/{stream.key}.webp" width="1152" height="648" '
             f'alt="{alt}" loading="lazy">'
-            f'<h3>{title}</h3><p>{action}</p>'
-            f'<button type="button" class="setup-jump" data-jump-stream="{stream.label}">'
+            f'<h3 data-i18n="{title_k}">{title}</h3><p data-i18n="{body_k}">{action}</p>'
+            f'<button type="button" class="setup-jump" data-jump-stream="{stream.label}" data-i18n="{cta_k}">'
             f'Explore the {stream.label.lower()} bin in 3D ↓</button></div>'
         )
 
     return (
         '<div class="coverage-viz-grid">'
         '<div class="radar-panel">'
-        '<h2>Ward 48 catalog coverage</h2>'
-        f'<p>Search <strong>{analytics.total_rules}</strong> verified items using '
+        '<h2 data-i18n="home.cov_title">Ward 48 catalog coverage</h2>'
+        f'<p data-i18n="home.cov_sub">Search <strong>{analytics.total_rules}</strong> verified items using '
         f'{analytics.total_aliases:,} terms in English, Hindi and Hinglish.</p>'
         '<div class="radar-legend">'
-        '<span><i class="leg-rule"></i>Verified rules</span>'
-        '<span><i class="leg-alias"></i>Search terms</span></div>'
+        '<span><i class="leg-rule"></i><span data-i18n="home.cov_leg_rule">Verified rules</span></span>'
+        '<span><i class="leg-alias"></i><span data-i18n="home.cov_leg_alias">Search terms</span></span></div>'
         f'{render_radar_svg(analytics)}'
-        '<p class="coverage-note">Each line uses its own scale. The labels show exact counts for eight common groups.</p>'
+        '<p class="coverage-note" data-i18n="home.cov_note">Each line uses its own scale. The labels show exact counts for eight common groups.</p>'
         '</div>'
-        '<div class="setup-guide"><h2>Set up your bins at home</h2>'
+        '<div class="setup-guide"><h2 data-i18n="home.setup_title">Set up your bins at home</h2>'
         f'<div class="setup-options" role="group" aria-label="Waste stream">{"".join(controls)}</div>'
         f'<div aria-live="polite">{"".join(panels)}</div>'
         '</div></div>'
@@ -197,11 +204,11 @@ def transition_html(mark):
 
 
 def _screen_signature(name):
-    files = ["mark.svg", "navbar.html", "footer.html", "preview.html", "tokens.css", "navbar.css", "transition.css", "toast.css", "footer.css", "motion.js", "transition.js", "toast.js", "navbar.js", name + ".html", name + ".css", name + ".js"]
+    files = ["mark.svg", "navbar.html", "ward.html", "footer.html", "preview.html", "tokens.css", "navbar.css", "transition.css", "toast.css", "footer.css", "motion.js", "transition.js", "toast.js", "navbar.js", name + ".html", name + ".css", name + ".js"]
     if name in {"guide", "bins"}:
         files.append("models.js")
     if name == "guide":
-        files.extend(["ward.html", "lakeside.svg", "vehicle.css", "showcase.css", "sections.css", "vehicle.js", "showcase.js", "sections.js"])
+        files.extend(["lakeside.svg", "vehicle.css", "showcase.css", "sections.css", "vehicle.js", "showcase.js", "sections.js"])
     return tuple((UI / f).stat().st_mtime_ns for f in files if (UI / f).is_file())
 
 
@@ -229,8 +236,8 @@ def _build_screen(name, _sig):
         js_files.append(name + ".js")
     if name in {"guide", "bins"}:
         js_files.append("models.js")
+    context = asset("ward.html")
     if name == "guide":
-        context = asset("ward.html")
         body = (
             body.replace("{{hero_stats}}", hero_stats_html())
             .replace("{{lakeside}}", asset("lakeside.svg"))
@@ -240,28 +247,19 @@ def _build_screen(name, _sig):
         css_files.extend(["vehicle.css", "showcase.css", "sections.css"])
         js_files.extend(["vehicle.js", "showcase.js", "sections.js"])
     elif name == "bins":
-        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{catalog_json}}", catalog_payload_json())
     elif name == "sorter":
-        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{sorter_presets_json}}", sorter_presets_json())
     elif name == "journey":
-        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{journey_json}}", journey_payload_json())
     elif name == "quiz":
-        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{quiz_json}}", quiz_payload_json())
     elif name == "schemes":
-        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{civic_json}}", civic_payload_json()).replace("{{readiness_json}}", readiness_payload_json())
     elif name in {"rankings", "map"}:
-        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{civic_json}}", civic_payload_json())
     elif name == "articles":
-        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{civic_json}}", civic_payload_json()).replace("{{eval_json}}", eval_payload_json())
-    else:
-        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
     css_files.append("footer.css")
     launcher = asset("preview.html")
     i18n_tag = f'<script type="application/json" id="i18n-data">{i18n_payload_json()}</script>'

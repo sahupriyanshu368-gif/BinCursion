@@ -3,26 +3,26 @@
     <div class="mp-inner">
       <div class="mp-hero-top">
         <div>
-          <a class="mp-back" href="/" target="_self">← Back to Ward 48 search</a>
-          <span class="mp-eyebrow">Bhopal Municipal Corporation · Live Geospatial Coverage</span>
-          <h1>Bhopal ward &amp; terrain map</h1>
-          <p>Inspect real satellite imagery and terrain contours across Ward 48 (Arera Colony) and our five researched Bhopal expansion wards. Test ambiguous locality names like Shahpura or Kolar below.</p>
+          <a class="mp-back" href="/" target="_self" data-i18n="bins.back">← Back to Ward 48 search</a>
+          <span class="mp-eyebrow" data-i18n="map.eyebrow">Bhopal Municipal Corporation · Live Geospatial Coverage</span>
+          <h1 data-i18n="map.title">Bhopal locality &amp; terrain map</h1>
+          <p data-i18n="map.sub">Inspect real satellite imagery and terrain contours across Ward 48 (Arera Colony) and our five researched Bhopal expansion wards. Test ambiguous locality names like Shahpura or Kolar below.</p>
         </div>
         <div class="mp-layers" id="mp-layers" role="group" aria-label="Choose map tiles">
-          <button type="button" class="mp-layer-btn" data-layer="satellite" aria-pressed="true">Satellite</button>
-          <button type="button" class="mp-layer-btn" data-layer="terrain" aria-pressed="false">Terrain</button>
-          <button type="button" class="mp-layer-btn" data-layer="street" aria-pressed="false">Street</button>
+          <button type="button" class="mp-layer-btn" data-layer="satellite" aria-pressed="true" data-i18n="home.mp_sat">Satellite</button>
+          <button type="button" class="mp-layer-btn" data-layer="terrain" aria-pressed="false" data-i18n="home.mp_ter">Terrain</button>
+          <button type="button" class="mp-layer-btn" data-layer="street" aria-pressed="false" data-i18n="home.mp_str">Street</button>
         </div>
       </div>
 
       <div class="mp-workspace">
         <aside class="mp-sidebar">
           <div class="mp-resolver">
-            <h2>Check Bhopal locality ambiguity</h2>
-            <p>Broad names cross ward boundaries. Test how BinCursion prevents silent mis-routing.</p>
+            <h2 data-i18n="map.res_title">Check Bhopal locality ambiguity</h2>
+            <p data-i18n="map.res_sub">Broad names cross ward boundaries. Test how BinCursion prevents silent mis-routing.</p>
             <form id="mp-resolve-form">
-              <input type="search" id="mp-resolve-input" maxlength="80" placeholder="Try Shahpura, Kolar, Arera Colony..." aria-label="Check Bhopal locality">
-              <button type="submit">Check</button>
+              <input type="search" id="mp-resolve-input" maxlength="80" placeholder="Try Shahpura, Kolar, Arera Colony..." data-i18n-placeholder="map.res_ph" aria-label="Check Bhopal locality">
+              <button type="submit" data-i18n="map.res_btn">Check</button>
             </form>
             <div class="mp-quick-loc">
               <button type="button" data-loc="Shahpura">Shahpura</button>
@@ -51,10 +51,10 @@
     <div class="mp-inner">
       <div class="mp-matrix-head">
         <div>
-          <h2>Six-ward coverage &amp; verification matrix</h2>
-          <p>Only Ward 48 is active for disposal guidance. All 1,344 six-ward scenarios keep local handover status honest until verified by dated municipal notices.</p>
+          <h2 data-i18n="map.matrix_title">Six-ward coverage &amp; verification matrix</h2>
+          <p data-i18n="map.matrix_sub">Only Ward 48 is active for disposal guidance. All 1,344 six-ward scenarios keep local handover status honest until verified by dated municipal notices.</p>
         </div>
-        <a class="mp-bmc-link" href="https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html" target="_blank" rel="noopener noreferrer">Official BMC Portal ↗</a>
+        <a class="mp-bmc-link" href="https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html" target="_blank" rel="noopener noreferrer" data-i18n="map.bmc_btn">Official BMC Portal ↗</a>
       </div>
       <div class="mp-table-wrap">
         <table class="mp-table">
