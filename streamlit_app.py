@@ -200,6 +200,8 @@ def _screen_signature(name):
         files.append("vehicle.js")
     if name == "guide":
         files.extend(["lakeside.svg", "vehicle.css", "showcase.css", "sections.css", "vehicle.js", "showcase.js", "sections.js"])
+    if name == "rankings":
+        files.append("india_map.svg")
     return tuple((UI / f).stat().st_mtime_ns for f in files if (UI / f).is_file())
 
 
@@ -252,7 +254,9 @@ def _build_screen(name, _sig):
         body = body.replace("{{quiz_json}}", quiz_payload_json())
     elif name == "schemes":
         body = body.replace("{{civic_json}}", civic_payload_json()).replace("{{readiness_json}}", readiness_payload_json())
-    elif name in {"rankings", "map"}:
+    elif name == "rankings":
+        body = body.replace("{{civic_json}}", civic_payload_json()).replace("{{india_map}}", asset("india_map.svg"))
+    elif name == "map":
         body = body.replace("{{civic_json}}", civic_payload_json())
     elif name == "field_guide":
         guides = json.dumps(civic_payload()["articles"], ensure_ascii=False)

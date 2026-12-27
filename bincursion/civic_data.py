@@ -6,68 +6,7 @@ Local Ward 48 handover points and pickup schedules remain explicitly unverified.
 
 from __future__ import annotations
 
-SWACHH_SURVEKSHAN: dict[str, dict] = {
-    "2025-26": {
-        "edition": "10th Edition (Announced Nov 2026)",
-        "short_year": "'26",
-        "framework": "Super Swachh League + Swachh Shehar Jodi mentor-mentee tiers",
-        "source_label": "PIB · MoHUA Swachh Survekshan 2025-26",
-        "source_url": "https://ss2026.sbmurban.org/",
-        "bhopal_note": "Bhopal remains a national focus city in Madhya Pradesh; ward-level cleanliness scores are not published as live public ward feeds.",
-        "entries": [
-            {"rank": 1, "city": "Navi Mumbai", "slug": "navi-mumbai", "state": "Maharashtra", "code": "MH", "tier": "Super Swachh League #1", "badge": "WINNER #1", "tone": "gold", "metric_a": "01", "metric_a_lbl": "League Rank", "metric_b": "10TH", "metric_b_lbl": "Edition"},
-            {"rank": 2, "city": "Surat", "slug": "surat", "state": "Gujarat", "code": "GJ", "tier": "Super Swachh League #2", "badge": "SUPER LEAGUE", "tone": "gold", "metric_a": "02", "metric_a_lbl": "League Rank", "metric_b": "10TH", "metric_b_lbl": "Edition"},
-            {"rank": 3, "city": "Vijayawada", "slug": "vijayawada", "state": "Andhra Pradesh", "code": "AP", "tier": "Super Swachh League #3", "badge": "SUPER LEAGUE", "tone": "teal", "metric_a": "03", "metric_a_lbl": "League Rank", "metric_b": "10TH", "metric_b_lbl": "Edition"},
-            {"rank": 4, "city": "Indore · Depalpur", "slug": "indore", "state": "Madhya Pradesh", "code": "MP", "tier": "Swachh Shehar Jodi Mentor #2", "badge": "MENTOR CITY", "tone": "gold", "metric_a": "02", "metric_a_lbl": "Mentor Rank", "metric_b": "8X", "metric_b_lbl": "Top Streak", "mp": True},
-            {"rank": 5, "city": "Ahmedabad · Sanand", "slug": "ahmedabad", "state": "Gujarat", "code": "GJ", "tier": "Swachh Shehar Jodi Mentor", "badge": "MENTOR CITY", "tone": "teal", "metric_a": "01", "metric_a_lbl": "Jodi Tier", "metric_b": "10L+", "metric_b_lbl": "Pop Class"},
-            {"rank": 6, "city": "Greater Visakhapatnam", "slug": "visakhapatnam", "state": "Andhra Pradesh", "code": "AP", "tier": "Million-Plus Top Performer", "badge": "10L+ WINNER", "tone": "teal", "metric_a": "TOP", "metric_a_lbl": "10L+ Tier", "metric_b": "10TH", "metric_b_lbl": "Edition"},
-            {"rank": 7, "city": "Jabalpur", "slug": "jabalpur", "state": "Madhya Pradesh", "code": "MP", "tier": "Million-Plus Top Performer", "badge": "10L+ WINNER", "tone": "teal", "metric_a": "TOP", "metric_a_lbl": "10L+ Tier", "metric_b": "MP", "metric_b_lbl": "State", "mp": True},
-            {"rank": 8, "city": "Lucknow", "slug": "lucknow", "state": "Uttar Pradesh", "code": "UP", "tier": "Million-Plus Top Performer", "badge": "10L+ WINNER", "tone": "slate", "metric_a": "TOP", "metric_a_lbl": "10L+ Tier", "metric_b": "UP", "metric_b_lbl": "State"},
-            {"rank": 9, "city": "Bhopal", "slug": "bhopal", "state": "Madhya Pradesh", "code": "MP", "tier": "Focus Capital · Ward 48 Pilot", "badge": "PILOT CITY", "tone": "crimson", "metric_a": "W48", "metric_a_lbl": "Active Ward", "metric_b": "169", "metric_b_lbl": "Live Rules", "bhopal": True, "mp": True},
-            {"rank": 10, "city": "New Delhi (NDMC)", "slug": "new-delhi", "state": "Delhi", "code": "DL", "tier": "Capital Municipal Council", "badge": "NATIONAL TIER", "tone": "slate", "metric_a": "10", "metric_a_lbl": "Top 10", "metric_b": "DL", "metric_b_lbl": "Region"},
-        ],
-    },
-    "2024-25": {
-        "edition": "9th Edition (Announced Jul 2025)",
-        "short_year": "'25",
-        "framework": "Super Swachh League + One City, One Award Clean Cities",
-        "source_label": "PIB · MoHUA Swachh Survekshan 2024-25",
-        "source_url": "https://www.pib.gov.in/",
-        "bhopal_note": "Bhopal emerged among India's top-ranked New Clean Cities in the Million-Plus category alongside Ahmedabad and Lucknow.",
-        "entries": [
-            {"rank": 1, "city": "Indore", "slug": "indore", "state": "Madhya Pradesh", "code": "MP", "tier": "Super Swachh League (10L+)", "badge": "SUPER LEAGUE", "tone": "gold", "metric_a": "01", "metric_a_lbl": "League", "metric_b": "10L+", "metric_b_lbl": "Pop Class", "mp": True},
-            {"rank": 2, "city": "Surat", "slug": "surat", "state": "Gujarat", "code": "GJ", "tier": "Super Swachh League (10L+)", "badge": "SUPER LEAGUE", "tone": "gold", "metric_a": "02", "metric_a_lbl": "League", "metric_b": "10L+", "metric_b_lbl": "Pop Class"},
-            {"rank": 3, "city": "Navi Mumbai", "slug": "navi-mumbai", "state": "Maharashtra", "code": "MH", "tier": "Super Swachh League (10L+)", "badge": "SUPER LEAGUE", "tone": "teal", "metric_a": "03", "metric_a_lbl": "League", "metric_b": "10L+", "metric_b_lbl": "Pop Class"},
-            {"rank": 4, "city": "Ahmedabad", "slug": "ahmedabad", "state": "Gujarat", "code": "GJ", "tier": "Swachh Shahar #1 (10L+)", "badge": "CLEAN CITY #1", "tone": "gold", "metric_a": "01", "metric_a_lbl": "New Rank", "metric_b": "10L+", "metric_b_lbl": "Pop Class"},
-            {"rank": 5, "city": "Bhopal", "slug": "bhopal", "state": "Madhya Pradesh", "code": "MP", "tier": "Swachh Shahar #2 (10L+) · Pilot", "badge": "PILOT · #2", "tone": "crimson", "metric_a": "02", "metric_a_lbl": "Clean City", "metric_b": "W48", "metric_b_lbl": "Live Pilot", "bhopal": True, "mp": True},
-            {"rank": 6, "city": "Lucknow", "slug": "lucknow", "state": "Uttar Pradesh", "code": "UP", "tier": "Swachh Shahar #3 (10L+)", "badge": "CLEAN CITY #3", "tone": "teal", "metric_a": "03", "metric_a_lbl": "Clean City", "metric_b": "10L+", "metric_b_lbl": "Pop Class"},
-            {"rank": 7, "city": "Vijayawada", "slug": "vijayawada", "state": "Andhra Pradesh", "code": "AP", "tier": "Super Swachh League (3L-10L)", "badge": "SUPER LEAGUE", "tone": "teal", "metric_a": "01", "metric_a_lbl": "3L-10L", "metric_b": "9TH", "metric_b_lbl": "Edition"},
-            {"rank": 8, "city": "Ujjain", "slug": "ujjain", "state": "Madhya Pradesh", "code": "MP", "tier": "Super Swachh League (3L-10L)", "badge": "SUPER LEAGUE", "tone": "teal", "metric_a": "02", "metric_a_lbl": "3L-10L", "metric_b": "MP", "metric_b_lbl": "State", "mp": True},
-            {"rank": 9, "city": "Noida", "slug": "noida", "state": "Uttar Pradesh", "code": "UP", "tier": "Super Swachh League (3L-10L)", "badge": "SUPER LEAGUE", "tone": "slate", "metric_a": "03", "metric_a_lbl": "3L-10L", "metric_b": "UP", "metric_b_lbl": "State"},
-            {"rank": 10, "city": "New Delhi (NDMC)", "slug": "new-delhi", "state": "Delhi", "code": "DL", "tier": "Super Swachh League (50k-3L)", "badge": "SUPER LEAGUE", "tone": "slate", "metric_a": "01", "metric_a_lbl": "50k-3L", "metric_b": "DL", "metric_b_lbl": "Region"},
-        ],
-    },
-    "2023": {
-        "edition": "8th Edition (Announced Jan 2024)",
-        "short_year": "'23",
-        "framework": "National Top 10 Cleanest Cities (Population > 1 Lakh)",
-        "source_label": "PIB · MoHUA Swachh Survekshan 2023",
-        "source_url": "https://www.pib.gov.in/",
-        "bhopal_note": "Bhopal ranked #5 nationwide in the >1 Lakh population category and remained the cleanest state capital in India.",
-        "entries": [
-            {"rank": 1, "city": "Indore", "slug": "indore", "state": "Madhya Pradesh", "code": "MP", "tier": "Joint #1 (7th consecutive year)", "badge": "JOINT WINNER", "tone": "gold", "metric_a": "01", "metric_a_lbl": "National", "metric_b": "7TH", "metric_b_lbl": "Streak", "mp": True},
-            {"rank": 1, "city": "Surat", "slug": "surat", "state": "Gujarat", "code": "GJ", "tier": "Joint #1 Cleanest City", "badge": "JOINT WINNER", "tone": "gold", "metric_a": "01", "metric_a_lbl": "National", "metric_b": "1ST", "metric_b_lbl": "Top Spot"},
-            {"rank": 3, "city": "Navi Mumbai", "slug": "navi-mumbai", "state": "Maharashtra", "code": "MH", "tier": "National #3 Cleanest City", "badge": "PODIUM #3", "tone": "teal", "metric_a": "03", "metric_a_lbl": "National", "metric_b": "MH", "metric_b_lbl": "State"},
-            {"rank": 4, "city": "Greater Visakhapatnam", "slug": "visakhapatnam", "state": "Andhra Pradesh", "code": "AP", "tier": "National #4 Cleanest City", "badge": "TOP 5", "tone": "teal", "metric_a": "04", "metric_a_lbl": "National", "metric_b": "AP", "metric_b_lbl": "State"},
-            {"rank": 5, "city": "Bhopal", "slug": "bhopal", "state": "Madhya Pradesh", "code": "MP", "tier": "Cleanest State Capital · #5", "badge": "PILOT · #5", "tone": "crimson", "metric_a": "05", "metric_a_lbl": "National", "metric_b": "#1", "metric_b_lbl": "Capital", "bhopal": True, "mp": True},
-            {"rank": 6, "city": "Vijayawada", "slug": "vijayawada", "state": "Andhra Pradesh", "code": "AP", "tier": "National #6 Cleanest City", "badge": "TOP 10", "tone": "teal", "metric_a": "06", "metric_a_lbl": "National", "metric_b": "AP", "metric_b_lbl": "State"},
-            {"rank": 7, "city": "New Delhi (NDMC)", "slug": "new-delhi", "state": "Delhi", "code": "DL", "tier": "National #7 Cleanest City", "badge": "TOP 10", "tone": "slate", "metric_a": "07", "metric_a_lbl": "National", "metric_b": "DL", "metric_b_lbl": "Region"},
-            {"rank": 8, "city": "Tirupati", "slug": "tirupati", "state": "Andhra Pradesh", "code": "AP", "tier": "National #8 Cleanest City", "badge": "TOP 10", "tone": "teal", "metric_a": "08", "metric_a_lbl": "National", "metric_b": "AP", "metric_b_lbl": "State"},
-            {"rank": 9, "city": "Greater Hyderabad", "slug": "hyderabad", "state": "Telangana", "code": "TS", "tier": "National #9 Cleanest City", "badge": "TOP 10", "tone": "slate", "metric_a": "09", "metric_a_lbl": "National", "metric_b": "TS", "metric_b_lbl": "State"},
-            {"rank": 10, "city": "Pune", "slug": "pune", "state": "Maharashtra", "code": "MH", "tier": "National #10 Cleanest City", "badge": "TOP 10", "tone": "slate", "metric_a": "10", "metric_a_lbl": "National", "metric_b": "MH", "metric_b_lbl": "State"},
-        ],
-    },
-}
+from .swachh_archive import SURVEY_YEARS, SWACHH_STATES, SWACHH_STREAKS, SWACHH_SURVEKSHAN
 
 GOVERNMENT_SCHEMES: list[dict] = [
     {
@@ -323,6 +262,9 @@ COMPETITOR_GAPS: list[dict] = [
 def civic_payload() -> dict:
     return {
         "rankings": SWACHH_SURVEKSHAN,
+        "survey_years": list(SURVEY_YEARS),
+        "states": SWACHH_STATES,
+        "streaks": SWACHH_STREAKS,
         "schemes": GOVERNMENT_SCHEMES,
         "wards": BHOPAL_WARDS,
         "articles": ARTICLES,

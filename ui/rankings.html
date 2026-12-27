@@ -1,22 +1,129 @@
-<div class="rankings-page">
+<main class="rankings-page">
+  <!-- Hero Band: Breadcrumbs + Display Title + Top-3 All-Time Streak Podium -->
   <section class="rk-hero">
     <div class="rk-inner">
-      <a class="rk-back" href="/" target="_self" data-i18n="bins.back">← Back to search</a>
-      <span class="rk-eyebrow" data-i18n="rankings.eyebrow">Swachh Bharat Mission · Official Survey Archive</span>
-      <h1 data-i18n="rankings.title">Swachh Survekshan Top 10</h1>
-      <p data-i18n="rankings.sub">Year-by-year official cleanliness rankings across India, highlighting Madhya Pradesh and Bhopal's trajectory under MoHUA assessments.</p>
+      <nav class="rk-breadcrumb" aria-label="Breadcrumbs">
+        <ol>
+          <li><a href="/" target="_self" data-i18n="nav.home">Home</a></li>
+          <li><a href="/schemes" target="_self" data-i18n="nav.bhopal">City services</a></li>
+          <li><a href="/rankings" target="_self" aria-current="page" id="rk-crumb-current" data-i18n="nav.rankings">Swachh Rankings</a></li>
+        </ol>
+      </nav>
 
-      <div class="rk-years" id="rk-years" role="tablist" aria-label="Choose survey year">
-        <button type="button" class="rk-yr-btn" role="tab" data-year="2025-26" aria-selected="true">2025–26 (10th Ed.)</button>
-        <button type="button" class="rk-yr-btn" role="tab" data-year="2024-25" aria-selected="false">2024–25 (9th Ed.)</button>
-        <button type="button" class="rk-yr-btn" role="tab" data-year="2023" aria-selected="false">2023 (8th Ed.)</button>
+      <div class="rk-hero-grid">
+        <div class="rk-hero-copy">
+          <span class="rk-eyebrow" data-i18n="rankings.eyebrow">Swachh Bharat Mission · 10-Year Survey Archive (2016–2025-26)</span>
+          <h1 data-i18n="rankings.title">Swachh Survekshan Rankings</h1>
+          <p data-i18n="rankings.sub">Compare 10 editions of India’s national cleanliness survey by year, state, and multi-year streak. Click any state on the India heatmap or leaderboard to inspect its Top 10 cities and decade trajectory.</p>
+
+          <div class="rk-hero-stats" aria-label="Archive highlights">
+            <div class="rk-stat-pill"><strong>10</strong><span data-i18n="rankings.stat_ed">Survey editions</span></div>
+            <div class="rk-stat-pill"><strong>36</strong><span data-i18n="rankings.stat_st">States &amp; UTs</span></div>
+            <div class="rk-stat-pill"><strong>8x</strong><span data-i18n="rankings.stat_str">Indore #1 streak</span></div>
+          </div>
+
+          <div class="rk-hero-jumps">
+            <a class="rk-btn-primary" href="#rk-heatmap-band" data-i18n="rankings.jump_map">Open India Cleanliness Map ↓</a>
+            <a class="rk-btn-link" href="#rk-explorer" data-i18n="rankings.jump_board">Browse 10-year leaderboard ↓</a>
+          </div>
+        </div>
+
+        <aside class="rk-podium-box" aria-label="Top 3 All-Time Streak Leaders">
+          <span class="rk-sticker" data-i18n="rankings.podium_tag">Top 3 All-Time Streaks (2016–2025-26)</span>
+          <div class="rk-podium-list" id="rk-podium-list"></div>
+          <p class="rk-podium-hint" data-i18n="rankings.podium_hint">Tap any streak leader to inspect its 10-year rank curve.</p>
+        </aside>
       </div>
     </div>
   </section>
 
-  <section class="rk-body">
+  <!-- Cardboard-Framed Interactive India Cleanliness Heatmap -->
+  <section class="rk-heatmap-band" id="rk-heatmap-band" aria-labelledby="rk-map-heading">
+    <div class="rk-inner rk-heatmap-grid">
+      <div class="rk-cardboard-frame">
+        <div class="rk-tape rk-tape-tl" aria-hidden="true"></div>
+        <div class="rk-tape rk-tape-tr" aria-hidden="true"></div>
+        <div class="rk-cardboard-inner">
+          <div class="rk-cb-head">
+            <span class="rk-cb-stamp" data-i18n="rankings.map_stamp">INDIA CLEANLINESS HEATMAP</span>
+            <span class="rk-cb-live" id="rk-map-hover" aria-live="polite">Hover or click any state</span>
+          </div>
+          <div class="rk-india-stage" id="rk-india-stage">
+            {{india_map}}
+          </div>
+          <div class="rk-cb-foot">
+            <div class="rk-scale-box" aria-label="Cleanliness color scale">
+              <div class="rk-scale-labels">
+                <span class="rk-sc-low" data-i18n="rankings.scale_low">← Lower cleanliness (Needs focus)</span>
+                <span class="rk-sc-high" data-i18n="rankings.scale_high">More cleanliness (Greener = Cleaner) →</span>
+              </div>
+              <div class="rk-scale-bar" aria-hidden="true"></div>
+              <p class="rk-scale-note" data-i18n="rankings.scale_note">Closer to green = higher Swachh cleanliness. Moving away from green toward yellow, orange, and red shows lower current scores.</p>
+            </div>
+            <div class="rk-legend" role="group" aria-label="Filter states by cleanliness tier">
+              <button type="button" class="rk-leg-btn" data-band="all" aria-pressed="true" data-i18n="rankings.band_all">All</button>
+              <button type="button" class="rk-leg-btn" data-band="leading" aria-pressed="false"><i class="sw-dot dot-leading"></i><span data-i18n="rankings.band_lead">Leading (80+)</span></button>
+              <button type="button" class="rk-leg-btn" data-band="strong" aria-pressed="false"><i class="sw-dot dot-strong"></i><span data-i18n="rankings.band_strong">Strong (68–79)</span></button>
+              <button type="button" class="rk-leg-btn" data-band="improving" aria-pressed="false"><i class="sw-dot dot-improving"></i><span data-i18n="rankings.band_imp">Improving (55–67)</span></button>
+              <button type="button" class="rk-leg-btn" data-band="focus" aria-pressed="false"><i class="sw-dot dot-focus"></i><span data-i18n="rankings.band_focus">Priority (&lt;55)</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rk-heatmap-info">
+        <span class="rk-sticker rk-sticker-warm" data-i18n="rankings.map_kicker">State-by-State Cleanliness View</span>
+        <h2 id="rk-map-heading" data-i18n="rankings.map_title">Click any state to open its Top 10 &amp; history</h2>
+        <p data-i18n="rankings.map_desc">Green highlights India’s highest-performing cleanliness states (Madhya Pradesh, Maharashtra, Gujarat, Andhra Pradesh, Chhattisgarh, Sikkim). Yellow-gold marks strong climbers, orange shows improving regions, and red flags priority focus areas.</p>
+
+        <div class="rk-state-preview" id="rk-state-preview"></div>
+
+        <div class="rk-quick-states-wrap">
+          <span class="rk-quick-lbl" data-i18n="rankings.quick_states">Jump straight to a state pop-up:</span>
+          <div class="rk-quick-states" id="rk-quick-states"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Multi-Mode Explorer: Year-wise Top 10 | State-wise Index | All-Time Streaks -->
+  <section class="rk-explorer" id="rk-explorer" aria-labelledby="rk-exp-heading">
     <div class="rk-inner">
-      <div class="rk-meta-bar">
+      <div class="rk-exp-head">
+        <div>
+          <span class="rk-eyebrow" data-i18n="rankings.exp_eyebrow">Interactive Explorer</span>
+          <h2 id="rk-exp-heading" data-i18n="rankings.exp_title">Explore by Year, State, or Streak</h2>
+        </div>
+
+        <div class="rk-mode-tabs" role="tablist" aria-label="Ranking view mode">
+          <button type="button" class="rk-mode-btn" role="tab" data-mode="year" aria-selected="true" data-i18n="rankings.mode_year">By Year (10 Eds.)</button>
+          <button type="button" class="rk-mode-btn" role="tab" data-mode="state" aria-selected="false" data-i18n="rankings.mode_state">By State (36)</button>
+          <button type="button" class="rk-mode-btn" role="tab" data-mode="streaks" aria-selected="false" data-i18n="rankings.mode_streaks">All-Time Streaks</button>
+        </div>
+      </div>
+
+      <!-- 10-Year Timeline Selector (Visible in Year Mode) -->
+      <div class="rk-years" id="rk-years" role="tablist" aria-label="Choose survey year"></div>
+
+      <!-- Multi-Sorting & Filter Toolbar -->
+      <div class="rk-controls">
+        <label class="rk-search-box" for="rk-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="rk-search" maxlength="60" placeholder="Search city or state (e.g. Indore, Maharashtra, Bhopal)..." data-i18n-placeholder="rankings.search_ph" aria-label="Filter cities or states">
+        </label>
+
+        <label class="rk-select-wrap" for="rk-state-filter">
+          <span data-i18n="rankings.filter_state">State</span>
+          <select id="rk-state-filter"></select>
+        </label>
+
+        <label class="rk-select-wrap" for="rk-sort">
+          <span data-i18n="rankings.sort_by">Sort by</span>
+          <select id="rk-sort"></select>
+        </label>
+      </div>
+
+      <div class="rk-meta-bar" id="rk-meta-bar">
         <div>
           <strong id="rk-edition">10th Edition (Announced Nov 2026)</strong>
           <span id="rk-framework">Super Swachh League + Swachh Shehar Jodi mentor-mentee tiers</span>
@@ -25,14 +132,89 @@
       </div>
 
       <div class="rk-bhopal-note" id="rk-bhopal-note"></div>
-      <div class="rk-list" id="rk-list" aria-live="polite"></div>
 
-      <div class="rk-disclaimer">
-        <strong data-i18n="rankings.note_title">Data integrity note</strong>
-        <span data-i18n="rankings.note_body">Rankings reflect published Swachh Survekshan results by year.</span>
+      <div class="rk-list" id="rk-list" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- Statistics & 10-Year Development Graphs Band -->
+  <section class="rk-charts-band" id="rk-charts" aria-labelledby="rk-charts-heading">
+    <div class="rk-inner">
+      <div class="rk-charts-head">
+        <span class="rk-sticker" data-i18n="rankings.charts_tag">Decade Analytics · 2016 to 2025-26</span>
+        <h2 id="rk-charts-heading" data-i18n="rankings.charts_title">How India’s Top Clean Cities Developed Over 10 Years</h2>
+        <p data-i18n="rankings.charts_sub">Track rank improvements from the 2016 baseline to the 2025-26 Super Swachh League and see which states hold the most Top-10 finishes.</p>
+      </div>
+
+      <div class="rk-charts-grid">
+        <div class="rk-chart-card">
+          <div class="rk-chart-top">
+            <h3 data-i18n="rankings.trend_title">10-Year Rank Trajectory (Lower is better · #1 at top)</h3>
+            <div class="rk-chart-toggles" id="rk-chart-toggles"></div>
+          </div>
+          <div class="rk-svg-wrap" id="rk-trend-chart"></div>
+        </div>
+
+        <div class="rk-chart-card">
+          <div class="rk-chart-top">
+            <h3 data-i18n="rankings.share_title">Top-10 Appearances by State (2016–2025-26)</h3>
+            <span class="rk-chart-note" data-i18n="rankings.share_note">Click any bar to open that state’s Top 10</span>
+          </div>
+          <div class="rk-bar-chart" id="rk-state-bars"></div>
+        </div>
       </div>
     </div>
   </section>
 
+  <!-- Interconnectivity Strip -->
+  <section class="rk-connect-band" aria-labelledby="rk-connect-heading">
+    <div class="rk-inner">
+      <div class="rk-connect-head">
+        <h2 id="rk-connect-heading" data-i18n="rankings.connect_title">Turn national rankings into daily action at home</h2>
+        <p data-i18n="rankings.connect_sub">Top Swachh cities win on household 4-bin segregation. Jump straight into BinCursion’s tools:</p>
+      </div>
+      <div class="rk-connect-grid">
+        <a class="rk-conn-card" href="/map" target="_self">
+          <strong data-i18n="nav.map">Locality Coverage Map</strong>
+          <span data-i18n="rankings.conn_map">Inspect Bhopal’s Ward 48 satellite coverage and resolve colony ambiguities →</span>
+        </a>
+        <a class="rk-conn-card" href="/routine" target="_self">
+          <strong data-i18n="nav.routine">Daily Sorting Routine</strong>
+          <span data-i18n="rankings.conn_routine">Follow wake-up to bedtime segregation and bin-washing habits →</span>
+        </a>
+        <a class="rk-conn-card" href="/bins" target="_self">
+          <strong data-i18n="nav.studio_3d">3D Bin Studio</strong>
+          <span data-i18n="rankings.conn_bins">Rotate all 4 bins and browse 169 verified household sorting rules →</span>
+        </a>
+        <a class="rk-conn-card" href="/schemes" target="_self">
+          <strong data-i18n="nav.schemes">Schemes and reports</strong>
+          <span data-i18n="rankings.conn_schemes">Read SWM Rules 2026, run the Readiness Audit, or report a sorting issue →</span>
+        </a>
+      </div>
+
+      <div class="rk-disclaimer">
+        <strong data-i18n="rankings.note_title">Data integrity note</strong>
+        <span data-i18n="rankings.note_body">Rankings reflect published MoHUA Swachh Survekshan editions (2016–2025-26). State heatmap scores are composite indices summarizing multi-year survey performance; exact ward-level Bhopal timings remain unverified.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Native Modal Dialog Pop-up Card for States & Cities -->
+  <dialog id="rk-modal" class="rk-modal" closedby="any" aria-labelledby="rk-modal-title">
+    <div class="rk-modal-shell">
+      <header class="rk-modal-head">
+        <div class="rk-modal-title-wrap">
+          <div class="rk-modal-crumbs" id="rk-modal-crumbs"></div>
+          <h1 id="rk-modal-title">State Details</h1>
+          <p id="rk-modal-sub"></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="rk-modal-close" aria-label="Close popup" autofocus>✕</button>
+        </form>
+      </header>
+      <div class="rk-modal-body" id="rk-modal-body"></div>
+    </div>
+  </dialog>
+
   <script type="application/json" id="rankings-data">{{civic_json}}</script>
-</div>
+</main>

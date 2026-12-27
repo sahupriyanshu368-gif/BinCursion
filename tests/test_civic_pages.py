@@ -12,8 +12,9 @@ from bincursion.civic_data import (
 ROOT = Path(__file__).parent.parent
 
 
-def test_swachh_survekshan_has_three_years_and_bhopal():
-    assert set(SWACHH_SURVEKSHAN) == {"2025-26", "2024-25", "2023"}
+def test_swachh_survekshan_has_ten_years_states_streaks_and_bhopal():
+    expected_years = {"2025-26", "2024-25", "2023", "2022", "2021", "2020", "2019", "2018", "2017", "2016"}
+    assert set(SWACHH_SURVEKSHAN) == expected_years
     cities_dir = ROOT / "static" / "cities"
     for year, data in SWACHH_SURVEKSHAN.items():
         assert len(data["entries"]) == 10, f"{year} must have 10 ranked entries"
@@ -22,6 +23,18 @@ def test_swachh_survekshan_has_three_years_and_bhopal():
         for entry in data["entries"]:
             sat = cities_dir / f"{entry['slug']}.webp"
             assert sat.exists() and sat.stat().st_size > 10_000, f"Missing satellite map {sat}"
+
+    payload = civic_payload()
+    assert len(payload["states"]) >= 35
+    assert len(payload["streaks"]) >= 5
+    mh = next(s for s in payload["states"] if s["state"] == "Maharashtra")
+    assert len(mh["top_cities"]) == 10
+    assert all(len(s["top_cities"]) >= 5 for s in payload["states"]), "Every state/UT must list at least Top 5 cities"
+    india_svg = (ROOT / "ui" / "india_map.svg").read_text(encoding="utf-8")
+    assert 'data-state="Jammu and Kashmir"' in india_svg
+    assert 'data-state="Ladakh"' in india_svg
+    assert 'data-state="Madhya Pradesh"' in india_svg
+    assert 'data-state="Maharashtra"' in india_svg
 
 
 def test_government_schemes_have_official_sources_and_actions():
@@ -47,7 +60,7 @@ def test_articles_and_competitor_gap_audit_complete():
         assert art["source_url"].startswith("https://")
         assert len(art["takeaways"]) >= 3
     assert len(COMPETITOR_GAPS) >= 10
-    assert set(civic_payload()) == {"rankings", "schemes", "wards", "articles", "competitors"}
+    assert {"rankings", "survey_years", "states", "streaks", "schemes", "wards", "articles", "competitors"} <= set(civic_payload())
 
 
 def test_bins_3d_studio_and_rankings_assets_exist():
