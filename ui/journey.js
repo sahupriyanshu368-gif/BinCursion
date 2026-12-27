@@ -66,7 +66,7 @@ function renderPage({ parentElement }) {
     const stream=streams[i]
     page.style.setProperty("--route",colors[i])
     Array.from(tabs.children).forEach((btn,n)=>btn.setAttribute("aria-pressed",i===n))
-    find(".jn-banner").innerHTML=`<h2>${(hi?namesHi:names)[i]}</h2><small>${stream.legal_basis}</small>`
+    find(".jn-banner").innerHTML=`<h2>${(hi?namesHi:names)[i]}</h2><small>${hi?"नियम ("+stream.legal_basis+")":stream.legal_basis}</small>`
     const visuals=[
       `<img src="/app/static/routine/${items[i]}.webp" alt="">`,
       `<img src="/app/static/bins/${assets[i]}.webp" alt="">`,
@@ -107,7 +107,7 @@ function renderPage({ parentElement }) {
       <h3>${title}</h3>
       ${[home,crew,plant].map((text,n)=>`<div class="jn-impact-tier"><strong>${tiers[n]}</strong><p>${text}</p></div>`).join("")}
       <div class="jn-fix"><strong>${hi?"क्या करें":"How to prevent it"}</strong><p>${fix}</p></div>
-      <small>${sc.legal_basis}</small></article>`
+      <small>${hi?"नियम ("+sc.legal_basis+")":sc.legal_basis}</small></article>`
   }
   function translate(){
     hi=shell.dataset.lang==="hi"

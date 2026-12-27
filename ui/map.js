@@ -1,91 +1,128 @@
-function renderPage({ parentElement, data, setStateValue }) {
-  const root = parentElement.querySelector(".map-page")
-  if (!root) return
-
-  const find = s => root.querySelector(s)
-  const raw = find("#map-civic-data")
-  let civic = {}
-  try { civic = JSON.parse(raw.textContent) } catch { civic = {} }
-  const wards = civic.wards || []
-
-  const wardList = find("#mp-ward-list")
-  const tableBody = find("#mp-table-body")
-  const hudWard = find("#mp-hud-ward")
-  const hudCoords = find("#mp-hud-coords")
-  const resolveOut = find("#mp-resolve-out")
-  const resolveInput = find("#mp-resolve-input")
-  const resolveForm = find("#mp-resolve-form")
-  const mapEl = find("#mp-leaflet")
-  const layerBtns = Array.from(root.querySelectorAll("#mp-layers [data-layer]"))
-
-  const state = root.mapState ??= { seq: 0, map: null, markers: new Map(), layers: {}, activeBase: null }
-
-  function focusWard(wardCode) {
-    const w = wards.find(x => x.ward === String(wardCode))
-    if (!w) return
-    if (wardList) {
-      for (const b of wardList.querySelectorAll(".mp-ward-btn")) {
-        b.setAttribute("aria-pressed", b.dataset.ward === w.ward ? "true" : "false")
-      }
+function renderPage({parentElement,data,setStateValue}) {
+  const root=parentElement.querySelector(".map-page")
+  const shell=root.closest(".shell")
+  const find=s=>root.querySelector(s)
+  const {wards}=JSON.parse(find("#map-civic-data").textContent)
+  const state=root.mapState ??= {seq:0,markers:new Map(),ward:"48"}
+  const mapEl=find("#mp-leaflet")
+  const layerBtns=Array.from(root.querySelectorAll("[data-layer]"))
+  const out=find("#mp-resolve-out")
+  const input=find("#mp-resolve-input")
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)")
+  const t=(en,hi)=>shell.dataset.lang==="hi"?hi:en
+  const label=w=>localityName(w,shell.dataset.lang==="hi")
+  const portal="https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html"
+  function showWard(code,move=false){
+    state.ward=code
+    const w=wards.find(item=>item.ward===code)
+    const active=code==="48"
+    for(const b of root.querySelectorAll("[data-ward]"))b.setAttribute("aria-pressed",String(b.dataset.ward===code))
+    find("#mp-hud-ward").textContent=w?label(w):t("Select a locality","इलाका चुनें")
+    find("#mp-hud-coords").textContent=w?w.lat.toFixed(4)+"°N · "+w.lng.toFixed(4)+"°E":""
+    if(move && w && state.map){
+      const point=[w.lat,w.lng]
+      if(reduced.matches)state.map.setView(point,14)
+      else state.map.flyTo(point,14,{duration:.65})
     }
-    if (hudWard) hudWard.textContent = `${w.name} (${w.status} · ${w.rules_verified} verified rules · Handover: ${w.handover_status})`
-    if (hudCoords) hudCoords.textContent = `${w.lat.toFixed(4)}°N, ${w.lng.toFixed(4)}°E`
-    if (state.map) {
-      state.map.flyTo([w.lat, w.lng], w.ward === "48" ? 14 : 13, { duration: 0.9 })
-      const m = state.markers.get(w.ward)
-      if (m) m.openPopup()
+    const info=find("#mp-advice")
+    info.replaceChildren()
+    function line(tag,text,href){
+      const el=document.createElement(tag)
+      el.textContent=text
+      if(href){el.href=href;el.target=href.startsWith("/")?"_self":"_blank";el.rel="noopener"}
+      info.append(el)
     }
+    line("h2",w?label(w):t("Check your locality","अपना इलाका जाँचें"))
+    if(w && shell.dataset.lang!=="hi")line("p",w.localities.join(" · "))
+    line("p",active?t("169 verified items. Separate wet scraps, clean dry materials, wrapped sanitary waste and special care items before pickup.","169 वस्तुओं के नियम उपलब्ध हैं। गीला, साफ़ सूखा, लपेटा हुआ सैनिटरी और विशेष देखभाल वाला कचरा अलग रखें।"):
+      t("Local sorting instructions are not verified for this area. Use the general guide and ask your municipality about collection.","इस क्षेत्र के स्थानीय नियमों की पुष्टि नहीं हुई है। सामान्य गाइड पढ़ें और संग्रह के लिए नगर निगम से पूछें।"))
+    line("a",active?t("Look up an item →","वस्तु खोजें →"):t("Read the guide →","गाइड पढ़ें →"),active?"/":"/guide")
+    line("a",t("Bhopal municipal portal ↗","भोपाल नगर निगम ↗"),portal)
+    line("small",t("Markers show approximate locations, not boundaries. Pickup times and drop-off points are unverified.","निशान अनुमानित स्थान दिखाते हैं। इलाके की सीमाओं, संग्रह के समय और केंद्रों की पुष्टि नहीं हुई है।"))
   }
-
-  function sendResolve(query) {
+  function choose(code){
     state.seq++
-    setStateValue("event", { seq: state.seq, query })
+    state.res=null
+    out.replaceChildren()
+    showWard(code,true)
   }
-
-  if (!root.ready) {
-    root.ready = true
-
-    if (wardList) {
-      wardList.replaceChildren()
-      for (const w of wards) {
-        const btn = document.createElement("button")
-        btn.type = "button"
-        btn.className = "mp-ward-btn"
-        btn.dataset.ward = w.ward
-        btn.dataset.live = w.ward === "48" ? "true" : "false"
-        btn.setAttribute("aria-pressed", w.ward === "48" ? "true" : "false")
-        btn.innerHTML = `<div><strong>${w.name}</strong><small>${w.localities.join(", ")}</small></div><span class="mp-ward-pill">${w.ward === "48" ? "LIVE" : "MATRIX"}</span>`
-        btn.onclick = () => focusWard(w.ward)
-        wardList.append(btn)
-      }
+  function resolution(res){
+    out.replaceChildren()
+    if(!res)return
+    const pending=res.candidates?.length
+    const text=document.createElement("strong")
+    text.textContent=pending?t("Which area do you mean?","कौन सा इलाका है?"):res.ward?label(wards.find(w=>w.ward===res.ward)):t("No matching locality found.","यह इलाका सूची में नहीं मिला।")
+    out.append(text)
+    const wrap=document.createElement("div")
+    wrap.className="mp-cand-list"
+    for(const c of res.candidates||[]){
+      const button=document.createElement("button")
+      button.textContent=c.ward==="48"?t("Shahpura village","शाहपुरा गाँव"):label(wards.find(w=>w.ward===c.ward))
+      button.onclick=()=>{choose(c.ward);jump()}
+      wrap.append(button)
     }
-
-    if (tableBody) {
-      tableBody.replaceChildren()
-      for (const w of wards) {
-        const tr = document.createElement("tr")
-        if (w.ward === "48") tr.className = "is-live"
-        tr.innerHTML =
-          `<td>${w.name}</td><td>${w.zone}</td><td>${w.status}</td>` +
-          `<td>${w.rules_verified}</td><td>${w.matrix_cases}</td>` +
-          `<td>${w.handover_status}</td><td>${w.ambiguity_note}</td>`
-        tableBody.append(tr)
-      }
+    if(!pending){
+      const a=document.createElement("a")
+      a.href=res.ward==="48"?"/":"/guide"
+      a.target="_self"
+      a.textContent=res.ward==="48"?t("Search 169 items →","169 वस्तुएँ खोजें →"):t("General guidelines →","सामान्य नियम →")
+      const b=document.createElement("a")
+      b.href=portal;b.target="_blank";b.rel="noopener"
+      b.textContent=t("Check with BMC ↗","नगर निगम से पूछें ↗")
+      wrap.append(a,b)
     }
-
-    if (resolveForm) {
-      resolveForm.onsubmit = event => {
-        event.preventDefault()
-        sendResolve(resolveInput.value)
-      }
+    out.append(wrap)
+  }
+  function jump(){find(".mp-workspace").scrollIntoView({block:"center",behavior:reduced.matches?"instant":"smooth"})}
+  function translate(){
+    const list=find("#mp-ward-list")
+    list.replaceChildren()
+    for(const w of wards){
+      const btn=document.createElement("button")
+      btn.dataset.ward=w.ward
+      btn.textContent=label(w)
+      btn.onclick=()=>{choose(w.ward);jump()}
+      list.append(btn)
     }
-    for (const btn of root.querySelectorAll("[data-loc]")) {
-      btn.onclick = () => {
-        resolveInput.value = btn.dataset.loc
-        sendResolve(btn.dataset.loc)
-      }
+    input.setAttribute("aria-label",t("Bhopal locality","भोपाल का इलाका"))
+    root.querySelectorAll("[data-loc]").forEach((b,i)=>b.textContent=t(b.dataset.loc,["शाहपुरा","कोलार","अरेरा कॉलोनी"][i]))
+    showWard(state.ward)
+    resolution(state.res)
+  }
+  if(!root.ready){
+    root.ready=true
+    const {signal}=shell.listeners
+    const selected=shell.querySelector("#locality-select").value
+    if(selected==="shahpura-51")state.ward="51"
+    else if(!selected.endsWith("-48"))state.ward=null
+    translate()
+    shell.addEventListener("bc-lang-change",translate,{signal})
+    shell.addEventListener("bc-locality-change",e=>{
+      const id=e.detail.id
+      choose(e.detail.covered?"48":id==="shahpura-51"?"51":null)
+      if(id.endsWith("-80"))submit("Kolar")
+    },{signal})
+    let frame
+    const tilt=()=>{
+      cancelAnimationFrame(frame)
+      frame=requestAnimationFrame(()=>{
+        const rect=find(".mp-intro").getBoundingClientRect()
+        const f=Math.max(0,Math.min(1,(rect.bottom-shell.querySelector(".topbar").offsetHeight)/rect.height))
+        find(".mp-workspace").style.transform=reduced.matches||!f?"none":"rotate("+(-f*f*(innerWidth<=760?1.5:3))+"deg)"
+      })
     }
-
+    document.addEventListener("scroll",tilt,{capture:true,passive:true,signal})
+    window.addEventListener("resize",tilt,{signal})
+    reduced.addEventListener("change",tilt,{signal})
+    signal.addEventListener("abort",()=>{cancelAnimationFrame(frame);state.map?.remove()},{once:true})
+    tilt()
+    function submit(query){
+      if(!query.trim())return
+      input.value=query
+      setStateValue("event",{seq:++state.seq,query})
+    }
+    find("#mp-resolve-form").onsubmit=e=>{e.preventDefault();submit(input.value)}
+    root.querySelectorAll("[data-loc]").forEach(b=>b.onclick=()=>submit(b.dataset.loc))
     async function initLeaflet() {
       if (!mapEl) return
       try {
@@ -99,6 +136,7 @@ function renderPage({ parentElement, data, setStateValue }) {
           else document.head.append(link)
         }
         const mod = await import("https://esm.sh/leaflet@1.9.4")
+        if(signal.aborted)return
         const L = mod.default || mod
 
         const map = L.map(mapEl, { center: [23.2167, 77.4344], zoom: 13, scrollWheelZoom: false })
@@ -114,7 +152,6 @@ function renderPage({ parentElement, data, setStateValue }) {
         state.layers = { satellite: sat, terrain, street }
         state.activeBase = sat.addTo(map)
 
-        L.circle([23.2167, 77.4344], { radius: 1200, color: "#c52e21", weight: 2.5, fillColor: "#c52e21", fillOpacity: 0.16 }).addTo(map)
 
         for (const w of wards) {
           const isLive = w.ward === "48"
@@ -125,8 +162,7 @@ function renderPage({ parentElement, data, setStateValue }) {
             fillColor: isLive ? "#c52e21" : "#1d4ed8",
             fillOpacity: 0.95
           }).addTo(map)
-          marker.bindPopup(`<strong>${w.name}</strong><br>${w.status} · ${w.rules_verified} verified rules<br><small>${w.ambiguity_note}</small>`)
-          marker.on("click", () => focusWard(w.ward))
+          marker.on("click", () => choose(w.ward))
           state.markers.set(w.ward, marker)
         }
 
@@ -139,37 +175,22 @@ function renderPage({ parentElement, data, setStateValue }) {
             for (const b of layerBtns) b.setAttribute("aria-pressed", b.dataset.layer === key ? "true" : "false")
           }
         }
-        setTimeout(() => map.invalidateSize(), 260)
+        showWard(state.ward,true)
+        const observer=new ResizeObserver(()=>map.invalidateSize())
+        observer.observe(mapEl)
+        signal.addEventListener("abort",()=>observer.disconnect(),{once:true})
       } catch {
-        if (hudWard) hudWard.textContent = "Satellite tiles require internet access · Ward 48 active"
+        mapEl.textContent=t("Map offline. Use the locality list below.","नक्शा उपलब्ध नहीं है। नीचे इलाका चुनें।")
+        layerBtns.forEach(b=>b.disabled=true)
       }
     }
     initLeaflet()
   }
 
-  if (data && data.seq === state.seq && data.resolution && resolveOut) {
-    const res = data.resolution
-    resolveOut.dataset.status = res.status
-    resolveOut.replaceChildren()
-    const strong = document.createElement("strong")
-    strong.textContent = res.label
-    const msg = document.createElement("div")
-    msg.textContent = res.message
-    resolveOut.append(strong, msg)
-    if (res.ward) focusWard(res.ward)
-    if (Array.isArray(res.candidates) && res.candidates.length) {
-      const wrap = document.createElement("div")
-      wrap.className = "mp-cand-list"
-      for (const c of res.candidates) {
-        const b = document.createElement("button")
-        b.type = "button"
-        b.className = "mp-cand-btn"
-        b.textContent = `Fly to ${c.label} →`
-        b.onclick = () => focusWard(c.ward)
-        wrap.append(b)
-      }
-      resolveOut.append(wrap)
-    }
-    if (typeof bcAnimateSwap === "function") bcAnimateSwap(resolveOut, { y: 10, duration: 0.36 })
+
+  if(data?.resolution && data.seq===state.seq){
+    state.res=data.resolution
+    showWard(state.res.ward,true)
+    resolution(state.res)
   }
 }

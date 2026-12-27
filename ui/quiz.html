@@ -1,26 +1,9 @@
-<div class="quiz-page">
-  <section class="qz-hero">
-    <div class="qz-inner">
-      <div class="qz-head">
-        <div>
-          <span class="qz-eyebrow" data-i18n="quiz.eyebrow">Interactive Learning Lab · Ward 48, Bhopal</span>
-          <h1 data-i18n="quiz.title">Learn Ward 48 sorting by doing.</h1>
-          <p data-i18n="quiz.subtitle">Pick the right 3D bin for real Bhopal household items, spot contamination traps, and see the exact SWM Rules 2026 or Battery Rules 2022 safety reason.</p>
-        </div>
-        <div class="qz-mode-group" id="quiz-modes" role="tablist" aria-label="Choose quiz mode">
-          <button type="button" class="qz-mode-btn" role="tab" data-mode="quick" aria-selected="true">Quick Mix · 5</button>
-          <button type="button" class="qz-mode-btn" role="tab" data-mode="hazards" aria-selected="false">Hazard Traps · 6</button>
-          <button type="button" class="qz-mode-btn" role="tab" data-mode="full" aria-selected="false">Full Mastery · 12</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="qz-stage">
-    <div class="qz-inner">
-      <div id="quiz-app" aria-live="polite"></div>
-    </div>
-  </section>
-
+<main class="quiz-page">
+  <div id="quiz-app" aria-live="polite"></div>
+  <nav id="quiz-modes" aria-label="Quiz">
+    <button data-size="5" aria-pressed="true"></button>
+    <button data-size="6"></button>
+    <button data-size="12"></button>
+  </nav>
   <script type="application/json" id="quiz-data">{{quiz_json}}</script>
-</div>
+</main>

@@ -34,7 +34,10 @@ function setupHomeCivic(parentElement) {
   const rankings = civic.rankings || {}
   const wards = civic.wards || []
 
+  const host=page.closest(".shell")
+  let currentYear
   function renderYear(year) {
+    currentYear=year
     const data = rankings[year]
     if (!data || !grid) return
     for (const p of pills) p.setAttribute("aria-selected", p.dataset.yr === year ? "true" : "false")
@@ -43,7 +46,8 @@ function setupHomeCivic(parentElement) {
     const picks = bhopal && !top2.includes(bhopal) ? [...top2, bhopal] : data.entries.slice(0, 3)
     grid.replaceChildren()
     const cards = []
-    for (const row of picks) {
+    for (const item of picks) {
+      const row=rankingLabel(item,host.dataset.lang==="hi")
       const card = document.createElement("article")
       card.className = "ht-card"
       card.dataset.tone = row.tone || "teal"
@@ -69,6 +73,7 @@ function setupHomeCivic(parentElement) {
   }
 
   for (const pill of pills) pill.onclick = () => renderYear(pill.dataset.yr)
+  host.addEventListener("bc-lang-change",()=>renderYear(currentYear),{signal:host.listeners.signal})
   renderYear("2025-26")
 
   /* Real Interactive Satellite / Terrain / Street Map of Bhopal (Leaflet + Esri World Imagery + OpenTopoMap) */
@@ -83,14 +88,22 @@ function setupHomeCivic(parentElement) {
   let tileLayers = {}
   const markers = new Map()
 
+  const navShell = page.closest(".shell")
+  const isHindi = () => navShell.dataset.lang==="hi"
+  const areaName = w => localityName(w,isHindi())
+  const areaStatus = w => w.ward==="48"
+    ? (isHindi()?"169 वस्तुओं के नियम उपलब्ध हैं":"169 items covered")
+    : (isHindi()?"स्थानीय पुष्टि बाकी है":"Local confirmation pending")
+  let current = wards[0]
   function selectWard(wardObj) {
+    current = wardObj
     if (wardListEl) {
       for (const b of wardListEl.querySelectorAll(".ward-fly-btn")) {
         b.setAttribute("aria-pressed", b.dataset.ward === wardObj.ward ? "true" : "false")
       }
     }
     if (mapStatusEl) {
-      mapStatusEl.textContent = `${wardObj.name} (${wardObj.status} · ${wardObj.rules_verified} verified rules · Handover: ${wardObj.handover_status})`
+      mapStatusEl.textContent = areaName(wardObj) + " · " + areaStatus(wardObj)
     }
     if (mapInstance) {
       mapInstance.flyTo([wardObj.lat, wardObj.lng], wardObj.ward === "48" ? 14 : 13, { duration: 0.85 })
@@ -108,11 +121,23 @@ function setupHomeCivic(parentElement) {
       btn.dataset.ward = w.ward
       btn.dataset.activePilot = w.ward === "48" ? "true" : "false"
       btn.setAttribute("aria-pressed", w.ward === "48" ? "true" : "false")
-      btn.innerHTML = `<div><strong>${w.name}</strong><small>${w.localities.slice(0, 2).join(", ")}</small></div><span class="ward-fly-tag">${w.ward === "48" ? "LIVE" : "MATRIX"}</span>`
+
       btn.onclick = () => selectWard(w)
       wardListEl.append(btn)
     }
   }
+
+  function localizeMap(){
+    for(const w of wards) {
+      const btn = wardListEl?.querySelector(`[data-ward="${w.ward}"]`)
+      const tag = w.ward==="48" ? (isHindi()?"उपलब्ध":"Available") : (isHindi()?"जाँचें":"Check")
+      if(btn)btn.innerHTML=`<div><strong>${areaName(w)}</strong></div><span class="ward-fly-tag">${tag}</span>`
+      markers.get(w.ward)?.setPopupContent(areaName(w)+" · "+areaStatus(w))
+    }
+    if(mapStatusEl)mapStatusEl.textContent=areaName(current)+" · "+areaStatus(current)
+  }
+  localizeMap()
+  navShell.addEventListener("bc-lang-change",localizeMap,{signal:navShell.listeners.signal})
 
   async function initRealMap() {
     try {
@@ -157,15 +182,6 @@ function setupHomeCivic(parentElement) {
       tileLayers = { satellite: satGroup, terrain: terrainLayer, street: streetLayer }
       activeBase = satGroup.addTo(mapInstance)
 
-      // Highlight active Ward 48 Arera Colony zone
-      L.circle([23.2167, 77.4344], {
-        radius: 1150,
-        color: "#c52e21",
-        weight: 2.5,
-        fillColor: "#c52e21",
-        fillOpacity: 0.16
-      }).addTo(mapInstance)
-
       for (const w of wards) {
         const isLive = w.ward === "48"
         const marker = L.circleMarker([w.lat, w.lng], {
@@ -175,9 +191,7 @@ function setupHomeCivic(parentElement) {
           fillColor: isLive ? "#c52e21" : "#1d4ed8",
           fillOpacity: 0.95
         }).addTo(mapInstance)
-        marker.bindPopup(
-          `<strong>${w.name}</strong><br>${w.status} · ${w.rules_verified} verified rules<br><small>${w.ambiguity_note}</small>`
-        )
+        marker.bindPopup(areaName(w)+" · "+areaStatus(w))
         marker.on("click", () => selectWard(w))
         markers.set(w.ward, marker)
       }
@@ -193,7 +207,7 @@ function setupHomeCivic(parentElement) {
       }
       setTimeout(() => mapInstance && mapInstance.invalidateSize(), 260)
     } catch {
-      if (mapStatusEl) mapStatusEl.textContent = "Satellite tiles require internet access · Ward 48 (23.2167°N, 77.4344°E)"
+      if (mapStatusEl) mapStatusEl.textContent = isHindi()?"नक्शे के लिए इंटरनेट ज़रूरी है।":"Map tiles need internet access."
     }
   }
 

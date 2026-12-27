@@ -113,7 +113,9 @@ def test_bilingual_ui_telemetry_and_visual_quiz_markup():
     assert 'id="nav-explore"' in navbar_html
     assert 'id="nav-tools"' in navbar_html
     assert 'id="nav-bhopal"' in navbar_html
-    assert 'id="nav-bincursion"' in navbar_html
+    for route in ("quiz", "map"):
+        assert f'class="nav-top-link" href="/{route}"' in navbar_html
+        assert f'class="mega-item" href="/{route}"' not in navbar_html
     assert "Choose your locality" in ward_html
     assert "Choose your ward" not in ward_html
     assert 'id="locality-select"' in ward_html

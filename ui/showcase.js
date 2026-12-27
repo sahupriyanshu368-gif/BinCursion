@@ -1,4 +1,8 @@
 function setupShowcase(page) {
+  const host=page.closest(".shell")
+  const hi=()=>host.dataset.lang==="hi"
+  const {groupsHi,hindi}=binTranslations
+  let visit=Math.floor(Math.random()*100)
   const find = selector => page.querySelector(selector)
   const signal = page.closest(".shell").listeners.signal
   const band = find("#bin-showcase")
@@ -49,10 +53,10 @@ function setupShowcase(page) {
       main.focus({preventScroll:true})
     }
   }
-  function example(item) {
+  function example(item,label) {
     const button = document.createElement("button")
     button.type = "button"
-    button.textContent = item
+    button.textContent = label
     button.onclick = () => {
       find(".hero-band").scrollIntoView({block:"start",behavior:"instant"})
       if (find("#search").hidden) {
@@ -68,26 +72,28 @@ function setupShowcase(page) {
   }
   function update(index) {
     if (index === selected) return
+    if(selected!==-1)visit++
     selected = index
     const name = streams[index]
     const items = catalog.filter(item => item.category === name)
     const [,title,copy] = meta[name]
     band.dataset.stream = name.toLowerCase().replace(" ","-")
-    find("#sc-title").textContent = title
-    find("#sc-copy").textContent = copy
+    find("#sc-title").textContent = hi()?hindi[name][0]+" कचरा":title
+    find("#sc-copy").textContent = hi()?hindi[name][1]:copy
     main.querySelector("img").src = image(name)
     main.setAttribute("aria-label", name + (main.disabled ? " bin preview" : " bin lid"))
     if (!main.disabled) main.setAttribute("aria-pressed","true")
     const remaining = streams.filter(other => other !== name)
     choices.forEach((button,i) => {
       button.dataset.scBin = remaining[i]
-      button.querySelector("span").textContent = remaining[i]
+      button.querySelector("span").textContent = hi()?hindi[remaining[i]][0]:remaining[i]
       button.querySelector("img").src = image(remaining[i])
     })
     const link = find("#sc-open-cat")
     link.href = "/bins?stream=" + encodeURIComponent(name)
-    link.textContent = "Browse all " + items.length + " items"
+    link.textContent = hi()?`सभी ${items.length} चीज़ें देखें`:"Browse all " + items.length + " items"
     const source = find("#sc-source")
+    source.textContent=hi()?"आधिकारिक नियम ↗":"Official rules ↗"
     source.hidden = !items[0]?.sources.length
     if (!source.hidden) source.href = items[0].sources[0]
     const graph = find("#sc-graph")
@@ -103,11 +109,13 @@ function setupShowcase(page) {
       const row = document.createElement("div")
       const share = Math.round(100*entries.length/items.length)
       row.innerHTML = "<span></span><b></b><i></i>"
-      row.firstChild.textContent = group
-      row.children[1].textContent = entries.length + (entries.length === 1 ? " item" : " items") + " · " + share + "%"
+      row.firstChild.textContent = hi()?groupsHi[group]:group
+      row.children[1].textContent = entries.length + (hi()?" चीज़ें":entries.length === 1 ? " item" : " items") + " · " + share + "%"
       row.lastChild.style.setProperty("--share", share + "%")
       graph.append(row)
-      if (chips.childElementCount < 2) chips.append(example(entries[0].item))
+      const pool=entries.filter(e=>e.item.length<=44)
+      const chosen=pool.length?pool[visit%pool.length]:entries[visit%entries.length]
+      if (chips.childElementCount < 2) chips.append(example(chosen.item,hi()?chosen.hi:chosen.item))
     }
   }
   // Pin only when every control fits. Short screens retain direct selection.
@@ -138,6 +146,11 @@ function setupShowcase(page) {
       draw?.()
     }, 130)
   }
+  host.addEventListener("bc-lang-change",()=>{
+    const previous=selected
+    selected=-1
+    update(previous)
+  },{signal})
   update(0)
   const size = new ResizeObserver(measure)
   size.observe(frame)

@@ -3,6 +3,9 @@ function renderPage({ parentElement, data }) {
   if (!root) return
 
   const find = selector => root.querySelector(selector)
+  const host = root.closest(".shell")
+  const hi = () => host.dataset.lang==="hi"
+  const {groupsHi,hindi}=binTranslations
   const dataNode = find("#bins-catalog-data")
   let catalog = []
   try {
@@ -108,11 +111,11 @@ function renderPage({ parentElement, data }) {
       }
     })
     if (!draw) {
-      hintNode.textContent = "3D unavailable. Showing a still preview."
+      hintNode.textContent = hi()?"3डी उपलब्ध नहीं है। स्थिर चित्र दिखाया गया है।":"3D unavailable. Showing a still preview."
       find(".lid-controls").hidden = true
       return
     }
-    hintNode.textContent = "Drag to rotate or tap the lid"
+    hintNode.textContent = hi()?"घुमाने के लिए खींचें या ढक्कन दबाएँ":"Drag to rotate or tap the lid"
     turnModel(canvas, delta => {
       angle += delta
       draw()
@@ -127,13 +130,13 @@ function renderPage({ parentElement, data }) {
     const q = (state.query || "").trim().toLowerCase()
     const items = q
       ? streamItems.filter(entry =>
-          entry.item.toLowerCase().includes(q) ||
+          entry.item.toLowerCase().includes(q) || entry.hi.includes(q) || groupsHi[entry.group]?.includes(q) ||
           entry.id.toLowerCase().includes(q) ||
           entry.group.toLowerCase().includes(q)
         )
       : streamItems
     if (countNode) {
-      countNode.textContent = q
+      countNode.textContent = hi() ? `कुल ${streamItems.length} में से ${items.length} वस्तुएँ` : q
         ? `Showing ${items.length} of ${streamItems.length} verified ${state.stream.toLowerCase()} items`
         : `Showing ${items.length} verified ${state.stream.toLowerCase()} ${items.length === 1 ? "item" : "items"}`
     }
@@ -141,7 +144,7 @@ function renderPage({ parentElement, data }) {
     if (!items.length) {
       const empty = document.createElement("div")
       empty.className = "bins-empty"
-      empty.textContent = `No ${state.stream.toLowerCase()} items match "${state.query.trim()}". Try another bin category or clear the filter.`
+      empty.textContent = hi() ? "कोई मेल नहीं मिला। दूसरी श्रेणी चुनें या खोज हटाएँ।" : `No ${state.stream.toLowerCase()} items match "${state.query.trim()}". Try another bin category or clear the filter.`
       gallery.append(empty)
       return
     }
@@ -162,9 +165,9 @@ function renderPage({ parentElement, data }) {
       body.className = "studio-body"
       const grp = document.createElement("span")
       grp.className = "studio-cat"
-      grp.textContent = entry.group
+      grp.textContent = hi()?groupsHi[entry.group]:entry.group
       const title = document.createElement("h2")
-      title.textContent = entry.item
+      title.textContent = hi()?entry.hi:entry.item
 
       const links = document.createElement("div")
       links.className = "studio-links"
@@ -172,7 +175,7 @@ function renderPage({ parentElement, data }) {
       homeLink.className = "studio-home"
       homeLink.href = "/"
       homeLink.target = "_self"
-      homeLink.textContent = "Search in guide ↑"
+      homeLink.textContent = hi()?"होम पेज पर खोजें ↑":"Search on home page ↑"
       links.append(homeLink)
 
       if (entry.sources && entry.sources[0]) {
@@ -180,7 +183,7 @@ function renderPage({ parentElement, data }) {
         srcLink.href = entry.sources[0]
         srcLink.target = "_blank"
         srcLink.rel = "noopener noreferrer"
-        srcLink.textContent = "Official source ↗"
+        srcLink.textContent = hi()?"आधिकारिक स्रोत ↗":"Official source ↗"
         links.append(srcLink)
       }
 
@@ -198,8 +201,8 @@ function renderPage({ parentElement, data }) {
     state.group = "All"
     const meta = STREAM_INFO[state.stream]
     root.dataset.stream = meta.key
-    if (heading) heading.textContent = meta.heading
-    if (summary) summary.textContent = meta.summary
+    if (heading) heading.textContent = hi()?hindi[state.stream][0]+" कचरा":meta.heading
+    if (summary) summary.textContent = hi()?hindi[state.stream][1]:meta.summary
     if (fallbackImg) {
       fallbackImg.src = meta.img
       fallbackImg.alt = meta.heading
@@ -221,7 +224,7 @@ function renderPage({ parentElement, data }) {
       btn.type = "button"
       btn.className = "sub-card"
       btn.setAttribute("aria-pressed", groupName === state.group ? "true" : "false")
-      btn.innerHTML = `${iconSvg(groupName)}<span>${groupName}</span><span class="sub-n">(${count})</span>`
+      btn.innerHTML = `${iconSvg(groupName)}<span>${hi()?groupsHi[groupName]:groupName}</span><span class="sub-n">(${count})</span>`
       btn.onclick = () => {
         state.group = groupName
         for (const c of subgrid.querySelectorAll(".sub-card")) {
@@ -257,7 +260,24 @@ function renderPage({ parentElement, data }) {
         renderGallery()
       }
     }
-    renderStream(state.stream)
+    function translateStudio(){
+      for(const btn of switcher.querySelectorAll("[data-stream]")){
+        const key=btn.dataset.stream
+        const n=catalog.filter(e=>e.category===key).length
+        btn.querySelector("strong").textContent=hi()?hindi[key][0]:key
+        btn.querySelector(".bin-switch-meta span").textContent=n+(hi()?" सत्यापित नियम":" verified rules")
+      }
+      searchInput.placeholder=hi()?"वस्तु या नियम संख्या खोजें":"Filter by item or rule ID..."
+      hintNode.textContent=hi()?"घुमाने के लिए खींचें या ढक्कन दबाएँ":"Drag to rotate or tap the lid"
+      const group=state.group
+      renderStream(state.stream)
+      if(group!=="All"){
+        const groupIndex=[...new Set(catalog.filter(e=>e.category===state.stream).map(e=>e.group))].indexOf(group)
+        subgrid.children[groupIndex+1]?.click()
+      }
+    }
+    host.addEventListener("bc-lang-change",translateStudio,{signal:host.listeners.signal})
+    translateStudio()
     init3DViewer()
   }
 }

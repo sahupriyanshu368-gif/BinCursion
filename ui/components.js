@@ -397,7 +397,7 @@ function initDesignSystem(root) {
       {
         id: "BC-CARD-05",
         name: "Dashed Civic Dossier Card",
-        source: "ui/schemes.css & ui/articles.css",
+        source: "ui/schemes.css & ui/field_guide.css",
         searchText: "dossier dashed schemes guides audit",
         build(stage) {
           stage.innerHTML =
@@ -408,7 +408,7 @@ function initDesignSystem(root) {
       },
       {
         id: "BC-CARD-06",
-        name: "Ward 48 Coverage Stat Card",
+        name: "Local Coverage Stat Card",
         source: "ui/guide.css",
         searchText: "analytics stat card bar chart",
         build(stage) {
@@ -468,7 +468,7 @@ function initDesignSystem(root) {
       },
       {
         id: "BC-UI-02",
-        name: "Ward Selector Dropdown",
+        name: "Locality Selector Dropdown",
         source: "ui/ward.html & ui/navbar.css",
         searchText: "dropdown menu ward selector bhopal",
         build(stage) {
@@ -477,11 +477,11 @@ function initDesignSystem(root) {
           const trig = document.createElement("button")
           trig.type = "button"
           trig.className = "ctrl-ward-trigger"
-          trig.innerHTML = `<span>Bhopal · Ward 48</span><span>▾</span>`
+          trig.innerHTML = `<span>Bhopal</span><span>▾</span>`
           const menu = document.createElement("div")
           menu.className = "ctrl-ward-menu"
           menu.hidden = true
-          for (const [idx, lbl] of ["Ward 48 · Arera Colony", "Other Bhopal ward (unverified)"].entries()) {
+          for (const [idx, lbl] of ["Arera Colony", "Other Bhopal locality (unverified)"].entries()) {
             const opt = document.createElement("button")
             opt.type = "button"
             opt.textContent = lbl
@@ -489,7 +489,7 @@ function initDesignSystem(root) {
             opt.onclick = () => {
               menu.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", "false"))
               opt.setAttribute("aria-pressed", "true")
-              trig.firstElementChild.textContent = idx === 0 ? "Bhopal · Ward 48" : "Other ward"
+              trig.firstElementChild.textContent = idx === 0 ? "Bhopal" : "Other locality"
               menu.hidden = true
             }
             menu.append(opt)
@@ -776,7 +776,7 @@ function renderPage({ parentElement, data, setStateValue }) {
   if (!options.length) matches.textContent = query.length < 2 ? "Type at least two characters." : "Unknown item. Try a different description."
   select.disabled = !options.length
   select.onchange = () => choose(select.value)
-  find(".channel").textContent = rule ? rule.category + "  /  " + (current + 1) + " of " + options.length : "Ward 48"
+  find(".channel").textContent = rule ? rule.category + "  /  " + (current + 1) + " of " + options.length : "Local"
   find("strong").textContent = rule?.item || (options.length ? "Choose an item" : "Unknown item")
   page.querySelectorAll(".next,.prev,.shuffle").forEach(el => el.disabled = !rule || options.length < 2)
   const step = delta => choose(options[(current + delta + options.length) % options.length].id)
@@ -796,5 +796,5 @@ function renderPage({ parentElement, data, setStateValue }) {
     link.target = "_blank"
     link.rel = "noopener noreferrer"
   }
-  add(receipt, "small", "Ward 48 · Catalog v" + data.version + " · Local handover " + data.handover)
+  add(receipt, "small", "Local · Catalog v" + data.version + " · Local handover " + data.handover)
 }

@@ -49,3 +49,8 @@ def catalog_for(ward: str | None) -> Catalog | None:
     if confirm_ward(ward) != "confirmed":
         return None
     return _load_catalog()
+
+
+def learning_rules() -> tuple[Rule, ...]:
+    """Share sourced item classifications without inferring local collection services."""
+    return _load_catalog().rules

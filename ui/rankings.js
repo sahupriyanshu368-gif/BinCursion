@@ -86,24 +86,33 @@ function renderPage({ parentElement }) {
     return el
   }
 
+  const shell=root.closest(".shell")
+  let currentYear
   function renderYear(year) {
+    currentYear=year
+    const hi=shell.dataset.lang==="hi"
+    const editions={"2025-26":10,"2024-25":9,"2023":8}
+    const notes={"2025-26":"भोपाल के लिए स्थानीय सफ़ाई के ताज़ा अंक उपलब्ध नहीं हैं।","2024-25":"भोपाल दस लाख से अधिक आबादी वाले प्रमुख स्वच्छ शहरों में शामिल रहा।","2023":"एक लाख से अधिक आबादी वाले शहरों में भोपाल पाँचवें स्थान पर रहा।"}
+
     const data = rankings[year]
     if (!data) return
     for (const btn of yrBtns) {
+      const n=editions[btn.dataset.year]
+      btn.textContent=btn.dataset.year+(hi?" ("+n+"वाँ संस्करण)":" ("+n+"th Ed.)")
       btn.setAttribute("aria-selected", btn.dataset.year === year ? "true" : "false")
     }
-    if (edition) edition.textContent = `Swachh Survekshan ${year} · ${data.edition}`
-    if (framework) framework.textContent = data.framework
+    if (edition) edition.textContent = hi?`स्वच्छ सर्वेक्षण ${year} · ${editions[year]}वाँ संस्करण`:`Swachh Survekshan ${year} · ${data.edition}`
+    if (framework) framework.textContent = hi?["राष्ट्रीय स्वच्छता रैंकिंग","जनसंख्या के अनुसार शहरों की श्रेणियाँ","सुपर स्वच्छ लीग और स्वच्छ शहर जोड़ी"][editions[year]-8]:data.framework
     if (source) {
       source.href = data.source_url
-      source.textContent = `${data.source_label} ↗`
+      source.textContent = hi?"स्वच्छ सर्वेक्षण का आधिकारिक स्रोत ↗":`${data.source_label} ↗`
     }
-    if (bhopalNote) bhopalNote.textContent = `Bhopal focus: ${data.bhopal_note}`
+    if (bhopalNote) bhopalNote.textContent = hi?notes[year]:year==="2025-26"?"Local cleanliness scores for Bhopal are unavailable.":data.bhopal_note
     if (!list) return
     list.replaceChildren()
     const cards = []
     for (const row of data.entries) {
-      const card = buildTicket(row)
+      const card = buildTicket(rankingLabel(row,hi))
       cards.push(card)
       list.append(card)
     }
@@ -115,5 +124,6 @@ function renderPage({ parentElement }) {
   for (const btn of yrBtns) {
     btn.onclick = () => renderYear(btn.dataset.year)
   }
+  shell.addEventListener("bc-lang-change",()=>renderYear(currentYear),{signal:shell.listeners.signal})
   renderYear("2025-26")
 }

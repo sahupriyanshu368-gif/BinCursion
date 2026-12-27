@@ -309,6 +309,14 @@ async function setupVehicle(page) {
   const detail = section.querySelector("#van-detail")
   const viewControls = section.querySelector(".van-view")
   const instructions = section.querySelector(".van-instructions")
+  const host=section.closest(".shell")
+  const hi=()=>host.dataset.lang==="hi"
+  const hindiNotes={
+    Wet:"हरे हिस्से में बचा खाना और छिलके दें। पहले थैली हटा दें।",
+    Dry:"नीले हिस्से में सूखे कागज़, गत्ते और खाली डिब्बे दें।",
+    Cab:"सफ़ाईकर्मी यहाँ बैठते हैं। लाउडस्पीकर से गाड़ी आने की सूचना मिलती है।",
+    Rear:"पीछे का दरवाज़ा कचरा उतारने के लिए है। कचरा देने से पहले सफ़ाईकर्मी से पूछें।"
+  }
   const notes = {
     Wet: "The green hopper takes food scraps and peels. Remove plastic wrappers first.",
     Dry: "The blue hopper takes dry paper, cardboard and empty containers.",
@@ -344,12 +352,13 @@ async function setupVehicle(page) {
     }
     if (shownBay && notes[shownBay]) {
       const extra = openBays.size > 1 ? ` (${openBays.size} hatches open · tap any open hatch to close it.)` : ""
-      detail.textContent = notes[shownBay] + extra
+      detail.textContent = hi()?hindiNotes[shownBay]:notes[shownBay] + extra
     } else {
-      detail.textContent = "Keep sanitary waste and special care items separate from both hoppers."
+      detail.textContent = hi()?"सैनिटरी और विशेष देखभाल वाला कचरा दोनों हिस्सों से अलग रखें।":"Keep sanitary waste and special care items separate from both hoppers."
     }
     draw?.()
   }
+  host.addEventListener("bc-lang-change",()=>syncVanUi(),{signal:host.listeners.signal})
   function toggleBay(bay, side = 1, turn = true, fromButton = false) {
     if (!bay) {
       openBays.clear()
@@ -397,7 +406,7 @@ async function setupVehicle(page) {
     }
     if (vanPct < 94) {
       vanPct = Math.min(94, vanPct + 7)
-      if (vanPctNode) vanPctNode.textContent = `Loading 3D van · ${vanPct}%`
+      if (vanPctNode) vanPctNode.textContent = hi()?`गाड़ी लोड हो रही है · ${vanPct}%`:`Loading 3D van · ${vanPct}%`
     }
   }, 90)
   signal.addEventListener("abort", () => clearInterval(vanLoaderTimer), { once: true })
@@ -443,6 +452,6 @@ async function setupVehicle(page) {
   }).then(ready => {
     if (ready) return
     canvas.hidden = viewControls.hidden = true
-    instructions.textContent = "3D is unavailable. Choose a part of the van to learn about it."
+    instructions.textContent = hi()?"गाड़ी का कोई हिस्सा चुनकर उसके बारे में जानें।":"3D is unavailable. Choose a part of the van to learn about it."
   })
 }

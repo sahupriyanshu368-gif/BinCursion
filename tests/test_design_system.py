@@ -31,7 +31,7 @@ def test_design_system_covers_all_four_streams_and_seven_routes():
     stream_tokens = {c["token"] for c in payload["colors"] if c["group"] == "stream"}
     assert stream_tokens == {"--stream-wet", "--stream-dry", "--stream-sanitary", "--stream-special"}
     paths = {r["path"] for r in payload["routes"]}
-    assert paths == {"/", "/bins", "/rankings", "/map", "/schemes", "/articles", "/component"}
+    assert paths == {"/", "/bins", "/rankings", "/map", "/schemes", "/guide", "/component"}
 
 
 def test_global_tokens_css_and_component_studio_markup():

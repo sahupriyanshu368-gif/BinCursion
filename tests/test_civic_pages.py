@@ -64,11 +64,11 @@ def test_bins_3d_studio_and_rankings_assets_exist():
     assert (ROOT / "ui" / "rankings.js").exists()
 
 
-def test_map_schemes_and_articles_page_assets_exist():
+def test_map_schemes_and_guide_page_assets_exist():
     for name, marker in (
         ("map", 'id="mp-leaflet"'),
         ("schemes", 'id="fb-form"'),
-        ("articles", 'id="audit-grid"'),
+        ("field_guide", 'id="fg-reader"'),
     ):
         html = (ROOT / "ui" / f"{name}.html").read_text(encoding="utf-8")
         assert marker in html
@@ -76,5 +76,5 @@ def test_map_schemes_and_articles_page_assets_exist():
         assert (ROOT / "ui" / f"{name}.js").exists()
 
     nav = (ROOT / "ui" / "navbar.html").read_text(encoding="utf-8")
-    for route in ('href="/"', 'href="/bins"', 'href="/rankings"', 'href="/map"', 'href="/schemes"', 'href="/articles"'):
+    for route in ('href="/"', 'href="/bins"', 'href="/rankings"', 'href="/map"', 'href="/schemes"', 'href="/guide"'):
         assert route in nav

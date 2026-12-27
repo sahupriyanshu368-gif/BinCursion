@@ -10,7 +10,6 @@ from bincursion.analytics import item_subgroup, render_radar_svg, ward48_coverag
 from bincursion.catalog import catalog_for
 from bincursion.civic_data import civic_payload
 from bincursion.design_system import design_system_payload
-from bincursion.evaluation import run_ward48_audit
 from bincursion.feedback import (
     feedback_summary,
     load_reports_records,
@@ -26,7 +25,7 @@ from bincursion.locality import resolve_locality
 from bincursion.lookup import response
 from bincursion.quiz import build_quiz_bank
 from bincursion.readiness import evaluate_readiness, readiness_payload
-from bincursion.sorter import PRESET_BASKETS, sort_basket
+from bincursion.sorter import PREP_HI, PRESET_BASKETS, sort_basket
 from ui.components import catalog_view
 
 UI = Path(__file__).parent / "ui"
@@ -78,8 +77,10 @@ def readiness_payload_json():
 def catalog_payload_json():
     catalog = catalog_for("48")
     rules = catalog.rules if catalog else ()
+    hindi = {q.rule_id: q.hindi_hint for q in build_quiz_bank() if q.rule_id}
     payload = [
         {
+            "hi": hindi[rule.id],
             "id": rule.id,
             "item": rule.item,
             "category": rule.category,
@@ -100,17 +101,6 @@ def civic_payload_json():
 def quiz_payload_json():
     bank = [asdict(q) for q in build_quiz_bank()]
     return json.dumps(bank, ensure_ascii=False).replace("</", "<\\/")
-
-
-@cache
-def eval_payload_json():
-    payload = asdict(run_ward48_audit())
-    snapshot = UI.parent / "evaluation" / "ward48.json"
-    if snapshot.is_file():
-        report = json.loads(snapshot.read_text(encoding="utf-8"))
-        if report["catalog_version"] == catalog_for("48").version:
-            payload["scenarios"] = report
-    return json.dumps(payload)
 
 
 @cache
@@ -174,7 +164,7 @@ def hero_stats_html():
     return (
         '<div class="coverage-viz-grid">'
         '<div class="radar-panel">'
-        '<h2 data-i18n="home.cov_title">Ward 48 catalog coverage</h2>'
+        '<h2 data-i18n="home.cov_title">Item coverage</h2>'
         f'<p data-i18n="home.cov_sub">Search <strong>{analytics.total_rules}</strong> verified items using '
         f'{analytics.total_aliases:,} terms in English, Hindi and Hinglish.</p>'
         '<div class="radar-legend">'
@@ -230,6 +220,9 @@ def _build_screen(name, _sig):
         )
     header = asset("navbar.html").replace("{{mark}}", mark)
     footer = asset("footer.html").replace("{{mark}}", mark)
+    examples = [(q.expected, q.prompt, q.hindi_hint) for q in build_quiz_bank() if q.expected != "Unknown"]
+    example_json = json.dumps(examples, ensure_ascii=False).replace("</", "<\\/")
+    footer += f'<script type="application/json" id="sorting-examples">{example_json}</script>'
     css_files = ["tokens.css", "navbar.css", "transition.css", "toast.css", name + ".css"]
     js_files = ["motion.js", "transition.js", "toast.js", "navbar.js"]
     if name == "not_found":
@@ -240,6 +233,8 @@ def _build_screen(name, _sig):
         js_files.append("models.js")
     context = asset("ward.html")
     if name == "guide":
+        prep_json = json.dumps(PREP_HI, ensure_ascii=False).replace("</", "<\\/")
+        body += f'<script id="prep-hi" type="application/json">{prep_json}</script>'
         body = (
             body.replace("{{hero_stats}}", hero_stats_html())
             .replace("{{lakeside}}", asset("lakeside.svg"))
@@ -261,8 +256,9 @@ def _build_screen(name, _sig):
         body = body.replace("{{civic_json}}", civic_payload_json()).replace("{{readiness_json}}", readiness_payload_json())
     elif name in {"rankings", "map"}:
         body = body.replace("{{civic_json}}", civic_payload_json())
-    elif name == "articles":
-        body = body.replace("{{civic_json}}", civic_payload_json()).replace("{{eval_json}}", eval_payload_json())
+    elif name == "field_guide":
+        guides = json.dumps(civic_payload()["articles"], ensure_ascii=False)
+        body = body.replace("{{guides_json}}", guides.replace("</", "<\\/"))
     css_files.append("footer.css")
     launcher = asset("preview.html")
     i18n_tag = f'<script type="application/json" id="i18n-data">{i18n_payload_json()}</script>'
@@ -456,8 +452,8 @@ def schemes_page():
 
 
 @st.fragment
-def articles_page():
-    screen("articles")(key="articles_page")
+def field_guide_page():
+    screen("field_guide")(key="field_guide_page")
 
 
 @st.fragment
@@ -498,11 +494,11 @@ pages = [
     st.Page(sorter_page, title="Kitchen Basket Sorter · BinCursion", url_path="sorter"),
     st.Page(journey_page, title="Bhopal Waste Journey & Impact · BinCursion", url_path="journey"),
     st.Page(routine_page, title="Daily Sorting Routine · BinCursion", url_path="routine"),
-    st.Page(quiz_page, title="Ward 48 Sorting Quiz · BinCursion", url_path="quiz"),
+    st.Page(quiz_page, title="Sorting Quiz · BinCursion", url_path="quiz"),
     st.Page(rankings_page, title="Swachh Survekshan Rankings · BinCursion", url_path="rankings"),
-    st.Page(map_page, title="Bhopal Ward Map · BinCursion", url_path="map"),
+    st.Page(map_page, title="Bhopal Locality Map · BinCursion", url_path="map"),
     st.Page(schemes_page, title="Government Schemes & Feedback · BinCursion", url_path="schemes"),
-    st.Page(articles_page, title="Field Guides & 11-Site Audit · BinCursion", url_path="articles"),
+    st.Page(field_guide_page, title="Household Sorting Guide · BinCursion", url_path="guide"),
     st.Page(component_page, title="Components · BinCursion", url_path="component"),
     st.Page(not_found_page, title="404 Page Not Found · BinCursion", url_path="404"),
 ]

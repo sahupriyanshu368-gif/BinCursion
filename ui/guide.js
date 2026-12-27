@@ -1,6 +1,12 @@
 function renderPage({ parentElement, data, setStateValue }) {
   const find = selector => parentElement.querySelector(selector)
   const page = find(".page")
+  const isHi = () => page.closest(".shell").dataset.lang==="hi"
+  const itemNames = new Map(JSON.parse(find("#catalog-data").textContent).map(row=>[row.id,row.hi]))
+  const prepHi = JSON.parse(find("#prep-hi").textContent)
+  const localStep = text => isHi() ? prepHi[text] || "("+text+")" : text
+  const hindiBins = {"Wet":"गीला","Dry":"सूखा","Sanitary":"सैनिटरी","Special care":"विशेष देखभाल"}
+  const colors = {"Wet":"हरा डिब्बा","Dry":"नीला डिब्बा","Sanitary":"लाल डिब्बा","Special care":"काला डिब्बा"}
   const input = find("#search input")
   const results = find("#results")
   const intro = find("#intro")
@@ -65,7 +71,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="12" y="4" width="8" height="3.5" rx="1.2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/><rect x="8.5" y="7.5" width="15" height="20" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.7"/><rect x="10.5" y="10" width="11" height="5" rx="1" fill="#f59e0b"/><path d="M17.5 16.5l-3.5 5h2.7l-1.2 4 4-5.5h-2.8Z" fill="#fde047"/></svg>'
     },
     {
-      name: "खिचड़ी",
+      name: "Khichdi",
       hi: "खिचड़ी",
       svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h22c0 6.5-4.5 11-11 11S5 22.5 5 16Z" fill="#15803d" stroke="#14532d" stroke-width="1.7"/><path d="M7 16c2-3.5 5.5-5 9-5s7 1.5 9 5Z" fill="#fde047" stroke="#a16207" stroke-width="1.5"/><path d="M12 8.5c0-1.6 1.2-2.2 1.2-3.5M16.5 8c0-1.6 1.2-2.2 1.2-3.5M20.5 8.5c0-1.6 1.2-2.2 1.2-3.5" fill="none" stroke="#9a5b13" stroke-width="1.6" stroke-linecap="round"/></svg>'
     },
@@ -128,7 +134,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     state.loadingTimer = setTimeout(() => {
       if (state.seq !== expectedSeq || results.childElementCount) return
       const loader = make("div", undefined, "stage-panel search-loading")
-      loader.innerHTML = '<span class="loader-dot" aria-hidden="true"></span><span>Checking Ward 48 verified rules...</span>'
+      loader.innerHTML = '<span class="loader-dot" aria-hidden="true"></span><span>' + (isHi()?"नियम जाँचे जा रहे हैं…":"Checking sorting rules…") + '</span>'
     }, 140)
     setStateValue("event", { seq: state.seq, ward: state.ward, query: state.query, ...extra })
   }
@@ -169,7 +175,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     find("#search").hidden = true
     const wardBtn = find("#ward-48")
     if (wardBtn) wardBtn.setAttribute("aria-pressed", "false")
-    intro.textContent = t("res.other_ward_msg", "Only Ward 48 (Arera Colony) in Bhopal is covered right now. Please check with your local waste collector.")
+    intro.textContent = t("res.other_ward_msg", "Please check with your local waste collector.")
   }
 
   function search(query) {
@@ -183,7 +189,7 @@ function renderPage({ parentElement, data, setStateValue }) {
   function appendHandoverBox(parent, noteText, portalUrl) {
     const handover = make("div", undefined, "handover-note", parent)
     make("strong", t("res.handover", "Local handover"), undefined, handover)
-    handover.append(noteText || t("res.handover_default", "Ward 48 handover point and pickup time are unverified."))
+    handover.append(isHi()?t("res.handover_default"):(noteText||"Pickup times are unverified.").replace(/Ward 48 /gi,""))
     if (portalUrl) {
       const link = make("a", t("res.bmc_portal", "Check BMC Citizen Portal ↗"), undefined, handover)
       link.href = portalUrl
@@ -200,19 +206,19 @@ function renderPage({ parentElement, data, setStateValue }) {
 
     const row = make("div", undefined, "stream-row", card)
     const badges = make("div", undefined, "stream-badges", row)
-    make("span", "Unknown", "stream-badge", badges)
+    make("span", isHi()?"अनिश्चित":"Unknown", "stream-badge", badges)
     const kindLabel = UNKNOWN_TAGS[guidance?.kind] || "Needs confirmation"
-    make("span", kindLabel, "bin-pill", badges)
+    make("span", isHi()?"पुष्टि आवश्यक":kindLabel, "bin-pill", badges)
 
-    make("p", guidance?.headline || "Rule could not be verified", "result-item", card)
+    make("p", isHi()?"सही श्रेणी की पुष्टि नहीं हुई":guidance?.headline || "Rule could not be verified", "result-item", card)
     make(
       "p",
-      guidance?.explanation || reason || "Try a more specific item name or check with your local waste collector before disposing.",
+      isHi()?"चीज़ को अलग रखें। उसकी सामग्री और स्थिति बताकर स्थानीय सफ़ाईकर्मी से पूछें।":guidance?.explanation || reason || "Try a more specific item name or check with your local waste collector before disposing.",
       "guidance-note",
       card
     )
     if (guidance?.safety_note) {
-      make("p", guidance.safety_note, "avoid-note", card)
+      make("p", isHi()?"पुष्टि होने तक दूसरे कचरे में न मिलाएँ।":guidance.safety_note, "avoid-note", card)
     }
 
     appendHandoverBox(card, guidance?.handover_note, guidance?.bmc_portal_url)
@@ -223,9 +229,9 @@ function renderPage({ parentElement, data, setStateValue }) {
     flagLink.href = "/schemes"
     flagLink.target = "_self"
 
-    window.bcToast?.("No verified Ward 48 rule matched. Never guess—verify before disposing.", {
+    window.bcToast?.(isHi()?"नियम नहीं मिला। स्थानीय सफ़ाईकर्मी से पूछें।":"No verified rule matched. Check with your local collector.", {
       type: "warning",
-      title: "Safe Unknown",
+      title: isHi()?"पहले जाँचें":"Verify first",
       duration: 3600
     })
 
@@ -266,7 +272,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     make("span", t("res.step2", "Step 2 of 2 · Confirm item"), "stage-pill", header)
     action(t("res.clear", "Clear"), () => { clear(); search("") }, "stage-clear", header)
     make("h2", t("res.confirm_q", "Does this describe your item?"), undefined, card)
-    make("p", match.item, undefined, card)
+    make("p", isHi()?itemNames.get(match.id):match.item, undefined, card)
     const actions = make("div", undefined, "clarify-actions", card)
     action(t("res.yes_show", "Yes, show guidance"), () => send({ id: match.id, confirmed: true }), "primary", actions).focus()
     action(t("res.not_sure", "I’m not sure"), () => { clear(); unknown() }, "option", actions)
@@ -302,6 +308,24 @@ function renderPage({ parentElement, data, setStateValue }) {
     let lang = shellNode.dataset.lang || "en"
 
     function updateCopy() {
+      const hindi=lang==="hi"
+      const radar=["छिलके और चाय","पका खाना","कागज़ और गत्ता","प्लास्टिक","काँच और धातु","सैनिटरी","बैटरी और बल्ब","दवा और रसायन"]
+      page.querySelectorAll(".radar-lbl").forEach((el,i)=>{
+        const sub=el.querySelector("tspan")
+        el.dataset.en ||= el.firstChild.textContent
+        sub.dataset.en ||= sub.textContent
+        el.firstChild.textContent=hindi?radar[i]:el.dataset.en
+        sub.textContent=hindi?sub.dataset.en.replace("rules","नियम").replace("terms","शब्द"):sub.dataset.en
+      })
+      page.querySelectorAll(".cap-go").forEach(el=>el.textContent=hindi?"खोलें →":"Open →")
+      const note=find(".search-hand-note")
+      if(note)note.firstChild.textContent=hindi?"अंग्रेज़ी · हिंदी · हिंग्लिश":"EN · हिंदी · Hinglish"
+      const credit=find(".van-caution")
+      if(credit){
+        credit.firstChild.textContent=hindi?"गाड़ी का आधार ":"Vehicle reference "
+        credit.querySelector("a").textContent=hindi?"दैनिक भास्कर की तस्वीर ↗":"Dainik Bhaskar photo ↗"
+        credit.lastChild.textContent=hindi?"। गाड़ी और समय की स्थानीय पुष्टि करें।":". Check collection times locally."
+      }
       labels.forEach((label, i) => {
         label.textContent = label.dataset[lang]
         binTiles[i].setAttribute("aria-label", lang === "hi" ? label.textContent : label.textContent + " bin")
@@ -337,6 +361,8 @@ function renderPage({ parentElement, data, setStateValue }) {
     shellNode.addEventListener("bc-lang-change", event => {
       lang = event.detail.lang
       updateCopy()
+      if(state.ward!=="48") intro.textContent=t("res.other_ward_msg")
+      if(state.refreshResult && results.querySelector(".result-card,.stage-panel")) state.refreshResult()
       if (state.prompt && results.querySelector(".condition-check")) {
         results.replaceChildren()
         askCondition(state.prompt)
@@ -740,17 +766,28 @@ function renderPage({ parentElement, data, setStateValue }) {
       search(input.value)
     }
     const quick = find(".quick")
-    for (const item of QUICK_STICKERS) {
+    const alternatives = [
+      ["Orange peel","संतरे का छिलका"],["Newspaper","अख़बार"],["Baby diaper","बच्चे का डायपर"],
+      ["AA battery","एए बैटरी"],["Leftover rice","बचा चावल"],["Glass bottle","काँच की बोतल"]
+    ]
+    let visit=0
+    try {
+      visit=Number(sessionStorage.getItem("bc.quick")||0)
+      sessionStorage.setItem("bc.quick",String(visit+1))
+    } catch {}
+    for (const [i,sticker] of QUICK_STICKERS.entries()) {
+      const item=(visit+i)%2 ? {name:alternatives[i][0],hi:alternatives[i][1],svg:""} : sticker
       const button = document.createElement("button")
       button.type = "button"
       const lbl = lang === "hi" ? item.hi : item.name
-      button.innerHTML = `<span class="sticker-ico" aria-hidden="true">${item.svg}</span><span class="sticker-lbl" data-en="${item.name}" data-hi="${item.hi}">${lbl}</span>`
+      button.innerHTML = `<span class="sticker-ico" aria-hidden="true">${item.svg||"✦"}</span><span class="sticker-lbl" data-en="${item.name}" data-hi="${item.hi}">${lbl}</span>`
       button.onclick = () => { search(item.name); input.focus() }
       quick.append(button)
     }
   }
 
   if (data?.seq !== state.seq || data.coverage !== "confirmed") return
+  state.refreshResult=()=>renderPage({parentElement,data,setStateValue})
   clearTimeout(state.loadingTimer)
   results.replaceChildren()
   if (data.category) {
@@ -761,12 +798,12 @@ function renderPage({ parentElement, data, setStateValue }) {
 
     const row = make("div", undefined, "stream-row", card)
     const badges = make("div", undefined, "stream-badges", row)
-    make("span", data.category, "stream-badge", badges)
-    if (g.bin_label) make("span", g.bin_label, "bin-pill", badges)
+    make("span", isHi()?hindiBins[data.category]:data.category, "stream-badge", badges)
+    if (g.bin_label) make("span", isHi()?colors[data.category]:g.bin_label, "bin-pill", badges)
     if (data.id || g.rule_id) make("span", data.id || g.rule_id, "rule-code", row)
 
-    make("p", data.item, "result-item", card)
-    if (g.legal_basis) make("p", g.legal_basis, "legal-basis", card)
+    make("p", isHi()?itemNames.get(data.id||g.rule_id):data.item, "result-item", card)
+    if (g.legal_basis) make("p", isHi()?"नियम ("+g.legal_basis+")":g.legal_basis, "legal-basis", card)
 
     const grid = make("div", undefined, "answer-grid", card)
 
@@ -774,11 +811,11 @@ function renderPage({ parentElement, data, setStateValue }) {
     make("h3", t("res.prep", "How to prepare"), undefined, prepBox)
     if (Array.isArray(g.prep_steps) && g.prep_steps.length) {
       const ul = make("ul", undefined, "prep-list", prepBox)
-      for (const step of g.prep_steps) make("li", step, undefined, ul)
+      for (const step of g.prep_steps) make("li", localStep(step), undefined, ul)
     } else if (STREAM_INFO[data.category]) {
       make("p", STREAM_INFO[data.category], "guidance-note", prepBox)
     }
-    if (g.do_not) make("p", g.do_not, "avoid-note", prepBox)
+    if (g.do_not) make("p", localStep(g.do_not), "avoid-note", prepBox)
 
     const metaCol = make("div", undefined, "meta-col", grid)
     appendHandoverBox(metaCol, g.handover_note, g.bmc_portal_url)
@@ -794,16 +831,16 @@ function renderPage({ parentElement, data, setStateValue }) {
 
     const foot = make("div", undefined, "result-foot", card)
     action(t("res.search_again", "Search again"), () => { clear(); search("") }, "reset-btn", foot)
-    const studioLink = make("a", `Browse ${data.category} bin in 3D →`, "result-secondary-link", foot)
+    const studioLink = make("a", isHi()?"डिब्बा देखें →":`Browse ${data.category} bin in 3D →`, "result-secondary-link", foot)
     studioLink.href = "/bins?stream=" + encodeURIComponent(data.category)
     studioLink.target = "_self"
 
     if (data.category === "Special care" || data.category === "Sanitary") {
       window.bcToast?.(
-        data.category === "Special care"
+        isHi()?localStep(g.do_not):data.category === "Special care"
           ? "Domestic hazardous item — keep dry and completely separate from kitchen bins."
           : "Wrap securely in paper before placing in the Red Sanitary bin.",
-        { type: "error", title: `${data.category} safety reminder`, duration: 3800 }
+        { type: "error", title: isHi()?"सावधानी":`${data.category} safety reminder`, duration: 3800 }
       )
     }
 
@@ -819,7 +856,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       action(t("res.clear", "Clear"), () => { clear(); search("") }, "stage-clear", header)
       make("h2", t("res.choose_item", "Choose your item"), "result-heading", panel)
       const list = make("div", undefined, "option-list", panel)
-      for (const match of data.matches) action(match.item, () => clarify(match), "option", list)
+      for (const match of data.matches) action(isHi()?itemNames.get(match.id):match.item, () => clarify(match), "option", list)
       if (typeof bcAnimateSwap === "function") {
         bcAnimateSwap(panel, { y: 12, duration: 0.36 })
         bcAnimateSwap(list.querySelectorAll(".option"), { y: 8, duration: 0.34, stagger: 0.05 })

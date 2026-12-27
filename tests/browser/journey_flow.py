@@ -36,24 +36,24 @@ def check_journey_and_quiz():
         # 2. Dedicated visual /quiz page (3D bin cards, item spotlight, clue & safety drawer)
         page.goto(BASE + "/quiz")
         page.locator(".qz-bin-grid .q-choice img").first.wait_for(timeout=15000)
-        expect(page.locator(".qz-sticker-medallion svg")).to_be_visible()
+        expect(page.locator(".qz-art img")).to_be_visible()
         page.locator("#qz-clue-btn").click()
         expect(page.locator("#qz-clue-text")).to_be_visible()
         page.locator(".q-choice").first.click()
         expect(page.locator(".quiz-feedback")).to_be_visible()
         expect(page.locator(".qz-fb-cards")).to_be_visible()
 
-        # 3. 3-column Explore mega-menu + Choose your locality popover + Bilingual EN / Hindi toggle
+        # 3. 2-column Explore mega-menu + Choose your locality popover + Bilingual EN / Hindi toggle
         explore = page.locator('[data-panel="nav-explore"]')
         tools_labels = page.locator("#nav-tools strong")
         bhopal_labels = page.locator("#nav-bhopal strong")
         explore.click()
         expect(page.locator("#nav-explore")).to_be_visible()
         expect(tools_labels).to_have_text([
-            "Kitchen Basket Sorter", "Waste Journey & Impact", "Daily Sorting Routine",
+            "Waste journey", "Daily Sorting Routine",
         ])
         expect(bhopal_labels).to_have_text([
-            "Locality Coverage Map", "Swachh Rankings", "Schemes & Steward Queue",
+            "Swachh Rankings", "Schemes and reports",
         ])
 
         # Locality popover with select box + Google Maps tab
@@ -61,7 +61,7 @@ def check_journey_and_quiz():
         expect(page.locator("#ward-picker")).to_be_visible()
         expect(page.locator("#ward-picker .loc-head-title strong")).to_have_text("Choose your locality")
         page.locator("#locality-select").select_option("shahpura-48")
-        expect(page.locator("#ward-label")).to_have_text("Shahpura · 48")
+        expect(page.locator("#ward-label")).to_have_text("Shahpura village")
         page.locator('[data-loc-tab="maps"]').click()
         expect(page.locator("#loc-pane-maps")).to_be_visible()
         page.locator("#loc-close-btn").click()
@@ -73,14 +73,14 @@ def check_journey_and_quiz():
         expect(page.locator('.bc-toast[data-type="info"]').filter(has_text="भाषा: हिंदी")).to_be_visible()
         explore.click()
         expect(bhopal_labels).to_have_text([
-            "इलाका और सेवा का नक्शा", "स्वच्छता रैंकिंग", "योजनाएँ और रिपोर्ट की समीक्षा",
+            "स्वच्छता रैंकिंग", "योजनाएँ और शिकायतें",
         ])
         expect(tools_labels).to_have_text([
-            "रसोई के कचरे की छँटाई", "कचरे का सफ़र और असर", "रोज़ की कचरा छँटाई",
+            "कचरे का सफ़र", "रोज़ की कचरा छँटाई",
         ])
         page.locator("#lang-toggle").click()
         expect(page.locator("#lang-toggle")).to_have_attribute("aria-pressed", "false")
-        expect(tools_labels.first).to_have_text("Kitchen Basket Sorter")
+        expect(tools_labels.first).to_have_text("Waste journey")
 
         if not tools_labels.first.is_visible():
             explore.click()

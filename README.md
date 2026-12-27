@@ -33,11 +33,11 @@ A verified category and a local collection arrangement answer different question
 | [Sorter](http://localhost:3016/sorter) | Check daily sorting habits, print a weekly A4 fridge sheet or sort up to 25 items together. |
 | [Journey](http://localhost:3016/journey) | Trace each bin from kitchen prep to recovery and simulate how mixing mistakes contaminate an entire load. |
 | [Daily Sorting Routine](http://localhost:3016/routine) | Follow a household through four sorting decisions and the next collection in English or Hindi. |
-| [Quiz](http://localhost:3016/quiz) | Practice Ward 48 sorting with visual 3D bin cards, material clues, hazard traps and official legal citations. |
+| [Quiz](http://localhost:3016/quiz) | Practise with 248 questions covering 169 catalog items, 64 additional examples and 15 cases requiring verification. Each answer links to a source. |
 | [Map](http://localhost:3016/map) | Explore Bhopal and check which areas have local guidance. Only Ward 48 has an active catalog. |
 | [Rankings](http://localhost:3016/rankings) | Compare saved cleanliness rankings for 2023, 2024–25 and 2025–26. |
 | [Schemes](http://localhost:3016/schemes) | Check four official sources, assess household sorting habits or report a problem anonymously. Stewards can review reports in the restricted queue. |
-| [Articles](http://localhost:3016/articles) | Read six guides, compare 11 platforms and open the [Ward 48 search audit](http://localhost:3016/articles?view=checks). |
+| [Guide](http://localhost:3016/guide) | Read six bilingual household sorting guides with official sources. |
 | [Components](http://localhost:3016/component) | Inspect the interface components, type and colours used across the app. |
 
 ### Interactive guide
@@ -112,7 +112,7 @@ Run the browser checks with the local app still running. Chromium needs access t
 | [Guide](tests/browser/guide_flow.py) | Ward selection, typo correction, confirmation, Unknown, keyboard controls and bin studio |
 | [Vehicle](tests/browser/vehicle_flow.py) | Loading hatches, rotation, touch, keyboard and static preview |
 | [Bin guide](tests/browser/showcase_flow.py) | Forward and reverse scrolling, category links, example search, small screens and static previews |
-| [Condition prompts](tests/browser/conditions_flow.py) | Positive, negative and unsure answers, citations, mobile layout and keyboard navigation in the audit |
+| [Condition prompts](tests/browser/conditions_flow.py) | Positive, negative and unsure answers, citations, mobile layout and keyboard navigation in the guide |
 | [Journey and routine](tests/browser/journey_flow.py) | Contamination simulation, quiz, Tools menu and bilingual sorting story |
 | [Responsive layouts](tests/browser/responsive_flow.py) | Text collisions and horizontal overflow across 14 views from 360 to 2560 px. Set `BINCURSION_SHOTS` to a folder to save screenshots. |
 | [Catalog audit](bincursion/evaluation.py) | Whether the expected rule appears among the suggestions and whether unsupported queries stay unresolved |

@@ -10,7 +10,7 @@ from guide_flow import BASE
 
 ROUTES = (
     "bins", "sorter", "journey", "quiz", "rankings", "map", "schemes",
-    "articles", "articles?view=checks", "articles?view=audit", "component",
+    "guide", "component",
     "404", "routine", "",
 )
 SIZES = ((360, 800), (390, 844), (768, 1024), (1366, 900), (1920, 1080), (2560, 1440))

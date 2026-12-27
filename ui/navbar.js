@@ -1,72 +1,114 @@
+const binTranslations = {groupsHi: {
+    "All":"सभी","Tea, coffee & flowers":"चाय, कॉफ़ी और फूल","Fruit & vegetable peels":"फल और सब्ज़ियों के छिलके",
+    "Cooked leftovers & kitchen":"बचा खाना और रसोई","Paper & cardboard":"कागज़ और गत्ता","Glass & metal":"काँच और धातु",
+    "Plastics & packaging":"प्लास्टिक और पैकेट","Diapers":"डायपर","Menstrual & hygiene":"मासिक धर्म और साफ़-सफ़ाई",
+    "Batteries":"बैटरियाँ","Bulbs & tubes":"बल्ब और ट्यूबलाइट","Medicines & household hazards":"दवाएँ और हानिकारक कचरा"
+  },
+  hindi: {
+    Wet:["गीला","छिलके, बचा खाना, चायपत्ती और मुरझाए फूल रखें। पहले पानी निथार लें और पैकेट हटा दें।"],
+    Dry:["सूखा","साफ़ सूखे कागज़, गत्ता, खाली बोतलें और साबुत काँच के जार रखें।"],
+    Sanitary:["सैनिटरी","इस्तेमाल किए हुए डायपर और पैड अच्छी तरह लपेटकर लाल डिब्बे में रखें।"],
+    "Special care":["विशेष देखभाल","पुरानी दवाएँ, बल्ब और बैटरियाँ अलग रखें। इन्हें अधिकृत संग्रहकर्ता को दें।"]
+  }
+}
+
+function rankingLabel(row, hi) {
+  const localized={...row}
+  if(localized.tier.includes("Ward 48"))localized.tier="State capital"
+  for(const key of ["metric_a","metric_b"]) {
+    if(localized[key]==="W48"){
+      localized[key]="MP"
+      localized[key+"_lbl"]="State"
+    }
+  }
+  if(!hi)return localized
+  const words={
+    "Bhopal":"भोपाल","Greater Hyderabad":"ग्रेटर हैदराबाद","Indore":"इंदौर","Ahmedabad":"अहमदाबाद","New Delhi (NDMC)":"नई दिल्ली","Noida":"नोएडा","Ahmedabad · Sanand":"अहमदाबाद · साणंद","Greater Visakhapatnam":"ग्रेटर विशाखापत्तनम","Lucknow":"लखनऊ","Jabalpur":"जबलपुर","Indore · Depalpur":"इंदौर · देपालपुर","Pune":"पुणे","Vijayawada":"विजयवाड़ा","Surat":"सूरत","Tirupati":"तिरुपति","Ujjain":"उज्जैन","Navi Mumbai":"नवी मुंबई",
+    "Telangana":"तेलंगाना","Madhya Pradesh":"मध्य प्रदेश","Uttar Pradesh":"उत्तर प्रदेश","Delhi":"दिल्ली","Gujarat":"गुजरात","Maharashtra":"महाराष्ट्र","Andhra Pradesh":"आंध्र प्रदेश",
+    "League":"लीग","Top 10":"शीर्ष 10","Mentor Rank":"मार्गदर्शक स्थान","3L-10L":"3 से 10 लाख","Jodi Tier":"जोड़ी श्रेणी","50k-3L":"50 हज़ार से 3 लाख","National":"राष्ट्रीय","Clean City":"स्वच्छ शहर","League Rank":"लीग स्थान","New Rank":"नया स्थान","10L+ Tier":"10 लाख से ऊपर",
+    "Live Rules":"नियम","State":"राज्य","Streak":"लगातार","Capital":"राजधानी","Region":"क्षेत्र","Top Spot":"पहला स्थान","Top Streak":"लगातार शीर्ष","Edition":"संस्करण","Pop Class":"आबादी","Live Pilot":"क्षेत्र",
+    "PILOT CITY":"चयनित शहर","MENTOR CITY":"मार्गदर्शक शहर","TOP 10":"शीर्ष 10","JOINT WINNER":"संयुक्त विजेता","NATIONAL TIER":"राष्ट्रीय श्रेणी","TOP 5":"शीर्ष 5","10L+ WINNER":"10 लाख से ऊपर का विजेता","SUPER LEAGUE":"सुपर लीग",
+    "Joint #1 (7th consecutive year)":"लगातार सातवीं बार संयुक्त प्रथम","Joint #1 Cleanest City":"संयुक्त प्रथम","Capital Municipal Council":"राजधानी नगर परिषद","State capital":"राज्य की राजधानी","Million-Plus Top Performer":"दस लाख से अधिक आबादी का अग्रणी शहर","TOP":"शीर्ष"
+  }
+  for(const key of ["state","city","tier","badge","metric_a_lbl","metric_b_lbl","metric_a","metric_b"]){
+    const value=localized[key]
+    if(typeof value!=="string")continue
+    localized[key]=words[value]||value.replace("Super Swachh League","सुपर स्वच्छ लीग").replace("Swachh Shehar Jodi Mentor","स्वच्छ शहर जोड़ी मार्गदर्शक")
+      .replace("Swachh Shahar","स्वच्छ शहर").replace("Cleanest State Capital","सबसे स्वच्छ राजधानी")
+      .replace("National ","राष्ट्रीय स्थान ").replace(" Cleanest City","").replace(" · Pilot","").replace("10L+","10 लाख से अधिक")
+      .replace("50k-3L","50 हज़ार से 3 लाख").replace("3L-10L","3 से 10 लाख").replace("CLEAN CITY","स्वच्छ शहर")
+      .replace("WINNER","विजेता").replace("PODIUM","स्थान").replace("PILOT","चयनित").replace(/(\d+)(TH|ST|X)$/,"$1")
+  }
+  return localized
+}
+
+// Coverage codes stay internal. The interface identifies neighbourhoods by name.
+function localityName(w, hi) {
+  const hindi = {"48":"अरेरा कॉलोनी","51":"शाहपुरा ए और बी","80":"सर्वधर्म ए","82":"दानिश कुंज और सर्वधर्म बी","52":"मिसरोद और रोहित नगर","08":"बैरागढ़"}
+  return hi ? hindi[w.ward] : w.name.split(" · ").at(-1)
+}
+
 const BHOPAL_LOCALITIES = {
   "arera-48": {
     ward: "48",
-    shortKey: "loc.short_arera",
-    enTitle: "Arera Colony · Ward 48",
-    hiTitle: "अरेरा कॉलोनी · वार्ड 48",
+    enTitle: "Arera Colony",
+    hiTitle: "अरेरा कॉलोनी",
     lat: 23.2167,
     lng: 77.4344,
-    mapsQuery: "Arera Colony Ward 48 Bhopal",
+    mapsQuery: "Arera Colony Bhopal",
   },
   "shahpura-48": {
     ward: "48",
-    shortKey: "loc.short_shahpura48",
-    enTitle: "Shahpura (Ward 48 side)",
-    hiTitle: "शाहपुरा (वार्ड 48 हिस्सा)",
+    enTitle: "Shahpura village",
+    hiTitle: "शाहपुरा गाँव",
     lat: 23.2041,
     lng: 77.4258,
-    mapsQuery: "Shahpura Sector A Ward 48 Bhopal",
+    mapsQuery: "Shahpura village Bhopal",
   },
   "shahpura-51": {
     ward: "other",
-    shortKey: "loc.short_select",
-    enTitle: "Shahpura · Ward 51",
-    hiTitle: "शाहपुरा · वार्ड 51",
+    enTitle: "Shahpura A/B",
+    hiTitle: "शाहपुरा ए/बी",
     lat: 23.1966,
     lng: 77.4209,
-    mapsQuery: "Shahpura Ward 51 Bhopal",
+    mapsQuery: "Shahpura Sector A Bhopal",
   },
   "kolar-80": {
     ward: "other",
-    shortKey: "loc.short_select",
-    enTitle: "Kolar Road · Ward 80/82",
-    hiTitle: "कोलार रोड · वार्ड 80/82",
+    enTitle: "Kolar Road",
+    hiTitle: "कोलार रोड",
     lat: 23.1731,
     lng: 77.4178,
     mapsQuery: "Kolar Road Danish Kunj Bhopal",
   },
   "sarvadharm-80": {
     ward: "other",
-    shortKey: "loc.short_select",
-    enTitle: "Sarvadharm · Ward 80/82",
-    hiTitle: "सर्वधर्म कॉलोनी · वार्ड 80/82",
+    enTitle: "Sarvadharm",
+    hiTitle: "सर्वधर्म",
     lat: 23.1846,
     lng: 77.4192,
     mapsQuery: "Sarvadharm Colony Kolar Road Bhopal",
   },
   "mpnagar-45": {
     ward: "other",
-    shortKey: "loc.short_select",
-    enTitle: "MP Nagar · Ward 45",
-    hiTitle: "एमपी नगर · वार्ड 45",
+    enTitle: "MP Nagar",
+    hiTitle: "एमपी नगर",
     lat: 23.2324,
     lng: 77.4343,
     mapsQuery: "MP Nagar Zone 1 Bhopal",
   },
   "habibganj-47": {
     ward: "other",
-    shortKey: "loc.short_select",
-    enTitle: "Habibganj · Ward 47",
-    hiTitle: "हबीबगंज · वार्ड 47",
+    enTitle: "Habibganj",
+    hiTitle: "हबीबगंज",
     lat: 23.2295,
     lng: 77.4385,
     mapsQuery: "Rani Kamlapati Habibganj Bhopal",
   },
   "other": {
     ward: "other",
-    shortKey: "loc.short_select",
-    enTitle: "Other Bhopal locality",
-    hiTitle: "भोपाल का अन्य इलाका",
+    enTitle: "Other locality",
+    hiTitle: "अन्य इलाका",
     lat: 23.2599,
     lng: 77.4126,
     mapsQuery: "Bhopal Madhya Pradesh",
@@ -161,8 +203,15 @@ function setupBar(shell) {
     const ward48Btn = find("#ward-48")
     if (selectEl && selectEl.value !== selectedLoc) selectEl.value = selectedLoc
     if (wardLabel) {
-      wardLabel.dataset.i18n = entry.shortKey
-      wardLabel.textContent = translateKey(entry.shortKey, isHi ? entry.hiTitle : entry.enTitle)
+      wardLabel.textContent = isHi ? entry.hiTitle : entry.enTitle
+      wardLabel.title = wardLabel.textContent
+    }
+    const footerArea = find('[data-i18n="footer.cov_area"]')
+    if (footerArea) footerArea.textContent = wardLabel.textContent
+    const areaLink = find(".loc-maps-ext")
+    if (areaLink) {
+      areaLink.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(entry.mapsQuery)
+      areaLink.textContent = (isHi ? entry.hiTitle + " नक्शे पर देखें" : "View " + entry.enTitle + " on the map") + " ↗"
     }
     if (handStatus) {
       const statusKey = covered ? "loc.status_active" : "loc.status_other"
@@ -191,8 +240,8 @@ function setupBar(shell) {
       const title = isHi ? entry.hiTitle : entry.enTitle
       shell.bcToast?.(
         entry.ward === "48"
-          ? (isHi ? `${title} चुना गया — 169 सत्यापित नियम सक्रिय हैं।` : `${title} selected — 169 verified rules active.`)
-          : (isHi ? `${title} अभी सक्रिय पायलट क्षेत्र से बाहर है।` : `${title} is outside the active Ward 48 pilot.`),
+          ? (isHi ? `${title} चुना गया। 169 वस्तुओं के नियम उपलब्ध हैं।` : `${title} selected. Rules available for 169 items.`)
+          : (isHi ? `${title} के स्थानीय नियमों की पुष्टि अभी बाकी है।` : `${title} has no verified local guidance yet.`),
         { type: entry.ward === "48" ? "success" : "warning", title: translateKey("loc.title", "Locality"), duration: 2800 }
       )
     }
@@ -219,10 +268,46 @@ function setupBar(shell) {
         if (dict[key]) el.setAttribute("placeholder", dict[key])
       })
     }
+    const hindi=code==="hi"
+    shell.querySelectorAll(".site-foot a[href*=cpcb]").forEach((link,i)=>{
+      link.textContent=(hindi?["ठोस कचरा नियम, 2026","बैटरी नियम, 2022"]:["SWM Rules, 2026","Battery Rules, 2022"])[i]+" ↗"
+    })
+    const developerLink=find(".dev-open span")
+    if(developerLink)developerLink.textContent=hindi?"घटक ↗":"Components ↗"
     syncLocalityUI()
     shell.dispatchEvent(new CustomEvent("bc-lang-change", { detail: { lang: code, i18n } }))
   }
 
+  // Refresh examples only on a return visit, never while someone is reading.
+  const exampleData = find("#sorting-examples")
+  if (exampleData) {
+    const items = JSON.parse(exampleData.textContent)
+    const keys = ["wet","dry","sanitary","special"]
+    const pools = ["Wet","Dry","Sanitary","Special care"].map(category=>
+      items.filter(row=>row[0]===category && row[1].length<=44))
+    let offset = Math.floor(Math.random()*1000)
+    try {
+      offset=Number(sessionStorage.getItem("bc.examples")||offset)+1
+      sessionStorage.setItem("bc.examples",String(offset))
+    } catch {}
+    const footer = find('[data-i18n="footer.wet_ex"]')?.closest("footer")
+    function showExamples(){
+      pools.forEach((pool,i)=>{
+        const node=find('[data-i18n="footer.'+keys[i]+'_ex"]')
+        if(node && pool.length)node.textContent=pool[offset%pool.length][shell.bcLang()==="hi"?2:1]
+      })
+    }
+    shell.addEventListener("bc-lang-change",showExamples,{signal:signal.signal})
+    if(footer && window.IntersectionObserver){
+      let seen=false
+      const observer=new IntersectionObserver(([entry])=>{
+        if(entry.isIntersecting) seen=true
+        else if(seen && entry.boundingClientRect.top>0){offset++;showExamples();seen=false}
+      },{rootMargin:"100px"})
+      observer.observe(footer)
+      signal.signal.addEventListener("abort",()=>observer.disconnect(),{once:true})
+    }
+  }
   let savedLang = "en"
   try { savedLang = localStorage.getItem("bc_lang") || "en" } catch {}
   applyLang(savedLang)
@@ -281,7 +366,7 @@ function setupBar(shell) {
   const mapsGoBtn = find("#loc-maps-go")
   const mapsInput = find("#loc-maps-input")
   const openMapsSearch = () => {
-    const q = (mapsInput?.value || "").trim() || "Arera Colony Ward 48"
+    const q = (mapsInput?.value || "").trim() || "Arera Colony"
     const url = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q + ", Bhopal, Madhya Pradesh")
     window.open(url, "_blank", "noopener,noreferrer")
   }
@@ -333,8 +418,8 @@ function setupBar(shell) {
             gpsOut.append(msg, applyBtn)
           } else {
             msg.textContent = isHi
-              ? `आपकी वर्तमान लोकेशन भोपाल वार्ड 48 से लगभग ${dist} किमी दूर है। नियम देखने के लिए आप सूची से अरेरा कॉलोनी (वार्ड 48) चुन सकते हैं।`
-              : `Your device appears ~${dist} km outside Bhopal Ward 48. You can still select Arera Colony (Ward 48) from the list to browse rules.`
+              ? `निकटतम सूचीबद्ध इलाका लगभग ${dist} किमी दूर है। सूची में अपना इलाका चुनें।`
+              : `The nearest listed locality is about ${dist} km away. Please select your area manually.`
             gpsOut.append(msg)
           }
         },

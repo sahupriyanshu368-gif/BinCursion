@@ -339,8 +339,8 @@ function renderPage({ parentElement, data, setStateValue }) {
       box.className = "rd-fix-item"
       box.dataset.sev = fix.severity
       const stream = hi() ? REPORT_HINDI[fix.stream] : fix.stream
-      const instruction = hi() ? check.title_hi : fix.fix_action
-      box.innerHTML = `<b>${stream} · ${fix.rule_id}</b><p>${instruction}</p><small>${fix.legal_basis}</small>`
+      const instruction = hi() ? check.title_hi.replace("CFL","सीएफ़एल") : fix.fix_action
+      box.innerHTML = `<b>${stream} · ${fix.rule_id}</b><p>${instruction}</p><small>${hi()?"नियम ("+fix.legal_basis+")":fix.legal_basis}</small>`
       rdReport.append(box)
     }
   }
@@ -355,7 +355,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     }
     rdChecksWrap.querySelectorAll("strong").forEach((label,i) => {
       const check = readinessDef.checks[i]
-      label.textContent = hi() ? check.title_hi : check.title_en
+      label.textContent = hi() ? check.title_hi.replace("CFL","सीएफ़एल") : check.title_en
     })
     renderScore()
     renderScheme(state.activeId)

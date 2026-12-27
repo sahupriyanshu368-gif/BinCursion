@@ -1,4 +1,4 @@
-"""Check condition answers and the saved Ward 48 report in Chromium."""
+"""Check condition answers and the sorting guide in Chromium."""
 
 from playwright.sync_api import expect
 
@@ -41,23 +41,25 @@ def check_conditions():
         page.locator("#lang-toggle").tap()
         expect(page.locator(".condition-check h2")).to_contain_text("सुई")
         page.locator("#lang-toggle").tap()
-        page.goto(BASE + "/articles?view=checks")
-        expect(page.locator("#scenario-summary")).to_contain_text("224 scenarios")
-        expect(page.locator(".scenario-line")).to_have_count(4)
-        expect(page.locator("#scenario-unknown")).to_contain_text("55 of 55")
-        page.locator("#scenario-method summary").tap()
-        expect(page.locator("#scenario-checks")).to_be_visible()
+        page.goto(BASE + "/guide")
+        expect(page.locator("#fg-list button")).to_have_count(6)
+        page.locator("#fg-list button").nth(2).tap()
+        expect(page.locator("#fg-reader .fg-topic:visible h2")).to_contain_text("batteries")
+        expect(page.locator("#fg-reader .fg-topic:visible a").first).to_have_attribute("target", "_blank")
         for width in (320, 390, 768, 1366):
             page.set_viewport_size({"width": width, "height": 844})
+            reader = page.locator("#fg-reader")
+            size = reader.evaluate("el=>[el.offsetWidth,el.offsetHeight]")
+            for topic in page.locator("#fg-list button").all():
+                topic.evaluate("el=>el.click()")
+                assert reader.evaluate("el=>[el.offsetWidth,el.offsetHeight]") == size
             assert page.locator(".stMain").evaluate("el => el.scrollWidth <= el.clientWidth")
         expect(page.locator(".dev")).to_be_visible()
         expect(page.locator(".dev")).to_have_css("position", "fixed")
-        page.locator("#tab-checks").press("ArrowRight")
-        expect(page.locator("#audit-grid")).to_be_visible()
-        page.locator("#tab-audit").press("Home")
-        expect(page.locator("#art-reader")).to_be_visible()
+        page.locator("#fg-list button").first.press("Enter")
+        expect(page.locator("#fg-reader .fg-topic:visible h2")).to_contain_text("carton")
 
 
 if __name__ == "__main__":
     check_conditions()
-    print("Condition prompts, results, audit tabs and mobile layout passed.")
+    print("Condition prompts, results, guide topics and mobile layout passed.")

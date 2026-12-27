@@ -1,0 +1,23 @@
+<main class="field-page">
+  <section class="fg-hero">
+    <div class="fg-inner">
+      <div>
+        <h1 data-i18n="articles.title">Household sorting guide</h1>
+        <p data-i18n="articles.sub"></p>
+        <button id="fg-start"></button>
+      </div>
+      <div class="fg-objects" aria-hidden="true">
+        <img src="/app/static/routine/cardboard.webp" alt="">
+        <img src="/app/static/routine/chai.webp" alt="">
+        <img src="/app/static/routine/batteries.webp" alt="">
+      </div>
+    </div>
+  </section>
+  <section class="fg-reading">
+    <div class="fg-inner">
+      <nav id="fg-list"></nav>
+      <article id="fg-reader" tabindex="-1" aria-live="polite"></article>
+    </div>
+  </section>
+  <script type="application/json" id="fg-data">{{guides_json}}</script>
+</main>
