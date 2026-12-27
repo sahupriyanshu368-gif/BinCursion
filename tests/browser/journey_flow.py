@@ -18,7 +18,15 @@ def check_journey_and_quiz():
         page.goto(BASE + "/journey")
         page.locator(".jn-step").first.wait_for(timeout=15000)
         expect(page.locator(".jn-step")).to_have_count(4)
-        page.locator('.jn-tab[data-stream="special-care"]').click()
+        expect(page.locator(".jn-barriers use")).to_have_count(3)
+        for tab in page.locator(".jn-tab").all():
+            tab.click()
+            colour = page.locator(".journey-page").evaluate(
+                "el => getComputedStyle(el).getPropertyValue('--route').trim()"
+            )
+            rgb = tuple(bytes.fromhex(colour.lstrip("#")))
+            expect(page.locator(".jn-shoulder")).to_have_css("fill", f"rgb{rgb}")
+            expect(page.locator(".jn-lifecycle")).to_have_css("background-color", f"rgb{rgb}")
         expect(page.locator(".jn-banner")).to_contain_text("Battery Rules")
         page.locator('[data-scenario="greasy-pizza-in-dry"]').click()
         expect(page.locator(".jn-impact-card")).to_contain_text("Grease ruins paper")

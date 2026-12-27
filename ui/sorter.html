@@ -16,8 +16,8 @@
         </svg>
       </div>
       <div class="sr-clipboard-wrap">
-        <span class="sr-side-tab sr-side-top" aria-hidden="true">WEEKLY</span>
-        <span class="sr-side-tab sr-side-bot" aria-hidden="true">SORT</span>
+        <span class="sr-side-tab sr-side-top" aria-hidden="true" data-i18n="sorter.weekly">Weekly</span>
+        <span class="sr-side-tab sr-side-bot" aria-hidden="true" data-i18n="sorter.sort">Sort</span>
 
         <div class="sr-clipboard">
           <div class="sr-clip" aria-hidden="true">
@@ -71,85 +71,60 @@
 
   <section class="sr-moments-band" id="sr-moments-band" aria-labelledby="sr-moments-title">
     <div class="sr-inner">
-      <div class="sr-moments-head">
-        <div>
-
-          <h2 id="sr-moments-title" data-i18n="sorter.presets_title">Daily kitchen moments</h2>
-          <p data-i18n="sorter.presets_sub">Tap any everyday moment to pop open the right bin and exact steps.</p>
-        </div>
-        <div class="sr-presets" id="sr-presets" role="group" aria-label="Daily kitchen moments"></div>
-      </div>
-
-      <div class="sr-moment-stage" id="sr-moment-stage" aria-live="polite">
-        <div class="sr-moment-visual" id="sr-moment-visual"></div>
-        <div class="sr-moment-guide" id="sr-moment-guide">
+      <header class="sr-moments-head">
+        <h2 id="sr-moments-title" data-i18n="sorter.presets_title">Daily kitchen moments</h2>
+        <p data-i18n="sorter.presets_sub">Pick a scene. Tap an item to see how to prepare it.</p>
+      </header>
+      <div class="sr-presets" id="sr-presets" role="group" aria-labelledby="sr-moments-title"></div>
+      <div class="sr-moment-stage" id="sr-moment-stage">
+        <div class="sr-moment-visual" id="sr-moment-visual" aria-hidden="true"></div>
+        <div class="sr-moment-guide">
+          <p id="sr-totals" role="status"></p>
+          <div id="sr-buckets"></div>
           <div class="sr-alerts" id="sr-alerts"></div>
-          <div class="sr-moment-steps" id="sr-moment-steps"></div>
         </div>
       </div>
-
-      <details class="sr-custom-drawer" id="sr-custom-drawer">
-        <summary>Have your own list of items? Type up to 25 items in English or Hindi</summary>
-        <form class="sr-form" id="sr-form">
-          <label class="sr-label" for="sr-input" data-i18n="sorter.input_label">Check custom items (comma, new line, or Hindi । separated)</label>
-          <textarea id="sr-input" rows="3" maxlength="2000" placeholder="Banana peel, Pizza box, Grease soaked pizza box, AA battery, केले का छिलका..."></textarea>
-          <div class="sr-form-foot">
-            <span class="sr-count" id="sr-count">0 / 25 items detected</span>
-            <div class="sr-form-actions">
-              <button type="button" class="sr-ghost" id="sr-clear" data-i18n="sorter.clear">Clear</button>
-              <button type="submit" class="sr-primary" id="sr-submit" data-i18n="sorter.submit">Sort items →</button>
-            </div>
-          </div>
-        </form>
-      </details>
+      <div class="sr-custom-drawer" id="sr-custom-drawer">
+        <button type="button" id="sr-edit" aria-haspopup="dialog" aria-controls="sr-custom" data-i18n="sorter.custom">Have your own list of items? Type up to 25 items in English or Hindi</button>
+      </div>
     </div>
   </section>
 
   <section class="sr-explorer-band" id="sr-output" aria-labelledby="sr-explore-title">
     <div class="sr-inner">
-      <div class="sr-toolbar" id="sr-toolbar">
-        <div>
-
-          <h2 id="sr-explore-title" data-i18n="sorter.plan_title">Explore what goes inside each bin</h2>
-          <p data-i18n="sorter.plan_sub">Click a bin below to reveal its sub-categories, prep operations, and real examples.</p>
-        </div>
-        <div class="sr-kpis" id="sr-kpis"></div>
-      </div>
-
-      <div class="sr-bin-lineup" id="sr-bin-lineup" role="tablist" aria-label="Choose a bin to inspect">
-        <button type="button" class="sr-bin-pick" role="tab" data-pick-bin="wet" aria-selected="false">
-          <img src="/app/static/bins/green.webp" alt="Green Wet Bin" width="321" height="520" loading="lazy">
-          <span class="sr-pick-hand">Wet</span>
-          <small>Green bin · Kitchen &amp; peels</small>
-        </button>
-        <button type="button" class="sr-bin-pick" role="tab" data-pick-bin="dry" aria-selected="false">
-          <img src="/app/static/bins/blue.webp" alt="Blue Dry Bin" width="321" height="520" loading="lazy">
-          <span class="sr-pick-hand">Dry</span>
-          <small>Blue bin · Clean recyclables</small>
-        </button>
-        <button type="button" class="sr-bin-pick" role="tab" data-pick-bin="sanitary" aria-selected="false">
-          <img src="/app/static/bins/red.webp" alt="Red Sanitary Bin" width="321" height="520" loading="lazy">
-          <span class="sr-pick-hand">Sanitary</span>
-          <small>Red bin · Wrapped hygiene</small>
-        </button>
-        <button type="button" class="sr-bin-pick" role="tab" data-pick-bin="special-care" aria-selected="false">
-          <img src="/app/static/bins/black.webp" alt="Black Special care Bin" width="321" height="520" loading="lazy">
-          <span class="sr-pick-hand">Special care</span>
-          <small>Black bin · Batteries &amp; hazards</small>
-        </button>
-      </div>
-
-      <div class="sr-bin-reveal" id="sr-bin-reveal" aria-live="polite" hidden></div>
-
-      <div class="sr-buckets" id="sr-buckets"></div>
+      <header id="sr-toolbar">
+        <h2 id="sr-explore-title" data-i18n="sorter.plan_title">What goes in each bin?</h2>
+        <p data-i18n="sorter.plan_sub">Choose a bin to see examples and how to prepare them.</p>
+      </header>
+      <div class="sr-bin-lineup" id="sr-bin-lineup" role="group" aria-labelledby="sr-explore-title"></div>
 
       <div class="sr-handover" id="sr-handover">
-        <strong>Municipal handover &amp; pickup timings</strong>
-        <span>Confirm your locality’s exact pickup schedule and authorised hazardous drop-off points directly with your municipal corporation before handover (timings are currently unverified).</span>
-        <a href="https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html" target="_blank" rel="noopener noreferrer">Check Municipal Citizen Portal ↗</a>
+        <strong data-i18n="sorter.handover">Before pickup</strong>
+        <span data-i18n="sorter.handover_note">Pickup times and drop-off points are unverified. Check with your municipality before you leave.</span>
+        <a data-i18n="sorter.portal" href="https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html" target="_blank" rel="noopener noreferrer">Check Municipal Citizen Portal ↗</a>
       </div>
     </div>
   </section>
+
+  <dialog id="sr-custom" class="sr-dialog" aria-labelledby="sr-list-title">
+    <button type="button" class="sr-close">×</button>
+    <h2 id="sr-list-title"></h2>
+    <form class="sr-form" id="sr-form">
+      <label for="sr-input" data-i18n="sorter.input_label">Separate items with commas or start a new line.</label>
+      <textarea autofocus id="sr-input" rows="4" maxlength="2000" data-i18n-placeholder="sorter.placeholder" aria-describedby="sr-count"></textarea>
+      <div id="sr-suggestions"></div>
+      <div class="sr-form-foot">
+        <span id="sr-count" role="status"></span>
+        <button type="button" id="sr-clear" data-i18n="sorter.clear">Clear</button>
+        <button type="submit" class="sr-primary" id="sr-submit" data-i18n="sorter.submit">Sort items →</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog class="sr-dialog" id="sr-bin-reveal" aria-labelledby="sr-bin-name">
+    <button type="button" class="sr-close">×</button>
+    <div id="sr-bin-body"></div>
+  </dialog>
+  <div id="sr-tip" role="tooltip" popover="manual"></div>
 
   <script type="application/json" id="sorter-presets-data">{{sorter_presets_json}}</script>
 </div>

@@ -16,9 +16,24 @@
         <canvas></canvas>
       </div>
     </div>
-    <svg class="jn-road" viewBox="0 0 1400 120" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M-20 109Q450 6 1420 48" fill="none" stroke="#252632" stroke-width="77"/>
-      <path d="M-20 114Q450 11 1420 53" fill="none" stroke="#fff7dc" stroke-width="4" stroke-dasharray="35 27"/>
+    <svg class="jn-road" viewBox="0 0 1400 162" preserveAspectRatio="none" aria-hidden="true">
+      <path class="jn-shoulder" d="M-60 122Q470 8 1460 59V166H-60Z"/>
+      <path d="M-60 122Q470 8 1460 59" fill="none" stroke="#252632" stroke-width="76"/>
+      <path d="M-60 122Q470 8 1460 59" fill="none" stroke="#fff7dc" stroke-width="4" stroke-dasharray="35 27"/>
+      <path d="M-60 155Q470 41 1460 92" fill="none" stroke="#fff7dc" stroke-width="2"/>
+    </svg>
+    <svg class="jn-barriers" viewBox="0 0 264 54" aria-hidden="true">
+      <defs>
+        <g id="jn-barricade" stroke="#191923" stroke-width="2.5" stroke-linejoin="round">
+          <path d="M12 45V14h7v31m42 0V14h7v31M5 46h21m28 0h21" fill="#a7a8af" stroke-width="4"/>
+          <rect x="2" y="6" width="76" height="23" rx="3" fill="#191923"/>
+          <path d="M4 26L15 9h11L15 26zm21 0L36 9h11L36 26zm21 0L57 9h11L57 26z" fill="#ffcc4b" stroke="none"/>
+          <path d="M5 10h5m60 15h5" stroke="#fffbe2"/>
+        </g>
+      </defs>
+      <use href="#jn-barricade"/>
+      <use href="#jn-barricade" x="92" y="2"/>
+      <use href="#jn-barricade" x="184" y="5"/>
     </svg>
   </section>
   <section class="jn-lifecycle">

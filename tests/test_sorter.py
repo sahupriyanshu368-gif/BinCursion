@@ -1,6 +1,11 @@
 """Tests for the Ward 48 multi-item kitchen basket sorter and printable fridge chart."""
 
+from bincursion.catalog import catalog_for
+from bincursion.guidance import guidance_for_rule
+from bincursion.lookup import PROMPTS
 from bincursion.sorter import (
+    PREP_HI,
+    QUESTION_HI,
     MAX_BASKET_ITEMS,
     PRESET_BASKETS,
     parse_basket_text,
@@ -86,3 +91,16 @@ def test_syringe_requires_confirmation_in_a_basket():
     assert result["needs_check_count"] == 2
     unknown = next(bucket for bucket in result["buckets"] if bucket["key"] == "unknown")
     assert all(item["rule_id"] is None and item["status"] == "condition" for item in unknown["items"])
+
+
+def test_hindi_preparation_covers_catalog_and_condition_prompts():
+    for rule in catalog_for("48").rules:
+        first = guidance_for_rule(rule)["prep_steps"][0]
+        assert PREP_HI[first].strip(), rule.id
+    for condition in PROMPTS.values():
+        assert QUESTION_HI[condition.rule_id].strip()
+    for basket in PRESET_BASKETS:
+        assert basket["title_hi"]
+        for bucket in sort_basket(basket["items"])["buckets"]:
+            for item in bucket["items"]:
+                assert item["note_hi"].strip()

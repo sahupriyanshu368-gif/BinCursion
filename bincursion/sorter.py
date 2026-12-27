@@ -20,25 +20,29 @@ MAX_BASKET_ITEMS = 25
 PRESET_BASKETS: tuple[dict[str, str], ...] = (
     {
         "id": "morning-chai",
-        "title": "Morning chai & kitchen",
+        "title": "Morning chai",
+        "title_hi": "सुबह की चाय",
         "subtitle": "Breakfast and fruit prep",
         "items": "Banana peel, Tea leaves, Onion peel, Delivery box, Newspaper, खिचड़ी",
     },
     {
         "id": "delivery-night",
-        "title": "Delivery & packaging check",
+        "title": "Food delivery",
+        "title_hi": "खाने की डिलीवरी",
         "subtitle": "Mix of clean dry boxes & oil-stained traps",
         "items": "Pizza box, Grease soaked pizza box, Newspaper, Plastic bottle, Cardboard, Used tissue",
     },
     {
         "id": "home-hazards",
-        "title": "Cabinet cleanup & hazards",
+        "title": "Cabinet cleanout",
+        "title_hi": "अलमारी की सफ़ाई",
         "subtitle": "Batteries, bulbs, medicines & hygiene items",
         "items": "AA battery, Expired medicine, Spiral CFL bulb, Thermometer, Sanitary pad, Old phone charger",
     },
     {
         "id": "hindi-daily",
-        "title": "हिंदी घरेलू कचरा (Hindi mix)",
+        "title": "Around the house",
+        "title_hi": "घर की सफ़ाई",
         "subtitle": "Test full Devanagari & Hinglish basket sorting",
         "items": "केले का छिलका, चाय पत्ती, अखबार, गत्ते का डिब्बा, बैटरी, सैनिटरी पैड, कांच की बोतल",
     },
@@ -73,7 +77,7 @@ KITCHEN_CHECKLIST_BULLETS: tuple[dict[str, str], ...] = (
         "id": "chk-packaging-check",
         "stream": "unknown",
         "en": "Keep greasy packaging apart from clean paper until you verify where it goes.",
-        "hi": "तेल लगे पिज़्ज़ा बॉक्स या खाने से सने रैपर अलग जाँचें; चिकनाई लगा कागज़ कभी साफ़ सूखे कचरे में न मिलाएँ।",
+        "hi": "तेल लगे डिब्बे और रैपर साफ़ कागज़ से दूर रखें। पहले जाँचें कि इन्हें कहाँ देना है।",
         "fix_what_en": "Stop grease from ruining an entire dry recycling batch.",
         "fix_how_en": "Tear off the clean top lid of a pizza box for the Blue bin. Keep the oily, cheese-stained bottom piece separate and check local guidance.",
         "fix_bin_en": "Keep stained packaging separate and check local guidance.",
@@ -164,6 +168,46 @@ BUCKET_META: tuple[tuple[str, str, str, str], ...] = (
 )
 
 
+# Translate the actual preparation step selected by the rules engine.
+PREP_HI = {
+    "Avoid touching spilled mercury directly and ventilate the room.": "बिखरे पारे को हाथ न लगाएँ। कमरे में हवा आने दें।",
+    "Confirm the glass is intact, completely empty and rinsed clean.": "जाँचें कि काँच टूटा नहीं है। उसे खाली करके धो लें।",
+    "Confirm the paper or cardboard is dry, clean and free of oil or food stains.": "कागज़ या गत्ता साफ़ और सूखा हो। उस पर खाना या तेल न लगा हो।",
+    "Discard loose tea leaves or coffee grounds without any plastic bag or filter.": "चाय की पत्ती या कॉफ़ी से प्लास्टिक की थैली और फ़िल्टर अलग कर लें।",
+    "Empty and dry the plastic container, cap or wrap before discarding.": "प्लास्टिक का डिब्बा, ढक्कन या रैपर खाली करके सुखा लें।",
+    "Empty and wipe clean so no food or liquid residue remains.": "खाली करके पोंछ लें ताकि खाना या पानी न बचा रहे।",
+    "Empty food out of any foil, container, pouch or rubber band first.": "खाने से फ़ॉइल, डिब्बा, थैली और रबर बैंड अलग कर लें।",
+    "Fold tightly and wrap securely in newspaper or a marked disposal pouch.": "मोड़कर अख़बार या चिह्नित थैली में अच्छी तरह लपेटें।",
+    "Keep expired tablets, syrups or vials in their original labelled pack.": "पुरानी दवाइयाँ लेबल वाली मूल पैकिंग में रखें।",
+    "Keep intact or carefully sealed in a rigid box so mercury vapour and glass stay contained.": "बल्ब को टूटने से बचाएँ। काँच और पारा फैलने से रोकने के लिए मज़बूत डिब्बे में बंद रखें।",
+    "Keep spent batteries separate from wet, dry and sanitary bins.": "पुरानी बैटरियाँ गीले, सूखे और सैनिटरी कचरे से अलग रखें।",
+    "Keep the lid tightly sealed with the original label intact if possible.": "ढक्कन कसकर बंद करें और मूल लेबल लगा रहने दें।",
+    "Place raw fruit and vegetable peels or trimmings directly in the green wet bin.": "फल और सब्ज़ियों के छिलके हरे डिब्बे में डालें।",
+    "Place used needles or syringes in a puncture-resistant closed container.": "इस्तेमाल हुई सुई या सिरिंज ऐसे बंद डिब्बे में रखें जिसे सुई भेद न सके।",
+    "Remove all butcher paper, plastic trays and cling wrap first.": "पहले कागज़, प्लास्टिक की ट्रे और रैपर अलग करें।",
+    "Remove plastic wrapping, wire, thread or synthetic ribbon before discarding.": "प्लास्टिक, तार, धागा और रिबन पहले हटा दें।",
+    "Wrap securely in newspaper or a disposal wrapper before placing in the red bin.": "लाल डिब्बे में डालने से पहले अख़बार या रैपर में अच्छी तरह लपेटें।",
+}
+
+QUESTION_HI = {
+    "BC-W074": "क्या डिब्बा साफ़, सूखा और बिना कोटिंग का है?",
+    "BC-W138": "क्या यह खराब हो चुका घुमावदार सीएफ़एल बल्ब है?",
+    "BC-W110": "क्या काँच की बोतल साफ़, खाली और साबुत है?",
+    "BC-W153": "क्या यह घर का टूटा हुआ पारे वाला थर्मामीटर है?",
+    "BC-W157": "क्या यह घर में इस्तेमाल हुई सिरिंज है जिसमें सुई नहीं लगी है?",
+    "BC-W156": "क्या यह घर में इस्तेमाल हुई इंसुलिन सिरिंज है जिसमें सुई लगी है?",
+}
+
+UNKNOWN_HI = {
+    "ewaste": "इलेक्ट्रॉनिक सामान अलग रखें और अधिकृत ई-कचरा केंद्र से पूछें।",
+    "automotive": "वाहन की बैटरी के लिए विक्रेता या निर्माता से संपर्क करें।",
+    "hazard": "इसे अलग रखें और सुरक्षित निपटान के लिए अधिकृत केंद्र से पूछें।",
+    "construction": "निर्माण का मलबा अलग रखें और नगर निगम से पूछें।",
+    "condition": "खाने या तेल से सनी चीज़ें साफ़ सूखे कचरे से अलग रखें।",
+    "general": "इस वस्तु का नियम नहीं मिला। इसे अलग रखें और स्थानीय सफ़ाईकर्मी से पूछें।",
+}
+
+
 @dataclass(frozen=True)
 class SortedItem:
     raw: str
@@ -173,6 +217,7 @@ class SortedItem:
     matched_item: str
     bin_label: str
     note: str
+    note_hi: str
     do_not: str
     legal_basis: str
     sources: tuple[str, ...]
@@ -212,6 +257,7 @@ def _classify_single(raw_item: str, catalog) -> SortedItem:
             matched_item=f"Condition check: {condition.question}",
             bin_label="Verify condition first",
             note=f"{condition.question} ({condition.yes} / {condition.no}). {condition.unresolved}",
+            note_hi=QUESTION_HI[condition.rule_id] + " पहले होम पेज पर इसकी जाँच करें।",
             do_not="Do not guess into Dry or Wet before checking cleanliness or type.",
             legal_basis="Ward 48 condition-verification policy",
             sources=(),
@@ -229,6 +275,7 @@ def _classify_single(raw_item: str, catalog) -> SortedItem:
             matched_item=ug["headline"],
             bin_label="Unverified · Do not guess",
             note=ug["explanation"],
+            note_hi=UNKNOWN_HI[ug["kind"]],
             do_not=ug["safety_note"],
             legal_basis="Safe-Unknown policy · Ward 48",
             sources=(),
@@ -246,6 +293,7 @@ def _classify_single(raw_item: str, catalog) -> SortedItem:
         matched_item=rule.item,
         bin_label=g["bin_label"],
         note=first_step,
+        note_hi=PREP_HI[first_step],
         do_not=g["do_not"],
         legal_basis=g["legal_basis"],
         sources=rule.sources,
@@ -268,6 +316,7 @@ def sort_basket(raw_text: str | None) -> dict:
         alerts.append(
             {
                 "level": "high",
+                "key": "hazards",
                 "title": "Keep Special Care strictly isolated",
                 "detail": (
                     f"{len(grouped['Special care'])} domestic hazardous item(s) detected. "
@@ -279,6 +328,7 @@ def sort_basket(raw_text: str | None) -> dict:
         alerts.append(
             {
                 "level": "medium",
+                "key": "moisture",
                 "title": "Prevent Wet-in-Dry contamination",
                 "detail": (
                     "Drain excess food liquid before binning Wet scraps so Blue-bin paper "
@@ -290,6 +340,7 @@ def sort_basket(raw_text: str | None) -> dict:
         alerts.append(
             {
                 "level": "medium",
+                "key": "wrap",
                 "title": "Wrap Sanitary waste before handover",
                 "detail": (
                     f"{len(grouped['Sanitary'])} sanitary item(s) found. Wrap securely in paper "
@@ -301,6 +352,7 @@ def sort_basket(raw_text: str | None) -> dict:
         alerts.append(
             {
                 "level": "warn",
+                "key": "check",
                 "title": f"{len(grouped['Needs check'])} item(s) require verification",
                 "detail": (
                     "Condition-dependent or unverified items were held safely in 'Needs check' "

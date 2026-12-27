@@ -233,9 +233,9 @@ function setupBar(shell) {
       applyLang(next)
       shell.bcToast?.(
         next === "hi"
-          ? "हिंदी मोड चालू हो गया है — पूरी वेबसाइट अब हिंदी में दिखेगी।"
-          : "Switched interface back to English mode.",
-        { type: "info", title: next === "hi" ? "भाषा: हिंदी" : "Language: English", duration: 2800 }
+          ? "अब आप हिंदी में पढ़ सकते हैं।"
+          : "You’re now reading in English.",
+        { type: "info", replace: "language", title: next === "hi" ? "भाषा: हिंदी" : "Language: English", duration: 2800 }
       )
     }
   }
