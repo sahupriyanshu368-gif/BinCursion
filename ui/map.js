@@ -159,21 +159,44 @@ function renderPage({parentElement,data,setStateValue}) {
           L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 18, opacity: 0.9 })
         ])
         const terrain = L.tileLayer("https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png", { attribution: "Terrain © OpenTopoMap · OSM", maxZoom: 17 })
-        const street = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", { attribution: "© OpenStreetMap · CARTO", maxZoom: 19 })
 
-        state.layers = { satellite: sat, terrain, street }
+        state.layers = { satellite: sat, terrain }
         state.activeBase = sat.addTo(map)
 
 
-        // Several localities share one reference point. Highlight it without implying a boundary.
-        const halo = L.marker(map.getCenter(), {
-          pane:"overlayPane", interactive:false, keyboard:false,
-          icon:L.divIcon({className:"mp-halo", iconSize:[0,0], html:"<span></span>"})
+        // Geographic meter-based circle so zooming in/out scales accurately with real Bhopal distance.
+        const WARD_RADIUS_M = { "48": 820, "51": 760, "80": 850, "82": 850, "52": 900, "08": 950 }
+        const haloOuter = L.circle(map.getCenter(), {
+          radius: 820,
+          color: "#103ba1",
+          weight: 3,
+          opacity: 0.95,
+          fillColor: "#328aff",
+          fillOpacity: 0.24,
+          interactive: false,
+          className: "mp-halo"
+        })
+        const haloInner = L.circle(map.getCenter(), {
+          radius: 740,
+          color: "#fffde9",
+          weight: 2,
+          dashArray: "7 6",
+          opacity: 0.9,
+          fill: false,
+          interactive: false,
+          className: "mp-halo-inner"
         })
         state.highlight = w => {
-          if (!w) return halo.remove()
-          halo.setLatLng([w.lat,w.lng]).addTo(map)
-          halo.getElement().dataset.area = w.ward
+          if (!w) {
+            haloOuter.remove()
+            haloInner.remove()
+            return
+          }
+          const r = WARD_RADIUS_M[w.ward] || 820
+          haloOuter.setLatLng([w.lat, w.lng]).setRadius(r).addTo(map)
+          haloInner.setLatLng([w.lat, w.lng]).setRadius(Math.max(200, r - 70)).addTo(map)
+          const el = haloOuter.getElement()
+          if (el) el.dataset.area = w.ward
           state.markers.get(w.ward)?.bringToFront()
         }
         for (const w of wards) {

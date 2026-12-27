@@ -24,9 +24,18 @@ with sync_playwright() as pw:
         if mobile:
             expect(l("#mp-leaflet")).to_contain_text("offline")
         else:
-            expect(l(".mp-halo[data-area='48'] span")).to_be_visible(timeout=12000)
-            l('[data-layer="street"]').click()
-            expect(l('[data-layer="street"]')).to_have_attribute("aria-pressed", "true")
+            expect(l(".mp-halo[data-area='48']")).to_be_visible(timeout=12000)
+            expect(l('[data-layer="street"]')).to_have_count(0)
+            l('[data-layer="terrain"]').click()
+            expect(l('[data-layer="terrain"]')).to_have_attribute("aria-pressed", "true")
+            # Verify geographic circle shrinks when zooming out instead of covering Bhopal/India
+            r_in = l(".mp-halo[data-area='48']").bounding_box()["width"]
+            l(".leaflet-control-zoom-out").click()
+            page.wait_for_timeout(450)
+            l(".leaflet-control-zoom-out").click()
+            page.wait_for_timeout(450)
+            r_out = l(".mp-halo[data-area='48']").bounding_box()["width"]
+            assert r_out < r_in * 0.65, f"Halo did not shrink with zoom out: {r_in} -> {r_out}"
         l('[data-loc="Shahpura"]').click()
         expect(l(".mp-cand-list button")).to_have_count(2)
         l(".mp-cand-list button").first.click()

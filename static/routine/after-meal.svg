@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Kitchen sink mesh strainer draining food scraps next to a rinsed milk pouch and glass jar">
+  <defs>
+    <radialGradient id="sh2" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2b2019" stop-opacity=".26"/>
+      <stop offset="100%" stop-color="#2b2019" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="mesh" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d5dde4"/>
+      <stop offset="50%" stop-color="#9ca6b0"/>
+      <stop offset="100%" stop-color="#69747f"/>
+    </linearGradient>
+    <linearGradient id="jarGlass" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d7f0fb" stop-opacity=".78"/>
+      <stop offset="28%" stop-color="#ffffff" stop-opacity=".92"/>
+      <stop offset="72%" stop-color="#b9e2f5" stop-opacity=".68"/>
+      <stop offset="100%" stop-color="#87bdd6" stop-opacity=".8"/>
+    </linearGradient>
+    <linearGradient id="pouch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#e8f3fc"/>
+      <stop offset="100%" stop-color="#c3def5"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="320" cy="402" rx="255" ry="42" fill="url(#sh2)"/>
+  <!-- Draining steel mesh strainer over katori -->
+  <g transform="translate(52,148)">
+    <!-- Lower steel bowl catching liquid -->
+    <path d="M36 124 c0 60 40 94 102 94 s102-34 102-94 z" fill="#b7c1cb" stroke="#221b18" stroke-width="4"/>
+    <ellipse cx="138" cy="124" rx="102" ry="26" fill="#d9e1e8" stroke="#221b18" stroke-width="4"/>
+    <ellipse cx="138" cy="124" rx="88" ry="18" fill="#8b97a3"/>
+    <!-- Strainer long handle -->
+    <path d="M226 84 L322 46 c12-4 22 6 16 18 c-4 8-12 10-20 13 L232 104 Z" fill="#cfd8e0" stroke="#221b18" stroke-width="4" stroke-linejoin="round"/>
+    <circle cx="321" cy="59" r="5" fill="#fcfaf5" stroke="#221b18" stroke-width="2.5"/>
+    <!-- Strainer mesh basket -->
+    <path d="M40 94 c8 60 42 92 98 92 s90-32 98-92 z" fill="url(#mesh)" stroke="#221b18" stroke-width="4"/>
+    <!-- Mesh crosshatch lines -->
+    <path d="M62 110 c22 14 130 14 152 0 M72 134 c20 12 112 12 132 0 M88 156 c16 10 84 10 100 0" fill="none" stroke="#535d68" stroke-width="2" opacity=".6"/>
+    <ellipse cx="138" cy="94" rx="98" ry="25" fill="#edf2f6" stroke="#221b18" stroke-width="4"/>
+    <ellipse cx="138" cy="94" rx="84" ry="19" fill="#a2adb8"/>
+    <!-- Drained rice, dal & vegetable scraps inside strainer -->
+    <path d="M68 95 c14-24 54-30 88-24 c24 4 46 12 52 24 c-22 13-66 18-104 14 c-18-2-30-7-36-14z" fill="#f7df94" stroke="#9e7426" stroke-width="2.5"/>
+    <circle cx="106" cy="89" r="9" fill="#e86f25" stroke="#221b18" stroke-width="2"/>
+    <circle cx="144" cy="84" r="10" fill="#238849" stroke="#221b18" stroke-width="2"/>
+    <circle cx="172" cy="94" r="8" fill="#d9422b" stroke="#221b18" stroke-width="2"/>
+    <!-- Water droplets draining below -->
+    <path d="M126 198 c0 8 8 14 8 18 c0 5-4 8-8 8 s-8-3-8-8 c0-4 8-10 8-18z" fill="#5fb4e5" stroke="#221b18" stroke-width="2"/>
+    <path d="M154 204 c0 6 6 11 6 14 c0 4-3 6-6 6 s-6-2-6-6 c0-3 6-8 6-14z" fill="#5fb4e5" stroke="#221b18" stroke-width="2"/>
+  </g>
+  <!-- Rinsed & folded clean milk pouch -->
+  <g transform="translate(314,244) rotate(-6)">
+    <rect x="0" y="16" width="144" height="122" rx="14" fill="url(#pouch)" stroke="#221b18" stroke-width="4"/>
+    <rect x="0" y="48" width="144" height="34" fill="#1e62d0"/>
+    <rect x="0" y="82" width="144" height="10" fill="#77b7f7"/>
+    <!-- Snipped corner showing empty rinsed pouch -->
+    <polygon points="116,16 144,16 144,44" fill="#fcfaf5"/>
+    <path d="M116 16 L144 44" stroke="#221b18" stroke-width="4" stroke-linecap="round"/>
+    <!-- Sparkle / clean drops -->
+    <path d="M24 34 l6-10 6 10 -6 10z" fill="#77b7f7"/>
+  </g>
+  <!-- Rinsed empty glass jar + lid off to dry -->
+  <g transform="translate(466,118)">
+    <rect x="18" y="42" width="102" height="182" rx="22" fill="url(#jarGlass)" stroke="#221b18" stroke-width="4"/>
+    <rect x="34" y="16" width="70" height="28" rx="6" fill="#d8effa" stroke="#221b18" stroke-width="4"/>
+    <line x1="34" y1="26" x2="104" y2="26" stroke="#221b18" stroke-width="2.5"/>
+    <line x1="34" y1="34" x2="104" y2="34" stroke="#221b18" stroke-width="2.5"/>
+    <!-- Glass reflection highlight -->
+    <rect x="34" y="64" width="14" height="134" rx="7" fill="#ffffff" opacity=".78"/>
+    <rect x="96" y="76" width="8" height="106" rx="4" fill="#ffffff" opacity=".5"/>
+    <!-- Metal lid resting beside jar -->
+    <ellipse cx="14" cy="238" rx="40" ry="14" fill="#d94625" stroke="#221b18" stroke-width="3.5"/>
+    <ellipse cx="14" cy="232" rx="40" ry="14" fill="#f0683e" stroke="#221b18" stroke-width="3.5"/>
+  </g>
+</svg>

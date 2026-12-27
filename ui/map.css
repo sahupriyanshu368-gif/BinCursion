@@ -5,8 +5,11 @@
 .mp-intro h1,.mp-local h2{margin:0;font:400 clamp(54px,7vw,116px)/1.1 var(--font-display);text-transform:uppercase;text-wrap:balance}
 [data-lang=hi] .map-page :is(h1,h2){font-family:var(--font-hero);line-height:1.26;font-weight:900}
 .mp-intro p{max-width:52ch;text-wrap:balance;margin:12px 0 20px}
-#mp-resolve-form{display:flex;width:min(100%,540px);border:2px solid;border-radius:36px;padding:5px;background:white;box-shadow:0 4px #35251d}
-#mp-resolve-input{flex:1;min-width:0;width:0;background:transparent;border:0;padding:0 14px;color:inherit}
+#mp-resolve-form{display:flex;width:min(100%,540px);border:2px solid #35251d;border-radius:36px;padding:5px;background:white;box-shadow:0 4px #35251d;transition:border-color 180ms ease,box-shadow 180ms ease}
+#mp-resolve-form:focus-within{border-color:var(--red);box-shadow:0 4px #76231b,0 0 0 3px rgba(197,46,33,.18)}
+#mp-resolve-input{flex:1;min-width:0;width:0;background:transparent;border:0;outline:none;box-shadow:none;padding:0 16px;color:inherit;font:600 16px/1.4 var(--font-ui)}
+#mp-resolve-input:focus,#mp-resolve-input:focus-visible{outline:none!important;box-shadow:none!important;border:0}
+#mp-leaflet:focus,#mp-leaflet .leaflet-interactive:focus{outline:none}
 #mp-resolve-form button,.mp-local a{padding:10px 22px;border-radius:32px;background:var(--red);color:white;font-weight:800}
 .mp-quick-loc,.mp-cand-list{display:flex;gap:8px 18px;justify-content:center;flex-wrap:wrap;margin-top:17px}
 .mp-quick-loc button,.mp-cand-list button{font-size:15px;font-weight:750;text-decoration:underline;text-underline-offset:4px}
@@ -42,13 +45,5 @@
 #mp-leaflet{height:50svh;min-height:290px}
 }
 
-#mp-leaflet .mp-halo{pointer-events:none;z-index:0!important}
-.mp-halo span{
-  position:absolute;translate:-50% -50%;width:clamp(144px,27vmin,278px);aspect-ratio:1;
-  border-radius:50%;border:4px solid #103ba1;
-  background:radial-gradient(circle,#66dfff24 10%,#328aff61 72%,#1456ea94);
-  box-shadow:0 0 0 2px #fff9de,0 0 0 4px #151b34,2px 5px 0 2px #151b34;
-}
-.mp-halo span::after{
-  content:"";position:absolute;inset:5px;border:2px dashed #fffde9df;border-radius:inherit;
-}
+#mp-leaflet .mp-halo{pointer-events:none}
+#mp-leaflet .mp-halo-inner{pointer-events:none}

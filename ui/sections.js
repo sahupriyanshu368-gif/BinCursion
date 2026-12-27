@@ -174,12 +174,7 @@ function setupHomeCivic(parentElement) {
         maxZoom: 17
       })
 
-      const streetLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        attribution: "© OpenStreetMap · CARTO",
-        maxZoom: 19
-      })
-
-      tileLayers = { satellite: satGroup, terrain: terrainLayer, street: streetLayer }
+      tileLayers = { satellite: satGroup, terrain: terrainLayer }
       activeBase = satGroup.addTo(mapInstance)
 
       for (const w of wards) {

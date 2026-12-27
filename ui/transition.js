@@ -16,19 +16,20 @@ function setupTransitions(shell) {
     overlay.style.opacity = ""
   }
 
-  const runReveal = (holdMs = 120) => {
+  const runReveal = (holdMs = 140) => {
     clearTimeout(navTimer)
     // Hard safety cap so the curtain can never stall even if CDN is blocked
-    navTimer = setTimeout(settleIdle, holdMs + 1050)
+    navTimer = setTimeout(settleIdle, holdMs + 1350)
 
     const finishWithCss = () => {
       if (overlay.dataset.phase !== "splash") return
       overlay.dataset.engine = "css"
+      void overlay.offsetWidth
       setTimeout(() => {
         if (overlay.dataset.phase !== "splash") return
         overlay.dataset.phase = "enter"
         clearTimeout(navTimer)
-        navTimer = setTimeout(settleIdle, 780)
+        navTimer = setTimeout(settleIdle, 860)
       }, holdMs)
     }
 
@@ -59,14 +60,30 @@ function setupTransitions(shell) {
         }, 0)
         .to(tiles, {
           clipPath: "inset(0% 0% 0% 100%)",
-          duration: 0.62,
-          stagger: 0.055,
+          duration: 0.64,
+          stagger: 0.06,
           ease: "power4.inOut"
         }, 0.12)
     }
 
-    if (typeof loadGsapRuntime === "function") {
-      loadGsapRuntime().then(({ gsap }) => playGsap(gsap)).catch(finishWithCss)
+    if (window.__bcMotionCache?.gsap) {
+      playGsap(window.__bcMotionCache.gsap)
+    } else if (typeof loadGsapRuntime === "function") {
+      let settled = false
+      const fallbackTimer = setTimeout(() => {
+        if (!settled) { settled = true; finishWithCss() }
+      }, 320)
+      loadGsapRuntime().then(({ gsap }) => {
+        if (settled) return
+        settled = true
+        clearTimeout(fallbackTimer)
+        playGsap(gsap)
+      }).catch(() => {
+        if (settled) return
+        settled = true
+        clearTimeout(fallbackTimer)
+        finishWithCss()
+      })
     } else {
       finishWithCss()
     }
@@ -80,26 +97,25 @@ function setupTransitions(shell) {
     sessionStorage.removeItem("bc.route_wipe")
   } catch { /* private mode fallback */ }
 
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+  // Always play splash and 5-strip transitions per explicit user requirement (even if OS reduced-motion is set)
   window.addEventListener("pageshow", event => {
     if (event.persisted) settleIdle()
-  }, {signal:shell.listeners.signal})
-  if (reduced.matches) {
-    settleIdle()
-  } else if (!splashed) {
+  }, { signal: shell.listeners.signal })
+
+  if (!splashed) {
     try { sessionStorage.setItem("bc.splashed", "1") } catch {}
     overlay.dataset.phase = "splash"
-    runReveal(320)
+    runReveal(420)
   } else if (pendingRoute) {
     overlay.dataset.phase = "splash"
-    runReveal(70)
+    runReveal(90)
   } else {
     overlay.dataset.phase = "idle"
   }
 
   shell.addEventListener("click", event => {
     const link = event.target?.closest?.("a[href]")
-    if (!link || reduced.matches || event.button !== 0 || link.hasAttribute("download")) return
+    if (!link || event.button !== 0 || link.hasAttribute("download")) return
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     if (link.target && link.target !== "_self") return
     const href = link.getAttribute("href")
@@ -124,8 +140,8 @@ function setupTransitions(shell) {
       activeTl
         .to(tiles, {
           clipPath: "inset(0% 0% 0% 0%)",
-          duration: 0.52,
-          stagger: 0.045,
+          duration: 0.54,
+          stagger: 0.05,
           ease: "power4.inOut"
         }, 0)
         .to(marks, {
@@ -137,9 +153,10 @@ function setupTransitions(shell) {
         }, 0.16)
     } else {
       overlay.dataset.engine = "css"
+      void overlay.offsetWidth
       overlay.dataset.phase = "leave"
       clearTimeout(navTimer)
-      navTimer = setTimeout(go, 750)
+      navTimer = setTimeout(go, 780)
     }
   })
 }

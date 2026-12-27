@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Clean stack of spiral notebook paper, kraft courier envelope, empty pen and wiped metal canister">
+  <defs>
+    <radialGradient id="sh3" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2c2218" stop-opacity=".26"/>
+      <stop offset="100%" stop-color="#2c2218" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="kraft" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dfb27c"/>
+      <stop offset="100%" stop-color="#b8844c"/>
+    </linearGradient>
+    <linearGradient id="tin" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#215e4b"/>
+      <stop offset="35%" stop-color="#3a9276"/>
+      <stop offset="72%" stop-color="#194b3b"/>
+      <stop offset="100%" stop-color="#0f3529"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="322" cy="404" rx="255" ry="42" fill="url(#sh3)"/>
+  <!-- Flattened kraft paper courier envelope -->
+  <g transform="translate(66,184) rotate(-8)">
+    <rect x="0" y="20" width="234" height="162" rx="10" fill="url(#kraft)" stroke="#221b18" stroke-width="4"/>
+    <path d="M4 26 L117 104 L230 26" fill="none" stroke="#855a2c" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="26" y="114" width="94" height="44" rx="6" fill="#fffaf0" stroke="#221b18" stroke-width="2.5"/>
+    <line x1="40" y1="130" x2="104" y2="130" stroke="#7a685b" stroke-width="3" stroke-linecap="round"/>
+    <line x1="40" y1="144" x2="84" y2="144" stroke="#7a685b" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <!-- Clean spiral notebook paper sheets -->
+  <g transform="translate(210,92) rotate(5)">
+    <rect x="14" y="14" width="204" height="258" rx="10" fill="#ede4d4" stroke="#221b18" stroke-width="3.5"/>
+    <rect x="0" y="0" width="204" height="258" rx="10" fill="#fffdf7" stroke="#221b18" stroke-width="4"/>
+    <!-- Spiral binding rings -->
+    <g fill="none" stroke="#221b18" stroke-width="4">
+      <circle cx="8" cy="34" r="8"/><circle cx="8" cy="70" r="8"/><circle cx="8" cy="106" r="8"/>
+      <circle cx="8" cy="142" r="8"/><circle cx="8" cy="178" r="8"/><circle cx="8" cy="214" r="8"/>
+    </g>
+    <!-- Clean ruled lines & red margin -->
+    <line x1="42" y1="12" x2="42" y2="246" stroke="#d95c50" stroke-width="2.5"/>
+    <g stroke="#9db9d6" stroke-width="2">
+      <line x1="24" y1="48" x2="188" y2="48"/><line x1="24" y1="74" x2="188" y2="74"/>
+      <line x1="24" y1="100" x2="188" y2="100"/><line x1="24" y1="126" x2="188" y2="126"/>
+      <line x1="24" y1="152" x2="188" y2="152"/><line x1="24" y1="178" x2="188" y2="178"/>
+      <line x1="24" y1="204" x2="188" y2="204"/><line x1="24" y1="230" x2="188" y2="230"/>
+    </g>
+  </g>
+  <!-- Empty wiped tin coffee canister -->
+  <g transform="translate(432,148)">
+    <path d="M18 40 v162 c0 16 28 28 62 28 s62-12 62-28 V40 z" fill="url(#tin)" stroke="#221b18" stroke-width="4"/>
+    <ellipse cx="80" cy="40" rx="62" ry="20" fill="#d9e0e6" stroke="#221b18" stroke-width="4"/>
+    <ellipse cx="80" cy="40" rx="48" ry="13" fill="#707b85"/>
+    <!-- Decorative band -->
+    <path d="M18 102 c20 12 104 12 124 0 v42 c-20 12-104 12-124 0 z" fill="#ddf552" stroke="#221b18" stroke-width="3"/>
+  </g>
+  <!-- Empty ballpoint pen in foreground -->
+  <g transform="translate(154,344) rotate(-14)">
+    <rect x="24" y="10" width="184" height="18" rx="9" fill="#e5eef7" stroke="#221b18" stroke-width="3.5"/>
+    <rect x="44" y="15" width="120" height="6" rx="3" fill="#8ea4bc"/>
+    <polygon points="24,11 2,19 24,27" fill="#1d4ed8" stroke="#221b18" stroke-width="3" stroke-linejoin="round"/>
+    <rect x="196" y="8" width="22" height="22" rx="6" fill="#1d4ed8" stroke="#221b18" stroke-width="3"/>
+  </g>
+</svg>

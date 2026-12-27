@@ -78,3 +78,22 @@ def test_map_schemes_and_guide_page_assets_exist():
     nav = (ROOT / "ui" / "navbar.html").read_text(encoding="utf-8")
     for route in ('href="/"', 'href="/bins"', 'href="/rankings"', 'href="/map"', 'href="/schemes"', 'href="/guide"'):
         assert route in nav
+
+
+def test_map_no_street_geographic_halo_transitions_and_routine_redesign():
+    map_html = (ROOT / "ui" / "map.html").read_text(encoding="utf-8")
+    map_js = (ROOT / "ui" / "map.js").read_text(encoding="utf-8")
+    guide_html = (ROOT / "ui" / "guide.html").read_text(encoding="utf-8")
+    assert 'data-layer="street"' not in map_html
+    assert 'data-layer="street"' not in guide_html
+    assert "L.circle(" in map_js
+    assert "L.divIcon" not in map_js
+
+    trans_js = (ROOT / "ui" / "transition.js").read_text(encoding="utf-8")
+    assert "prefers-reduced-motion" not in trans_js
+
+    routine_html = (ROOT / "ui" / "routine.html").read_text(encoding="utf-8")
+    for marker in ('data-role-tab="student"', 'data-role-tab="family"', 'data-cadence="daily"', 'id="rt-hygiene"'):
+        assert marker in routine_html
+    for art in ("morning-tiffin.svg", "after-meal.svg", "study-desk.svg", "bin-wash.svg"):
+        assert (ROOT / "static" / "routine" / art).is_file()

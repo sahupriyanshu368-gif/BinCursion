@@ -1,45 +1,222 @@
-<main class="routine">
-  <section class="routine-stop chai">
-    <div>
-      <h1 data-i18n="routine.title">A day of sorting at home</h1>
-      <span data-i18n="routine.chai.time">Morning</span>
-      <h2 data-i18n="routine.chai.heading">Start with the chai</h2>
-      <p data-i18n="routine.chai.body">Let the tea leaves drain in the strainer, then tip them into the green bin with your fruit peels. Keep the tea wrapper out.</p>
-      <button class="routine-next" type="button"><span data-i18n="routine.skip">Skip to pickup</span> ↓</button>
+<main class="routine" data-role="student">
+  <section class="rt-hero">
+    <div class="rt-inner rt-hero-grid">
+      <div class="rt-hero-copy">
+        <nav class="rt-crumb" aria-label="Breadcrumb">
+          <a href="/" target="_self" data-i18n="nav.home">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page" data-i18n="nav.routine">Daily Sorting Routine</span>
+        </nav>
+        <span class="rt-eyebrow" data-i18n="routine.eyebrow">Morning wake-up to bedtime · Practical habit guide</span>
+        <h1 data-i18n="routine.title">A day of sorting at home</h1>
+        <p class="rt-lead" data-i18n="routine.lead">Good segregation is not an extra chore. It is five small pauses between chai, meals, desk work, and sleep, paired with a simple bin-washing schedule.</p>
+        <div class="rt-hero-actions">
+          <a class="rt-cta-primary" href="#rt-hygiene" data-i18n="routine.jump_care">Dustbin wash &amp; cleaning schedule ↓</a>
+          <button class="routine-next" type="button"><span data-i18n="routine.skip">Skip to pickup</span> ↓</button>
+        </div>
+      </div>
+
+      <aside class="rt-role-panel" aria-label="Choose your daily routine perspective">
+        <span class="rt-sticker" data-i18n="routine.pick_role">Choose your routine view</span>
+        <div class="rt-role-tabs" role="tablist" aria-label="Household perspective">
+          <button type="button" class="rt-role-btn" role="tab" data-role-tab="student" aria-selected="true" data-i18n="routine.role_student">Student / Hostel</button>
+          <button type="button" class="rt-role-btn" role="tab" data-role-tab="family" aria-selected="false" data-i18n="routine.role_family">Family Home</button>
+          <button type="button" class="rt-role-btn" role="tab" data-role-tab="working" aria-selected="false" data-i18n="routine.role_working">Working Adult</button>
+        </div>
+        <p class="rt-role-summary" id="rt-role-summary" aria-live="polite"></p>
+        <div class="rt-progress-bar">
+          <div class="rt-progress-meta">
+            <strong id="rt-progress-label">0 / 7 done today</strong>
+            <button type="button" class="rt-reset-btn" id="rt-reset-btn" data-i18n="routine.reset_day">Reset ticks</button>
+          </div>
+          <div class="rt-progress-track" aria-hidden="true"><span id="rt-progress-fill"></span></div>
+        </div>
+      </aside>
     </div>
-    <img src="/app/static/routine/chai.webp" alt="">
   </section>
-  <section class="routine-stop cardboard">
-    <div>
-      <span data-i18n="routine.cardboard.time">Afternoon</span>
-      <h2 data-i18n="routine.cardboard.heading">Flatten the delivery box</h2>
-      <p data-i18n="routine.cardboard.body">Fold the clean cardboard flat. Empty the bottle and let it dry before putting both in the blue bin. A little leftover juice can soak the whole stack.</p>
+
+  <!-- 01 · Early Morning Wake-up & Chai -->
+  <section class="routine-stop rt-band-pine" data-stop="wakeup">
+    <div class="rt-inner rt-stop-grid">
+      <div class="rt-stop-copy">
+        <div class="rt-meta-row">
+          <span class="rt-time-badge" data-i18n="routine.s1.time">06:45 AM · Wake-up</span>
+          <span class="rt-bin-pill" data-bin="wet" data-i18n="routine.bin_wet">Green · Wet bin</span>
+        </div>
+        <h2 data-i18n="routine.s1.heading">Start with morning chai &amp; breakfast peels</h2>
+        <p data-i18n="routine.s1.body">Let tea leaves drain over the strainer for ten seconds before tapping them into the green bin. Peel oranges, cut vegetables, and drop cracked eggshells straight into the wet bowl. Keep milk and biscuit wrappers out.</p>
+        <ul class="rt-steps" data-steps="wakeup"></ul>
+        <div class="rt-perspective-tip" data-tip="wakeup"></div>
+        <div class="rt-stop-foot">
+          <button type="button" class="rt-check-btn" data-check="wakeup" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="rt-visual-pair">
+        <img class="rt-art-main" src="/app/static/routine/morning-tiffin.svg" alt="Steel tiffin box with orange peels, eggshells and vegetable trimmings">
+        <img class="rt-art-mini" src="/app/static/routine/chai.webp" alt="Morning chai glass and steel tea strainer">
+      </div>
     </div>
-    <img src="/app/static/routine/cardboard.webp" alt="">
   </section>
-  <section class="routine-stop batteries">
-    <div>
-      <span data-i18n="routine.batteries.time">Evening</span>
-      <h2 data-i18n="routine.batteries.heading">Changed the remote batteries?</h2>
-      <p data-i18n="routine.batteries.body">Keep spent cells apart from each other in a dry box out of children’s reach. Save them for an authorised battery collector and confirm the drop-off point first.</p>
+
+  <!-- 02 · Morning Desk, College / Office Prep -->
+  <section class="routine-stop rt-band-paper" data-stop="desk">
+    <div class="rt-inner rt-stop-grid rt-flip">
+      <div class="rt-stop-copy">
+        <div class="rt-meta-row">
+          <span class="rt-time-badge" data-i18n="routine.s2.time">09:00 AM · Study &amp; Desk</span>
+          <span class="rt-bin-pill" data-bin="dry" data-i18n="routine.bin_dry">Blue · Dry bin</span>
+        </div>
+        <h2 data-i18n="routine.s2.heading">Keep desk paper, notes &amp; pens clean and dry</h2>
+        <p data-i18n="routine.s2.body">Before rushing out for classes or calls, keep a separate paper box beside your study desk. Torn spiral sheets, kraft courier envelopes, wiped coffee tins, and dried-out pens stay recyclable only when they stay away from tea spills and snack oil.</p>
+        <ul class="rt-steps" data-steps="desk"></ul>
+        <div class="rt-perspective-tip" data-tip="desk"></div>
+        <div class="rt-stop-foot">
+          <button type="button" class="rt-check-btn" data-check="desk" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="rt-visual-single">
+        <img class="rt-art-main" src="/app/static/routine/study-desk.svg" alt="Spiral notebook sheets, kraft courier envelope, empty pen and coffee canister">
+      </div>
     </div>
-    <img src="/app/static/routine/batteries.webp" alt="">
   </section>
-  <section class="routine-stop wrapped">
-    <div>
-      <span data-i18n="routine.wrapped.time">Bedtime</span>
-      <h2 data-i18n="routine.wrapped.heading">Wrap sanitary waste</h2>
-      <p data-i18n="routine.wrapped.body">Keep spare paper near the red bin. Wrap each used pad or diaper securely, place it in the bin and close the lid. Keep these packets away from dry recyclables.</p>
+
+  <!-- 03 · Lunch & After-Meal Cleanup -->
+  <section class="routine-stop rt-band-warm" data-stop="meal">
+    <div class="rt-inner rt-stop-grid">
+      <div class="rt-stop-copy">
+        <div class="rt-meta-row">
+          <span class="rt-time-badge" data-i18n="routine.s3.time">01:30 PM · After Meals</span>
+          <span class="rt-bin-pill" data-bin="wet" data-i18n="routine.bin_wet">Green · Wet bin</span>
+          <span class="rt-bin-pill" data-bin="dry" data-i18n="routine.bin_dry">Blue · Dry bin</span>
+        </div>
+        <h2 data-i18n="routine.s3.heading">What to do right after eating lunch or dinner</h2>
+        <p data-i18n="routine.s3.body">Never pour liquid dal, sambhar, or oily curry straight into a bin. Scrape plates into a sink mesh strainer, let liquid drain, then empty solids into the green bin. Snip and rinse empty milk pouches or glass pickle jars upside down before placing them in dry waste.</p>
+        <ul class="rt-steps" data-steps="meal"></ul>
+        <div class="rt-perspective-tip" data-tip="meal"></div>
+        <div class="rt-stop-foot">
+          <button type="button" class="rt-check-btn" data-check="meal" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="rt-visual-single">
+        <img class="rt-art-main" src="/app/static/routine/after-meal.svg" alt="Sink strainer draining food scraps next to rinsed milk pouch and glass jar">
+      </div>
     </div>
-    <img src="/app/static/routine/wrapped.webp" alt="">
   </section>
-  <section class="routine-stop van">
-    <div>
-      <span data-i18n="routine.van.time">Next morning</span>
-      <h2 data-i18n="routine.van.heading">When the van arrives</h2>
-      <p data-i18n="routine.van.body">Hand over wet, dry and wrapped sanitary waste separately. Use authorised collection for batteries.</p>
-      <a href="/sorter" target="_self"><span data-i18n="routine.more">Check another item</span> →</a>
+
+  <!-- 04 · Afternoon Parcels & Delivery Boxes -->
+  <section class="routine-stop rt-band-paper" data-stop="parcels">
+    <div class="rt-inner rt-stop-grid rt-flip">
+      <div class="rt-stop-copy">
+        <div class="rt-meta-row">
+          <span class="rt-time-badge" data-i18n="routine.s4.time">05:00 PM · Parcels &amp; Snacks</span>
+          <span class="rt-bin-pill" data-bin="dry" data-i18n="routine.bin_dry">Blue · Dry bin</span>
+        </div>
+        <h2 data-i18n="routine.s4.heading">Flatten delivery cartons and rinse bottles</h2>
+        <p data-i18n="routine.s4.body">Break down shipping cartons flat so they do not overflow your dry bin. Empty cold-drink bottles completely and air-dry them. If a pizza box lid is clean cardboard, tear it for dry waste. Leave heavily oil-soaked cardboard out and check the guide before binning.</p>
+        <ul class="rt-steps" data-steps="parcels"></ul>
+        <div class="rt-perspective-tip" data-tip="parcels"></div>
+        <div class="rt-stop-foot">
+          <button type="button" class="rt-check-btn" data-check="parcels" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="rt-visual-single">
+        <img class="rt-art-main" src="/app/static/routine/cardboard.webp" alt="Flattened cardboard cartons tied with twine beside an empty clear bottle">
+      </div>
     </div>
-    <img src="/app/static/bhopal-van.webp" alt="">
+  </section>
+
+  <!-- 05 · Evening Special Care Shelf -->
+  <section class="routine-stop rt-band-night" data-stop="evening">
+    <div class="rt-inner rt-stop-grid">
+      <div class="rt-stop-copy">
+        <div class="rt-meta-row">
+          <span class="rt-time-badge rt-badge-lime" data-i18n="routine.s5.time">07:30 PM · Evening Check</span>
+          <span class="rt-bin-pill" data-bin="special" data-i18n="routine.bin_special">Black · Special care</span>
+        </div>
+        <h2 data-i18n="routine.s5.heading">Park dead batteries &amp; expired strips safely</h2>
+        <p data-i18n="routine.s5.body">Dead remote cells, fused CFL bulbs, or expired medicine strips never belong in kitchen bins. Keep a dedicated dry box on a high shelf out of children’s reach, tape battery terminals apart, and verify an authorised drop-off point before handing them over.</p>
+        <ul class="rt-steps" data-steps="evening"></ul>
+        <div class="rt-perspective-tip" data-tip="evening"></div>
+        <div class="rt-stop-foot">
+          <button type="button" class="rt-check-btn" data-check="evening" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="rt-visual-single">
+        <img class="rt-art-main" src="/app/static/routine/batteries.webp" alt="Spent household batteries stored separately next to a closed black storage box">
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 · Bedtime Kitchen Reset & Sanitary Wrap -->
+  <section class="routine-stop rt-band-plum" data-stop="bedtime">
+    <div class="rt-inner rt-stop-grid rt-flip">
+      <div class="rt-stop-copy">
+        <div class="rt-meta-row">
+          <span class="rt-time-badge rt-badge-lime" data-i18n="routine.s6.time">10:15 PM · Before Sleep</span>
+          <span class="rt-bin-pill" data-bin="sanitary" data-i18n="routine.bin_sanitary">Red · Sanitary bin</span>
+        </div>
+        <h2 data-i18n="routine.s6.heading">Before bed: shut wet lids &amp; wrap sanitary waste</h2>
+        <p data-i18n="routine.s6.body">A two-minute bedtime sweep stops overnight cockroaches and morning foul smells. Wipe the kitchen slab dry, close the green bin lid firmly, and keep folded newspaper beside the red bathroom bin so every used pad or diaper is wrapped tightly before disposal.</p>
+        <ul class="rt-steps" data-steps="bedtime"></ul>
+        <div class="rt-perspective-tip" data-tip="bedtime"></div>
+        <div class="rt-stop-foot">
+          <button type="button" class="rt-check-btn" data-check="bedtime" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div class="rt-visual-single">
+        <img class="rt-art-main" src="/app/static/routine/wrapped.webp" alt="Folded newspaper stack beside a securely wrapped sanitary parcel">
+      </div>
+    </div>
+  </section>
+
+  <!-- Dedicated Home Cleaning & Dustbin Hygiene Schedule -->
+  <section class="rt-hygiene" id="rt-hygiene" aria-labelledby="rt-hygiene-heading">
+    <div class="rt-inner">
+      <div class="rt-hygiene-head">
+        <span class="rt-sticker" data-i18n="routine.care_kicker">Home Hygiene &amp; Dustbin Washing</span>
+        <h2 id="rt-hygiene-heading" data-i18n="routine.care_title">How often to clean your home &amp; wash each dustbin</h2>
+        <p data-i18n="routine.care_sub">Clean bins make segregation effortless. Follow this simple rhythm so wet scraps never smell, dry bins stay crisp, and bathroom hygiene stays sealed.</p>
+      </div>
+
+      <div class="rt-hygiene-grid">
+        <div class="rt-hygiene-art">
+          <img src="/app/static/routine/bin-wash.svg" alt="Clean green dustbin with wooden scrub brush, lemon halves, baking soda bowl and folded newspaper liners">
+          <div class="rt-hygiene-rules" id="rt-golden-rules"></div>
+        </div>
+
+        <div class="rt-hygiene-panel">
+          <div class="rt-cadence-tabs" role="tablist" aria-label="Cleaning frequency">
+            <button type="button" class="rt-cad-btn" role="tab" data-cadence="daily" aria-selected="true" data-i18n="routine.cad_daily">Daily</button>
+            <button type="button" class="rt-cad-btn" role="tab" data-cadence="twice" aria-selected="false" data-i18n="routine.cad_twice">Every 2–3 Days</button>
+            <button type="button" class="rt-cad-btn" role="tab" data-cadence="weekly" aria-selected="false" data-i18n="routine.cad_weekly">Weekly</button>
+            <button type="button" class="rt-cad-btn" role="tab" data-cadence="monthly" aria-selected="false" data-i18n="routine.cad_monthly">Monthly</button>
+          </div>
+          <div class="rt-cadence-list" id="rt-cadence-list" aria-live="polite"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 · Next Morning Handover -->
+  <section class="routine-stop van rt-band-apricot" data-stop="pickup">
+    <div class="rt-inner rt-stop-grid">
+      <div class="rt-stop-copy">
+        <div class="rt-meta-row">
+          <span class="rt-time-badge" data-i18n="routine.van.time">Next morning</span>
+          <span class="rt-bin-pill" data-bin="wet" data-i18n="routine.bin_all">All 4 streams separate</span>
+        </div>
+        <h2 data-i18n="routine.van.heading">When the van arrives</h2>
+        <p data-i18n="routine.van.body">Hand over wet, dry and wrapped sanitary waste separately. Use authorised collection for batteries and expired medicines. Confirm exact pickup timings and authorised drop-off points locally with your municipality.</p>
+        <ul class="rt-steps" data-steps="pickup"></ul>
+        <div class="rt-stop-foot rt-final-links">
+          <button type="button" class="rt-check-btn" data-check="pickup" aria-pressed="false"></button>
+          <a class="rt-link-btn" href="/sorter" target="_self"><span data-i18n="routine.more">Check another item</span> →</a>
+          <a class="rt-link-alt" href="/bins" target="_self" data-i18n="routine.open_bins">Explore 3D bins ↗</a>
+        </div>
+      </div>
+      <div class="rt-visual-single">
+        <img class="rt-art-main" src="/app/static/bhopal-van.webp" alt="Bhopal segregated waste collection van">
+      </div>
+    </div>
   </section>
 </main>

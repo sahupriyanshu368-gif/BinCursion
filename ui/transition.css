@@ -23,15 +23,17 @@
   height: calc(20% + 1px);
   background: var(--t-bg);
   clip-path: inset(0% 100% 0% 0%);
+  box-shadow: inset 0 -1px 0 rgba(34, 27, 24, 0.07);
   overflow: hidden;
   will-change: clip-path;
 }
 
+.bc-tile:nth-child(even) { background: #ede6da; }
 .bc-tile:nth-child(1) { top: 0%; --d: 0ms; }
-.bc-tile:nth-child(2) { top: 20%; --d: 55ms; }
-.bc-tile:nth-child(3) { top: 40%; --d: 110ms; }
-.bc-tile:nth-child(4) { top: 60%; --d: 165ms; }
-.bc-tile:nth-child(5) { top: 80%; --d: 220ms; }
+.bc-tile:nth-child(2) { top: 20%; --d: 60ms; }
+.bc-tile:nth-child(3) { top: 40%; --d: 120ms; }
+.bc-tile:nth-child(4) { top: 60%; --d: 180ms; }
+.bc-tile:nth-child(5) { top: 80%; --d: 240ms; }
 
 .bc-transition[data-phase="splash"] .bc-tile {
   clip-path: inset(0% 0% 0% 0%);
@@ -46,6 +48,12 @@
 .bc-transition[data-engine="css"][data-phase="enter"] .bc-tile {
   clip-path: inset(0% 0% 0% 100%);
   transition: clip-path 560ms var(--ease-in-out, cubic-bezier(0.77, 0, 0.175, 1)) var(--d);
+}
+
+.bc-transition[data-engine="css"][data-phase="enter"] .bc-tile-mark {
+  opacity: 0;
+  transform: translate(-50%, calc(-50% - 14px)) scale(0.96);
+  transition: opacity 280ms ease, transform 280ms ease;
 }
 
 .bc-tile-mark {
