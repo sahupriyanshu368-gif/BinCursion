@@ -12,7 +12,6 @@
   padding: clamp(36px, 5vw, 60px) 0 clamp(32px, 4.5vw, 48px);
 }
 
-.articles-page ~ .dev { position: static; width: var(--container); margin: 0 auto 24px; }
 .art-eyebrow { display: block; font: 700 22px/1.15 var(--font-hand); color: var(--red); margin-bottom: 8px; }
 
 .art-hero h1 {

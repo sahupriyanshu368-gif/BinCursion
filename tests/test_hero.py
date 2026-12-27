@@ -42,6 +42,8 @@ def test_interactive_hero_splash_and_clean_components_link():
         'id="bin-showcase"',
         'id="home-rankings"',
         'id="home-map-preview"',
+        'id="sorting-quiz"',
+        'id="capabilities-strip"',
         'href="/bins?stream=Wet"',
     ):
         assert marker in html
@@ -54,6 +56,7 @@ def test_interactive_hero_splash_and_clean_components_link():
 
     assert (ROOT / "ui" / "transition.css").exists()
     assert (ROOT / "ui" / "transition.js").exists()
+    assert (ROOT / "ui" / "not_found.html").exists()
 
 
 def test_dedicated_bins_route_files_exist():
@@ -70,8 +73,8 @@ def test_hero_stats_and_catalog_payload_reflect_all_169_rules():
     assert "<strong>169</strong>" in stats
     assert 'class="coverage-radar-svg"' in stats
     assert 'class="radar-area-alias"' in stats
-    assert 'class="heatmap-grid matrix-table"' in stats
-    assert 'class="matrix-row"' in stats
+    assert 'class="sub-bar-list"' in stats
+    assert 'class="proof-strip"' in stats
     assert "/app/static/bins/green.webp" in stats
     assert "/app/static/bins/blue.webp" in stats
     assert "/app/static/bins/red.webp" in stats

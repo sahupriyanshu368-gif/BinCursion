@@ -386,6 +386,19 @@ async function setupVehicle(page) {
   }
   // Canvas labels are baked into the model, so resolve the Devanagari font before drawing.
   const signal = page.closest(".shell").listeners.signal
+  const vanPctNode = stage.querySelector(".van-pct")
+  let vanPct = 12
+  const vanLoaderTimer = setInterval(() => {
+    if (signal.aborted || stage.classList.contains("webgl-ready") || stage.classList.contains("model-unavailable")) {
+      clearInterval(vanLoaderTimer)
+      return
+    }
+    if (vanPct < 94) {
+      vanPct = Math.min(94, vanPct + 7)
+      if (vanPctNode) vanPctNode.textContent = `Loading 3D van · ${vanPct}%`
+    }
+  }, 90)
+  signal.addEventListener("abort", () => clearInterval(vanLoaderTimer), { once: true })
   try {
     const face = new FontFace("VanMukta", "url(/app/static/fonts/mukta-devanagari-700.woff2)", {weight:"700"})
     await face.load()

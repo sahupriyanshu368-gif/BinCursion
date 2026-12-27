@@ -1,6 +1,7 @@
+from dataclasses import asdict
+from functools import cache
 import json
 import os
-from dataclasses import asdict
 from pathlib import Path
 
 import streamlit as st
@@ -19,6 +20,7 @@ from bincursion.feedback import (
 )
 from bincursion.locality import resolve_locality
 from bincursion.lookup import response
+from bincursion.quiz import build_quiz_bank
 from ui.components import catalog_view
 
 UI = Path(__file__).parent / "ui"
@@ -36,10 +38,12 @@ STREAM_META = (
 VALID_STREAMS = {label for label, _, _ in STREAM_META}
 
 
+@cache
 def asset(filename):
     return (UI / filename).read_text(encoding="utf-8")
 
 
+@cache
 def catalog_payload_json():
     catalog = catalog_for("48")
     rules = catalog.rules if catalog else ()
@@ -56,10 +60,18 @@ def catalog_payload_json():
     return json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
 
 
+@cache
 def civic_payload_json():
     return json.dumps(civic_payload(), ensure_ascii=False).replace("</", "<\\/")
 
 
+@cache
+def quiz_payload_json():
+    bank = [asdict(q) for q in build_quiz_bank()]
+    return json.dumps(bank, ensure_ascii=False).replace("</", "<\\/")
+
+
+@cache
 def eval_payload_json():
     payload = asdict(run_ward48_audit())
     snapshot = UI.parent / "evaluation" / "ward48.json"
@@ -70,6 +82,7 @@ def eval_payload_json():
     return json.dumps(payload)
 
 
+@cache
 def design_system_payload_json():
     return json.dumps(design_system_payload(), ensure_ascii=False).replace("</", "<\\/")
 
@@ -108,46 +121,44 @@ STREAM_STICKERS = {
 }
 
 
+@cache
 def hero_stats_html():
     analytics = ward48_coverage_analytics()
+    top_count = max((s.count for s in analytics.streams), default=0)
 
     rows = []
     for stream in analytics.streams:
-        sub_pills = [
-            f'<span class="cov-sub-pill">{sub} · {cnt}</span>'
-            for sub, cnt in stream.top_subgroups
-        ]
+        sub_summary = " · ".join(sub.split(" & ")[0] for sub, _ in stream.top_subgroups)
+        featured = ' data-featured="true"' if stream.count == top_count else ""
         rows.append(
-            f'<button type="button" class="coverage-row" data-stream="{stream.key}" data-jump-stream="{stream.label}">'
+            f'<button type="button" class="coverage-row" data-stream="{stream.key}" '
+            f'data-jump-stream="{stream.label}"{featured}>'
             f'<span class="cov-visual" aria-hidden="true">'
             f'<img class="cov-bin-img" src="{stream.image}" alt="" width="321" height="520" loading="lazy">'
             f'<span class="cov-sticker">{STREAM_STICKERS[stream.label]}</span>'
             f'</span>'
             f'<span class="cov-body">'
-            f'<span class="cov-top">'
             f'<span class="coverage-name">{stream.label}</span>'
             f'<span class="cov-nums"><b>{stream.count} items</b><span class="coverage-share">{stream.share_pct}%</span></span>'
-            f'</span>'
             f'<span class="coverage-detail">{stream.detail}</span>'
             f'<span class="coverage-meter" aria-hidden="true"><i style="width:{stream.share_pct}%"></i></span>'
             f'<span class="cov-foot">'
-            f'<span class="cov-sub-row">{"".join(sub_pills)}</span>'
+            f'<span class="cov-sub-pill">{sub_summary}</span>'
             f'<span class="coverage-link" aria-hidden="true">Explore ↘</span>'
             f'</span>'
             f'</span>'
             f'</button>'
         )
 
-    matrix_rows = []
-    for row in analytics.matrix_rows:
-        matrix_rows.append(
-            f'<div class="matrix-row" data-stream="{row.stream_key}">'
-            f'<div class="matrix-name"><span class="matrix-bar" aria-hidden="true"></span>'
-            f'<div><strong>{row.subgroup}</strong><small>{row.stream}</small></div></div>'
-            f'<span class="m-cell" data-heat="{row.rule_heat}">{row.rule_count}</span>'
-            f'<span class="m-cell" data-heat="{row.share_heat}">{row.share_pct}%</span>'
-            f'<span class="m-cell" data-heat="{row.alias_heat}">{row.alias_count}</span>'
-            f'<span class="m-cell" data-heat="{row.hindi_heat}">{row.hindi_count}</span>'
+    max_rules = max((r.rule_count for r in analytics.matrix_rows), default=1)
+    bar_rows = []
+    for row in sorted(analytics.matrix_rows, key=lambda r: (-r.rule_count, r.subgroup))[:8]:
+        width_pct = max(14, round(100 * row.rule_count / max_rules))
+        bar_rows.append(
+            f'<div class="sub-bar-row" data-stream="{row.stream_key}">'
+            f'<div class="sub-bar-head"><strong>{row.subgroup}</strong>'
+            f'<span><b>{row.rule_count} rules</b> · {row.hindi_count} Hindi</span></div>'
+            f'<div class="sub-bar-track" aria-hidden="true"><i style="width:{width_pct}%"></i></div>'
             f'</div>'
         )
 
@@ -157,8 +168,8 @@ def hero_stats_html():
         '<div class="coverage-head"><div>'
         '<span class="coverage-eyebrow">Ward 48 · Rule Distribution</span>'
         '<h2>Ward 48 catalog coverage</h2>'
-        '<p>Click any bin below to inspect its 3D model, or explore how all 169 verified rules and '
-        f'{analytics.total_aliases:,} multilingual search terms span household waste subgroups.</p></div>'
+        '<p>Pick any bin card to inspect its 3D model, or review how all 169 verified rules and '
+        f'{analytics.total_aliases:,} multilingual search terms cover everyday Bhopal household waste.</p></div>'
         f'<div class="coverage-total"><strong>{analytics.total_rules}</strong>'
         f'<span>verified items<small>{analytics.total_hindi_aliases} Hindi terms</small></span></div></div>'
         f'<div class="coverage-list">{"".join(rows)}</div>'
@@ -172,22 +183,16 @@ def hero_stats_html():
         '</div></div>'
         f'{radar_svg}'
         '</div>'
-        '<div class="viz-panel matrix-panel">'
-        '<div class="viz-head"><div><h3>Subgroup readiness matrix</h3>'
-        '<p>Four live metrics per subgroup across all 11 Ward 48 waste clusters.</p></div>'
-        '<div class="heat-legend" aria-hidden="true"><span>Low</span>'
-        '<i data-heat="1"></i><i data-heat="2"></i><i data-heat="3"></i><i data-heat="4"></i>'
-        '<span>High</span></div></div>'
-        '<div class="heatmap-grid matrix-table" role="table" aria-label="Ward 48 subgroup coverage matrix">'
-        '<div class="matrix-head" role="row">'
-        '<span role="columnheader">Subgroup</span>'
-        '<span role="columnheader">Rules</span>'
-        '<span role="columnheader">Share</span>'
-        '<span role="columnheader">Aliases</span>'
-        '<span role="columnheader">Hindi</span>'
+        '<div class="viz-panel breakdown-panel">'
+        '<div class="viz-head"><div><h3>Top household clusters &amp; verification proof</h3>'
+        '<p>Every rule links to official SWM Rules 2026 or Battery Rules 2022.</p></div></div>'
+        '<div class="proof-strip">'
+        '<div><strong>169</strong><span>Verified rules</span></div>'
+        f'<div><strong>{analytics.total_aliases}</strong><span>Search terms</span></div>'
+        '<div><strong>224/224</strong><span>Audit pass</span></div>'
+        '<div><strong>0</strong><span>Unsafe guesses</span></div>'
         '</div>'
-        f'{"".join(matrix_rows)}'
-        '</div>'
+        f'<div class="sub-bar-list">{"".join(bar_rows)}</div>'
         '</div>'
         '</div>'
         '<p class="coverage-note">Charts reflect verified rule and alias coverage in Ward 48’s catalog '
@@ -195,7 +200,7 @@ def hero_stats_html():
     )
 
 
-st.html(UI / "fonts.css")
+st.html("<style>" + asset("fonts.css") + "</style>")
 
 
 def transition_html(mark):
@@ -208,6 +213,7 @@ def transition_html(mark):
     return '<div class="bc-transition" data-phase="idle" aria-hidden="true">' + (tile * 5) + '</div>'
 
 
+@cache
 def screen(name):
     mark = asset("mark.svg")
     body = asset(name + ".html").replace("{{mark}}", mark)
@@ -224,7 +230,11 @@ def screen(name):
     header = asset("navbar.html").replace("{{mark}}", mark)
     footer = asset("footer.html").replace("{{mark}}", mark)
     css_files = ["tokens.css", "navbar.css", "transition.css", name + ".css"]
-    js_files = ["motion.js", "transition.js", "navbar.js", name + ".js"]
+    js_files = ["motion.js", "transition.js", "navbar.js"]
+    if name == "not_found":
+        js_files.append("not_found.js")
+    else:
+        js_files.append(name + ".js")
     if name in {"guide", "bins"}:
         js_files.append("models.js")
     if name == "guide":
@@ -234,6 +244,7 @@ def screen(name):
             .replace("{{lakeside}}", asset("lakeside.svg"))
             .replace("{{catalog_json}}", catalog_payload_json())
             .replace("{{civic_json}}", civic_payload_json())
+            .replace("{{quiz_json}}", quiz_payload_json())
         )
         css_files.extend(["vehicle.css", "showcase.css", "sections.css"])
         js_files.extend(["vehicle.js", "showcase.js", "sections.js"])
@@ -250,21 +261,13 @@ def screen(name):
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
     css_files.append("footer.css")
     launcher = asset("preview.html")
+    rendered_footer = footer.replace("{{launcher}}", launcher)
     return st.components.v2.component(
         f"bincursion_{name}",
-        html='<div class="shell">' + transition_html(mark) + header.replace("{{context}}", context) + body + footer + launcher + "</div>",
+        html='<div class="shell">' + transition_html(mark) + header.replace("{{context}}", context) + body + rendered_footer + "</div>",
         css="\n".join(asset(file) for file in css_files),
         js="\n".join(asset(file) for file in js_files),
     )
-
-
-guide = screen("guide")
-bins_view = screen("bins")
-rankings_view = screen("rankings")
-map_view = screen("map")
-schemes_view = screen("schemes")
-articles_view = screen("articles")
-explorer = screen("components")
 
 
 def map_response(event):
@@ -362,43 +365,48 @@ def update(key):
 
 @st.fragment
 def resident():
-    guide(key="resident", data=response(st.session_state.get("resident_event")),
-          on_event_change=lambda: update("resident"))
+    screen("guide")(key="resident", data=response(st.session_state.get("resident_event")),
+                    on_event_change=lambda: update("resident"))
 
 
 @st.fragment
 def bins_page():
     raw_stream = st.query_params.get("stream", "Wet")
     stream = raw_stream if raw_stream in VALID_STREAMS else "Wet"
-    bins_view(key="bins_page", data={"stream": stream})
+    screen("bins")(key="bins_page", data={"stream": stream})
 
 
 @st.fragment
 def rankings_page():
-    rankings_view(key="rankings_page")
+    screen("rankings")(key="rankings_page")
 
 
 @st.fragment
 def map_page():
-    map_view(key="map_page", data=map_response(st.session_state.get("map_page_event")),
-             on_event_change=lambda: update("map_page"))
+    screen("map")(key="map_page", data=map_response(st.session_state.get("map_page_event")),
+                  on_event_change=lambda: update("map_page"))
 
 
 @st.fragment
 def schemes_page():
-    schemes_view(key="schemes_page", data=schemes_response(st.session_state.get("schemes_page_event")),
-                 on_event_change=lambda: update("schemes_page"))
+    screen("schemes")(key="schemes_page", data=schemes_response(st.session_state.get("schemes_page_event")),
+                      on_event_change=lambda: update("schemes_page"))
 
 
 @st.fragment
 def articles_page():
-    articles_view(key="articles_page")
+    screen("articles")(key="articles_page")
 
 
 @st.fragment
 def component_page():
-    explorer(key="explorer", data=catalog_view(st.session_state.get("explorer_event", {})),
-             on_event_change=lambda: update("explorer"))
+    screen("components")(key="explorer", data=catalog_view(st.session_state.get("explorer_event", {})),
+                         on_event_change=lambda: update("explorer"))
+
+
+@st.fragment
+def not_found_page():
+    screen("not_found")(key="not_found_page")
 
 
 pages = [
@@ -409,6 +417,7 @@ pages = [
     st.Page(schemes_page, title="Government Schemes & Feedback · BinCursion", url_path="schemes"),
     st.Page(articles_page, title="Field Guides & 11-Site Audit · BinCursion", url_path="articles"),
     st.Page(component_page, title="Components · BinCursion", url_path="component"),
+    st.Page(not_found_page, title="404 Page Not Found · BinCursion", url_path="404"),
 ]
 page = st.navigation(pages, position="hidden")
 page.run()

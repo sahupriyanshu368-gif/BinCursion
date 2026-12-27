@@ -223,7 +223,7 @@ async function modelScene(canvas, width, height, build) {
     const T = await import("https://esm.sh/three@0.170.0")
     if (signal.aborted || !canvas.isConnected) return
     renderer = new T.WebGLRenderer({ canvas, antialias:true, alpha:true })
-    renderer.setPixelRatio(Math.min(Math.max(1.5, devicePixelRatio), 2))
+    renderer.setPixelRatio(Math.min(Math.max(1.25, devicePixelRatio || 1), 1.75))
     const scene = new T.Scene()
     const camera = new T.OrthographicCamera(-1,1,1,-1,.1,100)
     camera.position.set(0,6,24)

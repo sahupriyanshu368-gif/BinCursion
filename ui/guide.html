@@ -77,19 +77,23 @@
           <canvas aria-hidden="true"></canvas>
           <button type="button" class="bin-tile" data-bin="Wet" aria-label="Wet bin" aria-pressed="false">
             <span>Wet<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
-            <img src="/app/static/bins/green.webp" alt="" width="321" height="520">
+            <div class="bin-loader" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14"/></svg><em class="bin-pct">0%</em></div>
+            <img src="/app/static/bins/green.webp" alt="" width="321" height="520" loading="lazy">
           </button>
           <button type="button" class="bin-tile" data-bin="Dry" aria-label="Dry bin" aria-pressed="false">
             <span>Dry<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
-            <img src="/app/static/bins/blue.webp" alt="" width="321" height="520">
+            <div class="bin-loader" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14"/></svg><em class="bin-pct">0%</em></div>
+            <img src="/app/static/bins/blue.webp" alt="" width="321" height="520" loading="lazy">
           </button>
           <button type="button" class="bin-tile" data-bin="Sanitary" aria-label="Sanitary bin" aria-pressed="false">
             <span>Sanitary<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
-            <img src="/app/static/bins/red.webp" alt="" width="321" height="520">
+            <div class="bin-loader" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14"/></svg><em class="bin-pct">0%</em></div>
+            <img src="/app/static/bins/red.webp" alt="" width="321" height="520" loading="lazy">
           </button>
           <button type="button" class="bin-tile" data-bin="Special care" aria-label="Special care bin" aria-pressed="false">
             <span>Special care<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
-            <img src="/app/static/bins/black.webp" alt="" width="321" height="520">
+            <div class="bin-loader" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14"/></svg><em class="bin-pct">0%</em></div>
+            <img src="/app/static/bins/black.webp" alt="" width="321" height="520" loading="lazy">
           </button>
         </div>
         <p id="stage-note" aria-live="polite">Tap any bin to open its lid. Drag to rotate.</p>
@@ -108,6 +112,10 @@
     <p class="van-instructions">Drag to turn the van. Tap a hatch or door to open and close it.</p>
     <div class="van-stage" data-bay="">
       {{lakeside}}
+      <div class="van-loader" aria-hidden="true">
+        <svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14"/></svg>
+        <span class="van-pct">Loading 3D van · 0%</span>
+      </div>
       <img class="van-still" src="/app/static/bhopal-van.webp" alt="Yellow collection van with blue dry and green wet waste hoppers" loading="lazy">
       <canvas role="img" aria-label="Yellow mini tipper with a green wet waste hopper by the cab and a blue dry waste hopper at the rear"></canvas>
     </div>
@@ -215,6 +223,72 @@
     </div>
   </section>
 
+  <!-- Section 6: Interactive Ward 48 Waste Sorting Challenge & Judge Feature Map -->
+  <section class="quiz-band" id="sorting-quiz" aria-labelledby="quiz-heading">
+    <div class="quiz-inner">
+      <div class="quiz-head">
+        <div>
+          <span class="coverage-eyebrow">Interactive Challenge · Ward 48</span>
+          <h2 id="quiz-heading">Test your Ward 48 sorting instincts</h2>
+          <p>Try 5 real household items, including contaminated traps where guessing wrong ruins a whole dry bin. Every answer cites official SWM Rules, 2026 or Battery Rules, 2022.</p>
+        </div>
+        <button type="button" class="quiz-new-btn" id="quiz-restart">New 5-item round ↻</button>
+      </div>
+      <div class="quiz-shell" id="quiz-app" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="capabilities-band" id="capabilities-strip" aria-labelledby="cap-heading">
+    <div class="capabilities-inner">
+      <div class="cap-head">
+        <div>
+          <span class="coverage-eyebrow">Built for Bhopal · End-to-End Platform</span>
+          <h2 id="cap-heading">Everything live inside BinCursion</h2>
+        </div>
+        <p>Every tool below runs on verified Ward 48 rules, local SQLite storage, and real-time 3D/map renderers with full offline fallbacks.</p>
+      </div>
+      <div class="cap-grid">
+        <a class="cap-item" href="/bins" target="_self">
+          <span class="cap-num">01</span>
+          <h3>Interactive 3D Bin Studio</h3>
+          <p>Inspect all 4 household bins in 360° WebGL, scrub lid angles, and search all 169 rules by name or rule ID.</p>
+          <span class="cap-go">Open /bins →</span>
+        </a>
+        <a class="cap-item" href="/rankings" target="_self">
+          <span class="cap-num">02</span>
+          <h3>Swachh Survekshan Rankings</h3>
+          <p>Compare Bhopal against India’s top clean cities across 2023, 2024–25 and 2025–26 official MoHUA tiers.</p>
+          <span class="cap-go">Open /rankings →</span>
+        </a>
+        <a class="cap-item" href="/map" target="_self">
+          <span class="cap-num">03</span>
+          <h3>Live Satellite &amp; Terrain Map</h3>
+          <p>Fly across Bhopal wards on Esri Satellite &amp; OpenTopoMap tiles and resolve local colonies honestly.</p>
+          <span class="cap-go">Open /map →</span>
+        </a>
+        <a class="cap-item" href="/schemes" target="_self">
+          <span class="cap-num">04</span>
+          <h3>Schemes &amp; Steward Review Queue</h3>
+          <p>Flag missing items into SQLite and triage community reports inside the passcode-gated Steward Queue.</p>
+          <span class="cap-go">Open /schemes →</span>
+        </a>
+        <a class="cap-item" href="/articles" target="_self">
+          <span class="cap-num">05</span>
+          <h3>Field Guides &amp; 224-Case Audit</h3>
+          <p>Verify live 169/169 accuracy and 55/55 safe-Unknown behaviour backed by Gazette PDF citations.</p>
+          <span class="cap-go">Open /articles →</span>
+        </a>
+        <a class="cap-item" href="/component" target="_self">
+          <span class="cap-num">06</span>
+          <h3>Live Design System Explorer</h3>
+          <p>Browse BinCursion’s color tokens, typography scale, motion system and reusable civic UI components.</p>
+          <span class="cap-go">Open /component →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
   <script type="application/json" id="catalog-data">{{catalog_json}}</script>
   <script type="application/json" id="civic-data">{{civic_json}}</script>
+  <script type="application/json" id="quiz-data">{{quiz_json}}</script>
 </div>

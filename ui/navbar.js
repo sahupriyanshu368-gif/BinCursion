@@ -2,12 +2,24 @@ function setupBar(shell) {
   const find = selector => shell.querySelector(selector)
   const bar = find(".topbar")
   const menu = find(".menu")
-  if (!bar || !menu) return new AbortController()
+  const signal = new AbortController()
+  if (!bar || !menu) return signal
   const currentPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/"
   shell.querySelectorAll("#links a[href]").forEach(link => {
     const href = (link.getAttribute("href") || "/").replace(/\/+$/, "") || "/"
     if (href === currentPath) link.setAttribute("aria-current", "page")
     else link.removeAttribute("aria-current")
+    if (href.startsWith("/#")) {
+      link.addEventListener("click", event => {
+        const targetId = href.slice(2)
+        const target = shell.querySelector("#" + targetId)
+        if (target && currentPath === "/") {
+          event.preventDefault()
+          toggleMenu(false)
+          target.scrollIntoView({ behavior: "smooth", block: "start" })
+        }
+      }, { signal: signal?.signal })
+    }
   })
   const backTop = find(".back-top")
   if (backTop) {
@@ -48,7 +60,6 @@ function setupBar(shell) {
       else if (panel) panel.hidden = false
     }
   })
-  const signal = new AbortController()
   document.addEventListener("pointerdown", event => {
     if (!event.composedPath().includes(bar)) {
       close()

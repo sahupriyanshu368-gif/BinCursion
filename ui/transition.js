@@ -105,6 +105,7 @@ function setupTransitions(shell) {
     if (link.target && link.target !== "_self") return
     const href = link.getAttribute("href")
     if (!href || !href.startsWith("/") || href.startsWith("//")) return
+    if (href.startsWith("/#") && ((window.location.pathname || "/").replace(/\/+$/, "") || "/") === "/") return
     if (href === window.location.pathname + window.location.search) return
 
     event.preventDefault()

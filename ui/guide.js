@@ -20,10 +20,22 @@ function renderPage({ parentElement, data, setStateValue }) {
     "Unknown": "No bin highlighted. Verify before disposing."
   }
   const CLOUD_LINES = {
-    "Wet": { tag: "WET · GREEN BIN", copy: "Fruit peels, leftover sabzi, tea leaves & flowers." },
-    "Dry": { tag: "DRY · BLUE BIN", copy: "Clean paper, cardboard boxes, dry bottles & tins." },
-    "Sanitary": { tag: "SANITARY · RED BIN", copy: "Wrap used pads, diapers & bandages securely." },
-    "Special care": { tag: "SPECIAL CARE · BLACK BIN", copy: "Keep batteries, bulbs & expired medicines apart." }
+    "Wet": {
+      tag: "wet.ask()",
+      copy: "Aaj itna kachra daala! Banana peels & poha theek, par plastic wrap kyun daala?"
+    },
+    "Dry": {
+      tag: "dry.reply()",
+      copy: "Chill Wet! Clean pizza box, paper & dry bottles mere andar bhejo!"
+    },
+    "Sanitary": {
+      tag: "sanitary.note()",
+      copy: "Aur mujhe mat bhoolna! Pads & diapers wrap karke sirf Red bin mein."
+    },
+    "Special care": {
+      tag: "special.warn()",
+      copy: "Batteries, CFL bulbs & expired meds? Dono se door, seedha Black bin!"
+    }
   }
   const QUICK_STICKERS = [
     {
@@ -97,6 +109,7 @@ function renderPage({ parentElement, data, setStateValue }) {
 
   function clear() {
     clearTimeout(state.timer)
+    clearTimeout(state.loadingTimer)
     state.seq++
     results.replaceChildren()
     setActiveBin("")
@@ -104,6 +117,12 @@ function renderPage({ parentElement, data, setStateValue }) {
 
   function send(extra = {}) {
     clear()
+    const expectedSeq = state.seq
+    state.loadingTimer = setTimeout(() => {
+      if (state.seq !== expectedSeq || results.childElementCount) return
+      const loader = make("div", undefined, "stage-panel search-loading")
+      loader.innerHTML = '<span class="loader-dot" aria-hidden="true"></span><span>Checking Ward 48 verified rules...</span>'
+    }, 140)
     setStateValue("event", { seq: state.seq, ward: state.ward, query: state.query, ...extra })
   }
 
@@ -242,6 +261,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     const reduceMotion = typeof bcReducedMotion === "function" && bcReducedMotion()
     const angles = [-.33, -.2, .22, .34]
     const swayOffsets = [0, 0, 0, 0]
+    const hopOffsets = [0, 0, 0, 0]
     const reveal = reduceMotion ? [1, 1, 1, 1] : [0, 0, 0, 0]
     const opened = new Set()
     state.opened = opened
@@ -251,13 +271,34 @@ function renderPage({ parentElement, data, setStateValue }) {
     let autoStepTimer = 0
     let typeTimer = 0
     let tourStep = 0
-    let stageHovered = false
-    const tourOrder = [0, 2, 1, 3]
+    let dragging = false
+    const tourOrder = [0, 1, 2, 3]
 
     const cloud = find("#bin-cloud")
     const cloudTag = cloud?.querySelector(".bin-cloud-tag")
     const cloudText = cloud?.querySelector(".bin-cloud-text")
     const vanIntro = find("#hero-van-intro")
+
+    // Individual per-bin circular percentage buffer while WebGL initializes (no static-image flash!)
+    const pctNodes = binTiles.map(t => t.querySelector(".bin-pct"))
+    const ringNodes = binTiles.map(t => t.querySelector(".ring-fg"))
+    const pctVals = [8, 4, 2, 0]
+    const loaderInterval = setInterval(() => {
+      if (signal?.aborted) { clearInterval(loaderInterval); return }
+      const shelf = find(".bin-shelf")
+      if (!shelf || shelf.classList.contains("webgl-ready") || shelf.classList.contains("model-unavailable")) {
+        pctNodes.forEach(n => { if (n) n.textContent = "100%" })
+        ringNodes.forEach(r => { if (r) r.style.strokeDashoffset = "0" })
+        clearInterval(loaderInterval)
+        return
+      }
+      pctVals.forEach((v, idx) => {
+        const cap = 92 - idx * 2
+        if (v < cap) pctVals[idx] = Math.min(cap, v + 5 + idx)
+        if (pctNodes[idx]) pctNodes[idx].textContent = pctVals[idx] + "%"
+        if (ringNodes[idx]) ringNodes[idx].style.strokeDashoffset = String(88 * (1 - pctVals[idx] / 100))
+      })
+    }, 85)
 
     function clearCloud() {
       clearTimeout(typeTimer)
@@ -269,7 +310,8 @@ function renderPage({ parentElement, data, setStateValue }) {
       clearTimeout(autoStepTimer)
       clearCloud()
       if (autoIndex !== -1) {
-        swayOffsets[autoIndex] = 0
+        swayOffsets.fill(0)
+        hopOffsets.fill(0)
         autoIndex = -1
         state.drawBins?.()
       }
@@ -279,12 +321,12 @@ function renderPage({ parentElement, data, setStateValue }) {
       if (!cloudText || signal?.aborted) return
       cloudText.textContent = text.slice(0, idx)
       if (idx < text.length) {
-        typeTimer = setTimeout(() => typeCloudCopy(text, idx + 1), 28)
+        typeTimer = setTimeout(() => typeCloudCopy(text, idx + 1), 24)
       }
     }
 
     function runAutoStep() {
-      if (signal?.aborted || reduceMotion || stageHovered || state.userTouched || stage.dataset.active || opened.size) {
+      if (signal?.aborted || reduceMotion || dragging || state.userTouched || stage.dataset.active || opened.size) {
         stopAutoTour()
         return
       }
@@ -296,7 +338,14 @@ function renderPage({ parentElement, data, setStateValue }) {
         if (i === nextIdx) t.dataset.auto = "true"
         else delete t.dataset.auto
       })
-      swayOffsets[nextIdx] = nextIdx < 2 ? 0.28 : -0.28
+
+      // Expressive 3D left -> right conversation turn + hop, while neighbor bins turn toward speaker!
+      swayOffsets.fill(0)
+      hopOffsets.fill(0)
+      swayOffsets[nextIdx] = -0.82
+      hopOffsets[nextIdx] = 0.16
+      if (nextIdx + 1 < 4) swayOffsets[nextIdx + 1] = -0.28
+      if (nextIdx - 1 >= 0) swayOffsets[nextIdx - 1] = 0.28
       state.drawBins?.()
 
       const info = CLOUD_LINES[name]
@@ -307,35 +356,46 @@ function renderPage({ parentElement, data, setStateValue }) {
         if (cloudText) cloudText.textContent = ""
         cloud.dataset.visible = "true"
         clearTimeout(typeTimer)
-        typeTimer = setTimeout(() => typeCloudCopy(info.copy, 1), 160)
+        typeTimer = setTimeout(() => typeCloudCopy(info.copy, 1), 120)
       }
 
-      // Gently return sway halfway through hold, then close and move to next bin
+      // Swing cleanly to the right 3D angle mid-sentence, then settle and hand off to the next bin
       autoStepTimer = setTimeout(() => {
         if (autoIndex !== nextIdx) return
-        swayOffsets[nextIdx] = 0
+        swayOffsets[nextIdx] = 0.74
+        hopOffsets[nextIdx] = 0.04
         state.drawBins?.()
         autoStepTimer = setTimeout(() => {
-          clearCloud()
-          autoIndex = -1
+          if (autoIndex !== nextIdx) return
+          swayOffsets[nextIdx] = -0.18
+          hopOffsets[nextIdx] = 0
           state.drawBins?.()
-          autoStepTimer = setTimeout(runAutoStep, 780)
-        }, 1650)
-      }, 1550)
+          autoStepTimer = setTimeout(() => {
+            swayOffsets.fill(0)
+            clearCloud()
+            autoIndex = -1
+            state.drawBins?.()
+            autoStepTimer = setTimeout(runAutoStep, 520)
+          }, 1350)
+        }, 1250)
+      }, 1150)
     }
 
-    function scheduleAutoTour(delay = 850) {
+    function scheduleAutoTour(delay = 450) {
       if (reduceMotion || signal?.aborted) return
       clearTimeout(autoStepTimer)
       autoStepTimer = setTimeout(runAutoStep, delay)
     }
 
-    let introTl = null
+    let introRaf = 0
+    let introAnims = []
+    let introDone = false
     function finishIntro() {
-      if (introTl) {
-        introTl.kill()
-        introTl = null
-      }
+      if (introDone) return
+      introDone = true
+      cancelAnimationFrame(introRaf)
+      introAnims.forEach(a => { try { a.cancel() } catch {} })
+      introAnims = []
       for (let i = 0; i < 4; i++) {
         reveal[i] = 1
         const label = binTiles[i].querySelector("span")
@@ -352,20 +412,11 @@ function renderPage({ parentElement, data, setStateValue }) {
     state.scheduleAutoTour = scheduleAutoTour
     state.finishIntro = finishIntro
 
-    stage?.addEventListener("pointerenter", () => {
-      stageHovered = true
-      stopAutoTour()
-    }, { signal })
-    stage?.addEventListener("pointerleave", () => {
-      stageHovered = false
-      if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(1100)
-    }, { signal })
-
-    modelScene(find(".bin-shelf canvas"), 8.8, 4.2, ({scene, tools, draw}) => {
+    modelScene(find(".bin-shelf canvas"), 8.8, 3.85, ({scene, tools, draw}) => {
       state.drawBins = draw
       const bins = binTiles.map((tile, i) => {
         const bin = buildBin(tools, scene, tile.dataset.bin)
-        bin.root.position.set((i - 1.5)*2.2, -1.65, 0)
+        bin.root.position.set((i - 1.5)*2.2, -1.58, 0)
         bin.lid.rotation.x = 0
         if (!reduceMotion) {
           bin.root.scale.setScalar(0.01)
@@ -379,105 +430,129 @@ function renderPage({ parentElement, data, setStateValue }) {
           const chosen = stage.dataset.active === name
           const manuallyOpen = !stage.dataset.active && opened.has(name)
           const autoOpen = !stage.dataset.active && !opened.size && autoIndex === i
-          const targetLid = chosen ? -1.02 : manuallyOpen ? -0.92 : autoOpen ? -0.76 : 0
+          const targetLid = chosen ? -1.02 : manuallyOpen ? -0.92 : autoOpen ? -0.88 : 0
           const targetYaw = angles[i] + swayOffsets[i]
           const s = Math.max(0.01, reveal[i])
           root.scale.setScalar(s)
-          root.position.y = -1.65 + (1 - Math.min(1, reveal[i])) * 0.65
+          const targetY = -1.58 + (1 - Math.min(1, reveal[i])) * 0.72 + hopOffsets[i]
+          moving = approach(root.position, "y", targetY, blend) || moving
           moving = approach(body.rotation, "y", targetYaw, blend) || moving
           moving = approach(lid.rotation, "x", targetLid, blend) || moving
         })
         return moving
       }
     }).then(draw => {
+      clearInterval(loaderInterval)
       if (!draw) {
         finishIntro()
         if (!stage.dataset.active) stageNote.textContent = "Select a bin to see what goes inside."
         return
       }
-      if (reduceMotion || typeof loadGsapRuntime !== "function") {
+      if (reduceMotion) {
         finishIntro()
         return
       }
-      // Hide floating handwritten labels slightly until the van drops each bin
       binTiles.forEach(t => {
         const lbl = t.querySelector("span")
         if (lbl) lbl.style.opacity = "0"
       })
-      loadGsapRuntime().then(({ gsap }) => {
-        if (!gsap || signal?.aborted || state.userTouched || stage.dataset.active) {
+
+      // Bulletproof native Web Animations + rAF Van Drop-Off (zero CDN dependency!)
+      const runVanDropoff = () => {
+        if (signal?.aborted || introDone || state.userTouched || stage.dataset.active) {
           finishIntro()
+          if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(350)
           return
         }
-        if (vanIntro) vanIntro.style.display = "flex"
-        const proxies = reveal.map(v => ({ v }))
-        introTl = gsap.timeline({
-          delay: 0.34,
-          onComplete: () => {
-            finishIntro()
-            if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(650)
-          }
-        })
+        const totalMs = 2150
         if (vanIntro) {
-          const wheels = vanIntro.querySelectorAll(".hero-van-wheel")
-          const vanSvg = vanIntro.querySelector("svg")
-          introTl.fromTo(
-            vanIntro,
-            { xPercent: 108, opacity: 0 },
-            { xPercent: 86, opacity: 1, duration: 0.24, ease: "power2.out" },
-            0
+          vanIntro.style.display = "flex"
+          vanIntro.style.opacity = "1"
+          const drive = vanIntro.animate(
+            [
+              { transform: "translateX(106%)", opacity: 0 },
+              { transform: "translateX(84%)", opacity: 1, offset: 0.1 },
+              { transform: "translateX(-92%)", opacity: 1, offset: 0.88 },
+              { transform: "translateX(-118%)", opacity: 0 }
+            ],
+            { duration: totalMs, easing: "cubic-bezier(0.32, 0.04, 0.68, 0.96)", fill: "forwards" }
           )
-          introTl.to(
-            vanIntro,
-            { xPercent: -118, duration: 1.85, ease: "power1.inOut" },
-            0.16
-          )
-          if (wheels.length) {
-            introTl.fromTo(
-              wheels,
-              { rotation: 0, transformOrigin: "50% 50%" },
-              { rotation: -720, duration: 1.88, ease: "none" },
-              0.14
-            )
+          introAnims.push(drive)
+          vanIntro.querySelectorAll(".hero-van-wheel").forEach(wheel => {
+            introAnims.push(wheel.animate(
+              [{ transform: "rotate(0deg)" }, { transform: "rotate(-780deg)" }],
+              { duration: totalMs, easing: "linear", fill: "forwards" }
+            ))
+          })
+          const svgEl = vanIntro.querySelector("svg")
+          if (svgEl) {
+            introAnims.push(svgEl.animate(
+              [{ transform: "translateY(0px)" }, { transform: "translateY(-4px)" }, { transform: "translateY(0px)" }],
+              { duration: 240, iterations: 9, easing: "ease-in-out" }
+            ))
           }
-          if (vanSvg) {
-            introTl.to(
-              vanSvg,
-              { y: -3, duration: 0.14, repeat: 11, yoyo: true, ease: "sine.inOut" },
-              0.16
-            )
-          }
-          introTl.to(vanIntro, { opacity: 0, duration: 0.26, ease: "power2.in" }, 1.76)
         }
-        // Drop bins sequentially from right to left as the van passes: 3 -> 2 -> 1 -> 0
-        const dropTimes = [1.54, 1.18, 0.82, 0.46]
-        ;[3, 2, 1, 0].forEach(idx => {
-          const at = dropTimes[idx]
-          const lbl = binTiles[idx].querySelector("span")
-          introTl.to(proxies[idx], {
-            v: 1,
-            duration: 0.48,
-            ease: "back.out(1.45)",
-            onUpdate: () => {
-              reveal[idx] = proxies[idx].v
-              state.drawBins?.()
-            }
-          }, at)
-          if (lbl) {
-            introTl.to(lbl, { opacity: 1, duration: 0.32, ease: "power2.out" }, at + 0.08)
+        // Drop bins sequentially from right to left behind the van: 3 -> 2 -> 1 -> 0
+        const dropStartMs = [1540, 1180, 820, 460]
+        const dropDurMs = 460
+        const t0 = performance.now()
+        const easeOutBack = t => {
+          const c1 = 1.70158, c3 = c1 + 1
+          return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2)
+        }
+        function step(now) {
+          if (signal?.aborted || introDone) return
+          const elapsed = now - t0
+          for (let idx = 0; idx < 4; idx++) {
+            const p = Math.max(0, Math.min(1, (elapsed - dropStartMs[idx]) / dropDurMs))
+            reveal[idx] = p > 0 ? Math.max(0.01, easeOutBack(p)) : 0
+            const lbl = binTiles[idx].querySelector("span")
+            if (lbl) lbl.style.opacity = String(Math.min(1, p * 1.4))
           }
+          state.drawBins?.()
+          if (elapsed < totalMs + 180) {
+            introRaf = requestAnimationFrame(step)
+          } else {
+            finishIntro()
+            if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(320)
+          }
+        }
+        introRaf = requestAnimationFrame(step)
+      }
+
+      // Wait until the 5-strip transition curtain finishes ("idle") so the van drive-by is 100% visible!
+      const curtain = page.closest(".shell")?.querySelector(".bc-transition")
+      if (curtain && curtain.dataset.phase !== "idle") {
+        let launched = false
+        const goOnce = () => {
+          if (launched) return
+          launched = true
+          obs.disconnect()
+          clearTimeout(fallbackTimer)
+          setTimeout(runVanDropoff, 120)
+        }
+        const obs = new MutationObserver(() => {
+          if (curtain.dataset.phase === "idle") goOnce()
         })
-      })
+        obs.observe(curtain, { attributes: true, attributeFilter: ["data-phase"] })
+        const fallbackTimer = setTimeout(goOnce, 1250)
+        signal?.addEventListener("abort", () => { obs.disconnect(); clearTimeout(fallbackTimer) }, { once: true })
+      } else {
+        setTimeout(runVanDropoff, 160)
+      }
     })
 
     binTiles.forEach((tile, i) => {
       const name = tile.dataset.bin
       turnModel(tile, delta => {
+        dragging = true
         finishIntro()
         stopAutoTour()
         state.userTouched = true
         angles[i] += delta
         state.drawBins?.()
+        clearTimeout(state.dragEndTimer)
+        state.dragEndTimer = setTimeout(() => { dragging = false }, 350)
       }, () => {
         finishIntro()
         stopAutoTour()
@@ -504,15 +579,16 @@ function renderPage({ parentElement, data, setStateValue }) {
           } else {
             stageNote.textContent = DEFAULT_NOTE
             state.userTouched = false
-            scheduleAutoTour(1600)
+            scheduleAutoTour(1100)
           }
         }
       })
     })
 
     signal?.addEventListener("abort", () => {
+      clearInterval(loaderInterval)
       stopAutoTour()
-      introTl?.kill()
+      finishIntro()
     }, { once: true })
 
     const ward48Btn = find("#ward-48")
@@ -564,9 +640,100 @@ function renderPage({ parentElement, data, setStateValue }) {
       button.onclick = () => { search(item.name); input.focus() }
       quick.append(button)
     }
+
+    // Wire Interactive Ward 48 5-Question Sorting Quiz
+    const quizRaw = find("#quiz-data")
+    const quizApp = find("#quiz-app")
+    const quizRestart = find("#quiz-restart")
+    if (quizRaw && quizApp) {
+      let bank = []
+      try { bank = JSON.parse(quizRaw.textContent) } catch { bank = [] }
+      let round = [], qIdx = 0, score = 0, safetyOk = 0, safetyTotal = 0, answered = false
+
+      function pickRound() {
+        const traps = bank.filter(q => q.is_safety_trap).sort(() => Math.random() - 0.5)
+        const regular = bank.filter(q => !q.is_safety_trap).sort(() => Math.random() - 0.5)
+        round = [...traps.slice(0, 2), ...regular.slice(0, 3)].sort(() => Math.random() - 0.5)
+        qIdx = 0; score = 0; safetyOk = 0; safetyTotal = round.filter(q => q.is_safety_trap).length; answered = false
+        renderQuiz()
+      }
+
+      function renderQuiz() {
+        if (!round.length) return
+        if (qIdx >= round.length) {
+          const pct = Math.round((100 * score) / round.length)
+          const tier = pct >= 80 && safetyOk === safetyTotal ? "Ward 48 Ready" : pct >= 60 ? "Almost There" : "Keep Practicing"
+          quizApp.innerHTML =
+            `<div class="quiz-summary">` +
+              `<span class="quiz-tier-badge">${tier}</span>` +
+              `<h3>You sorted ${score} of ${round.length} items right (${pct}%)</h3>` +
+              `<p>Safety &amp; contamination traps caught: <strong>${safetyOk} / ${safetyTotal}</strong>. When an item is oil-soaked or unverified, choosing <em>Not sure / Verify</em> keeps Ward 48 dry recyclables uncontaminated.</p>` +
+              `<button type="button" class="primary" id="quiz-again">Play another 5-item round →</button>` +
+            `</div>`
+          const again = quizApp.querySelector("#quiz-again")
+          if (again) again.onclick = pickRound
+          if (typeof bcAnimateSwap === "function") bcAnimateSwap(quizApp.firstElementChild, { y: 12, duration: 0.4 })
+          return
+        }
+        const q = round[qIdx]
+        answered = false
+        const pct = Math.round((100 * qIdx) / round.length)
+        quizApp.innerHTML =
+          `<div class="quiz-card">` +
+            `<div class="quiz-top">` +
+              `<span class="quiz-step">Question ${qIdx + 1} of ${round.length}</span>` +
+              `<div class="quiz-bar"><i style="width:${pct}%"></i></div>` +
+              `<span class="quiz-score">Score: ${score}/${qIdx}</span>` +
+            `</div>` +
+            `<div class="quiz-prompt-row">` +
+              `<h3>${q.prompt}</h3>` +
+              `<span class="quiz-hindi">${q.hindi_hint}</span>` +
+            `</div>` +
+            `<p class="quiz-context">${q.context}</p>` +
+            `<div class="quiz-choices">` +
+              `<button type="button" class="q-choice" data-pick="Wet">Wet (Green)</button>` +
+              `<button type="button" class="q-choice" data-pick="Dry">Dry (Blue)</button>` +
+              `<button type="button" class="q-choice" data-pick="Sanitary">Sanitary (Red)</button>` +
+              `<button type="button" class="q-choice" data-pick="Special care">Special care (Black)</button>` +
+              `<button type="button" class="q-choice" data-pick="Unknown">Not sure / Verify</button>` +
+            `</div>` +
+            `<div class="quiz-feedback" hidden></div>` +
+          `</div>`
+        const fb = quizApp.querySelector(".quiz-feedback")
+        quizApp.querySelectorAll(".q-choice").forEach(btn => {
+          btn.onclick = () => {
+            if (answered) return
+            answered = true
+            const pick = btn.dataset.pick
+            const ok = pick === q.expected
+            if (ok) score++
+            if (q.is_safety_trap && ok) safetyOk++
+            quizApp.querySelectorAll(".q-choice").forEach(b => {
+              b.disabled = true
+              if (b.dataset.pick === q.expected) b.dataset.state = "correct"
+              else if (b === btn && !ok) b.dataset.state = "wrong"
+            })
+            if (fb) {
+              fb.hidden = false
+              fb.dataset.ok = ok ? "true" : "false"
+              fb.innerHTML =
+                `<strong>${ok ? "Spot on!" : `Actually: ${q.expected === "Unknown" ? "Unknown (Verify first)" : q.expected}`}</strong>` +
+                `<p>${q.explanation}</p>` +
+                `<div class="quiz-fb-foot"><span class="quiz-basis">${q.legal_basis}</span>` +
+                `<button type="button" class="primary quiz-next">${qIdx + 1 < round.length ? "Next item →" : "See my score →"}</button></div>`
+              fb.querySelector(".quiz-next").onclick = () => { qIdx++; renderQuiz() }
+              if (typeof bcAnimateSwap === "function") bcAnimateSwap(fb, { y: 8, duration: 0.32 })
+            }
+          }
+        })
+      }
+      if (quizRestart) quizRestart.onclick = pickRound
+      pickRound()
+    }
   }
 
   if (data?.seq !== state.seq || data.coverage !== "confirmed") return
+  clearTimeout(state.loadingTimer)
   results.replaceChildren()
   if (data.category) {
     const g = data.guidance || {}

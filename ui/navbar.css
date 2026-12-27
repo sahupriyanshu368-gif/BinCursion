@@ -10,7 +10,7 @@ button,a{touch-action:manipulation}
 button{border:0;background:none;cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:3px solid #be493a;outline-offset:4px}
-.topbar{position:sticky;top:0;z-index:20;background:#fcfaf5;border-bottom:1px solid #46251a12;transition:background-color var(--dur-base,280ms) var(--ease-out,ease-out),box-shadow var(--dur-base,280ms) var(--ease-out,ease-out),border-color var(--dur-base,280ms) var(--ease-out,ease-out)}
+.topbar{position:sticky;top:0;z-index:1200;background:#fcfaf5;border-bottom:1px solid #46251a12;transition:background-color var(--dur-base,280ms) var(--ease-out,ease-out),box-shadow var(--dur-base,280ms) var(--ease-out,ease-out),border-color var(--dur-base,280ms) var(--ease-out,ease-out)}
 .topbar.scrolled{background:#fcfaf5e6;backdrop-filter:blur(18px);box-shadow:0 8px 24px #4b25150d}
 .bar,.brand,#links,#links button,.dev>button{display:flex;align-items:center}
 .bar{width:min(90%,1580px);margin:auto;height:80px;justify-content:space-between}

@@ -41,8 +41,60 @@
   opacity: .88;
   pointer-events: none;
 }
-.van-still { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.van-stage.webgl-ready .van-still { display: none; }
+.van-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+.van-stage.model-unavailable .van-still {
+  opacity: 1;
+  visibility: visible;
+}
+.van-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+.van-loader svg {
+  width: 48px;
+  height: 48px;
+  animation: vanSpin 1.1s linear infinite;
+}
+.van-loader .ring-bg {
+  fill: none;
+  stroke: rgba(34, 27, 24, 0.12);
+  stroke-width: 3;
+}
+.van-loader .ring-fg {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 54 36;
+}
+.van-pct {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+@keyframes vanSpin {
+  to { transform: rotate(360deg); }
+}
+.van-stage.webgl-ready .van-loader,
+.van-stage.model-unavailable .van-loader {
+  display: none;
+}
 .van-stage canvas {
   position: relative;
   display: block;

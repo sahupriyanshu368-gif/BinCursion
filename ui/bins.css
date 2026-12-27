@@ -5,7 +5,6 @@
   border-radius: var(--radius-pill) !important;
 }
 
-.bins-page ~ .dev { position: static; width: var(--container); margin: 0 auto 24px; }
 
 .bins-page {
   --wet: #15803d;

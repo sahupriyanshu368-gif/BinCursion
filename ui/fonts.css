@@ -6,4 +6,6 @@
 }
 header[data-testid="stHeader"] {display:none}
 .stMainBlockContainer {padding:0;max-width:none}
+.stMainBlockContainer > div {gap:0}
+[data-testid="stAppViewContainer"] {background:#fcfaf5}
 .stMain {scrollbar-gutter:auto}

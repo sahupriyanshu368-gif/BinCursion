@@ -1,0 +1,68 @@
+.nf-page {
+  min-height: calc(100svh - 160px);
+  display: grid;
+  place-items: center;
+  padding: clamp(32px, 6vh, 72px) var(--gutter, 24px);
+  background: var(--bg);
+}
+.nf-card {
+  width: min(620px, 100%);
+  padding: clamp(28px, 4vw, 44px);
+  border-radius: 28px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+  text-align: center;
+}
+.nf-code {
+  display: inline-block;
+  margin-bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+}
+.nf-card h1 {
+  margin: 0;
+  font: 800 clamp(26px, 3.2vw, 38px)/1.12 var(--font-hero);
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.nf-card p {
+  margin: 14px auto 24px;
+  max-width: 46ch;
+  color: var(--muted);
+  font-size: 16px;
+}
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.nf-primary,
+.nf-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 14.5px;
+  text-decoration: none;
+}
+.nf-primary {
+  background: var(--red);
+  color: #ffffff;
+}
+.nf-primary:hover { background: var(--red-deep); }
+.nf-ghost {
+  background: var(--surface-tint);
+  color: var(--ink);
+  border: 1px solid var(--border-subtle);
+}
+.nf-ghost:hover { border-color: var(--red); color: var(--red); }

@@ -4,7 +4,6 @@
   font: 16px/1.55 var(--font-ui);
 }
 
-.schemes-page ~ .dev { position: static; width: var(--container); margin: 0 auto 24px; }
 
 .sc-inner { width: var(--container); margin: 0 auto; }
 

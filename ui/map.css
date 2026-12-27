@@ -4,7 +4,6 @@
   font: 16px/1.55 var(--font-ui);
 }
 
-.map-page ~ .dev { position: static; width: var(--container); margin: 0 auto 24px; }
 
 .mp-inner {
   width: var(--container);
