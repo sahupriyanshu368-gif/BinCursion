@@ -22,9 +22,10 @@ function setupTransitions(shell) {
     navTimer = setTimeout(settleIdle, holdMs + 1050)
 
     const finishWithCss = () => {
+      if (overlay.dataset.phase !== "splash") return
       overlay.dataset.engine = "css"
       setTimeout(() => {
-        if (overlay.dataset.phase === "idle") return
+        if (overlay.dataset.phase !== "splash") return
         overlay.dataset.phase = "enter"
         clearTimeout(navTimer)
         navTimer = setTimeout(settleIdle, 780)
@@ -32,7 +33,7 @@ function setupTransitions(shell) {
     }
 
     const playGsap = gsap => {
-      if (!gsap || overlay.dataset.phase === "idle") {
+      if (!gsap || overlay.dataset.phase !== "splash") {
         if (!gsap) finishWithCss()
         return
       }
@@ -65,7 +66,7 @@ function setupTransitions(shell) {
     }
 
     if (typeof loadGsapRuntime === "function") {
-      loadGsapRuntime().then(({ gsap }) => playGsap(gsap))
+      loadGsapRuntime().then(({ gsap }) => playGsap(gsap)).catch(finishWithCss)
     } else {
       finishWithCss()
     }
@@ -79,7 +80,13 @@ function setupTransitions(shell) {
     sessionStorage.removeItem("bc.route_wipe")
   } catch { /* private mode fallback */ }
 
-  if (!splashed) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) settleIdle()
+  }, {signal:shell.listeners.signal})
+  if (reduced.matches) {
+    settleIdle()
+  } else if (!splashed) {
     try { sessionStorage.setItem("bc.splashed", "1") } catch {}
     overlay.dataset.phase = "splash"
     runReveal(320)
@@ -92,7 +99,7 @@ function setupTransitions(shell) {
 
   shell.addEventListener("click", event => {
     const link = event.target?.closest?.("a[href]")
-    if (!link) return
+    if (!link || reduced.matches || event.button !== 0 || link.hasAttribute("download")) return
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     if (link.target && link.target !== "_self") return
     const href = link.getAttribute("href")
@@ -101,8 +108,10 @@ function setupTransitions(shell) {
     if (href === window.location.pathname + window.location.search) return
 
     event.preventDefault()
+    if (overlay.dataset.phase === "leave") return
+    clearTimeout(navTimer)
     try { sessionStorage.setItem("bc.route_wipe", "1") } catch {}
-    const go = () => window.location.assign(href)
+    const go = () => { clearTimeout(navTimer); window.location.assign(href) }
     const gsap = window.__bcMotionCache?.gsap
     if (gsap) {
       overlay.dataset.engine = "gsap"
@@ -110,6 +119,7 @@ function setupTransitions(shell) {
       activeTl?.kill()
       gsap.set(tiles, { clipPath: "inset(0% 100% 0% 0%)" })
       gsap.set(marks, { opacity: 0, y: 12, scale: 0.96 })
+      navTimer = setTimeout(go, 1050)
       activeTl = gsap.timeline({ onComplete: go })
       activeTl
         .to(tiles, {
@@ -129,7 +139,7 @@ function setupTransitions(shell) {
       overlay.dataset.engine = "css"
       overlay.dataset.phase = "leave"
       clearTimeout(navTimer)
-      navTimer = setTimeout(go, 560)
+      navTimer = setTimeout(go, 750)
     }
   })
 }

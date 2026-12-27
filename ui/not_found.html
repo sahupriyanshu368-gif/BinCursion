@@ -1,12 +1,36 @@
-<div class="nf-page">
-  <section class="nf-card" aria-labelledby="nf-title">
-    <span class="nf-code">404</span>
-    <h1 id="nf-title" data-i18n="missing.title">Page not found</h1>
-    <p data-i18n="missing.copy">Check the address or choose a page below.</p>
-    <div class="nf-actions">
-      <a class="nf-primary" href="/" target="_self" data-i18n="nav.home">Home</a>
-      <a class="nf-ghost" href="/bins" target="_self" data-i18n="nav.bins">Bins</a>
-      <a class="nf-ghost" href="/map" target="_self" data-i18n="nav.map_short">Map</a>
-    </div>
-  </section>
-</div>
+<main class="nf-page" data-scene="waiting" aria-labelledby="nf-title">
+  <div class="nf-sky" aria-hidden="true">
+    <i></i><i></i><i></i>
+    <svg viewBox="0 0 1440 210" preserveAspectRatio="none">
+      <path fill="#f8b558" d="M0 43Q240 72 468 166T1090 100Q1290 0 1440 26V210H0Z"/>
+      <path fill="#ffc963" d="M0 90Q260 35 600 165Q985 15 1440 118V210H0Z"/>
+      <path fill="#257555" d="M0 110Q150 95 460 180T1060 154Q1270 75 1440 92V210H0Z"/>
+      <path fill="#144e3b" d="M0 152Q310 210 610 191T1440 146V210H0Z"/>
+    </svg>
+  </div>
+  <div class="nf-road" aria-hidden="true"></div>
+  <div class="nf-message">
+    <h1 id="nf-title"><span class="nf-code" role="img" aria-label="404">
+        <span aria-hidden="true">404</span><canvas aria-hidden="true"></canvas>
+      </span>
+      <span class="nf-label" data-i18n="missing.title">Page not found</span>
+    </h1>
+  </div>
+  <div class="nf-cast" aria-hidden="true">
+    <img src="/app/static/bins/green.webp" alt="">
+    <img src="/app/static/bins/blue.webp" alt="">
+    <img src="/app/static/bins/red.webp" alt="">
+    <img src="/app/static/bins/black.webp" alt="">
+    <canvas></canvas>
+  </div>
+  <div class="nf-drive" aria-hidden="true">
+    <img src="/app/static/bhopal-van-left.webp" alt="">
+    <canvas></canvas>
+  </div>
+  <div class="nf-actions">
+    <a href="/" target="_self" data-i18n="nav.home">Home</a>
+    <a href="/schemes" target="_self" data-i18n="nav.schemes">Schemes and reports</a>
+    <a href="/map" target="_self" data-i18n="nav.map_short">Map</a>
+  </div>
+  <button class="nf-skip" type="button"></button>
+</main>

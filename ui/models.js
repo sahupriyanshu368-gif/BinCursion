@@ -270,8 +270,11 @@ async function modelScene(canvas, width, height, build) {
       observer.disconnect()
       scene.traverse(mesh => {
         mesh.geometry?.dispose()
-        mesh.material?.map?.dispose()
-        mesh.material?.dispose()
+        const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
+        for (const material of materials) {
+          material?.map?.dispose()
+          material?.dispose()
+        }
       })
       renderer.dispose()
     }, {once:true})

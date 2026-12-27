@@ -23,7 +23,8 @@ with sync_playwright() as pw:
         expect(board).to_have_css("transform", "none")
         if mobile:
             expect(l("#mp-leaflet")).to_contain_text("offline")
-        elif l("#mp-leaflet.leaflet-container").count():
+        else:
+            expect(l(".mp-halo[data-area='48'] span")).to_be_visible(timeout=12000)
             l('[data-layer="street"]').click()
             expect(l('[data-layer="street"]')).to_have_attribute("aria-pressed", "true")
         l('[data-loc="Shahpura"]').click()
@@ -42,13 +43,19 @@ with sync_playwright() as pw:
         l(".mp-cand-list button").last.click()
         expect(l("#mp-advice h2")).to_contain_text("दानिश")
         expect(l('#mp-advice a[href="/guide"]')).to_be_visible()
+        if not mobile:
+            expect(l(".mp-halo")).to_have_attribute("data-area", "82")
         search.fill("अरेरा कॉलोनी")
         search.press("Enter")
         expect(l('#mp-resolve-out a[href="/"]')).to_be_visible()
+        if not mobile:
+            expect(l(".mp-halo")).to_have_count(1)
+            expect(l(".mp-halo")).to_have_attribute("data-area", "48")
         search.fill("Indore")
         search.press("Enter")
         expect(l('#mp-resolve-out a[href="/guide"]')).to_be_visible()
         expect(l('#mp-resolve-out a[target="_blank"]')).to_be_visible()
+        expect(l(".mp-halo")).to_have_count(0)
         assert l(".stMain").evaluate("el=>el.scrollWidth <= el.clientWidth + 1")
         page.close()
     browser.close()

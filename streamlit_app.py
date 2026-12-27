@@ -3,8 +3,11 @@ from functools import cache
 import json
 import os
 from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit
 
 import streamlit as st
+from starlette.middleware import Middleware
+from starlette.responses import RedirectResponse
 
 from bincursion.analytics import item_subgroup, render_radar_svg, ward48_coverage_analytics
 from bincursion.catalog import catalog_for
@@ -29,7 +32,6 @@ from bincursion.sorter import PREP_HI, PRESET_BASKETS, sort_basket
 from ui.components import catalog_view
 
 UI = Path(__file__).parent / "ui"
-st.set_page_config(page_title="BinCursion · Bhopal", page_icon=UI / "mark.svg", layout="wide")
 DEV = os.getenv("BINCURSION_DEV") == "1" and st.get_option("server.address") in {
     "localhost", "127.0.0.1", "::1"
 }
@@ -180,9 +182,6 @@ def hero_stats_html():
     )
 
 
-st.html("<style>" + asset("fonts.css") + "</style>")
-
-
 def transition_html(mark):
     tile = (
         '<div class="bc-tile"><div class="bc-tile-mark">'
@@ -195,9 +194,9 @@ def transition_html(mark):
 
 def _screen_signature(name):
     files = ["mark.svg", "navbar.html", "ward.html", "footer.html", "preview.html", "tokens.css", "navbar.css", "transition.css", "toast.css", "footer.css", "motion.js", "transition.js", "toast.js", "navbar.js", name + ".html", name + ".css", name + ".js"]
-    if name in {"guide", "bins", "journey"}:
+    if name in {"guide", "bins", "journey", "not_found"}:
         files.append("models.js")
-    if name == "journey":
+    if name in {"journey", "not_found"}:
         files.append("vehicle.js")
     if name == "guide":
         files.extend(["lakeside.svg", "vehicle.css", "showcase.css", "sections.css", "vehicle.js", "showcase.js", "sections.js"])
@@ -225,11 +224,10 @@ def _build_screen(name, _sig):
     footer += f'<script type="application/json" id="sorting-examples">{example_json}</script>'
     css_files = ["tokens.css", "navbar.css", "transition.css", "toast.css", name + ".css"]
     js_files = ["motion.js", "transition.js", "toast.js", "navbar.js"]
+    js_files.append(name + ".js")
     if name == "not_found":
-        js_files.append("not_found.js")
-    else:
-        js_files.append(name + ".js")
-    if name in {"guide", "bins", "journey"}:
+        js_files.append("vehicle.js")
+    if name in {"guide", "bins", "journey", "not_found"}:
         js_files.append("models.js")
     context = asset("ward.html")
     if name == "guide":
@@ -488,19 +486,70 @@ def not_found_page():
     screen("not_found")(key="not_found_page")
 
 
-pages = [
-    st.Page(resident, title="BinCursion · Bhopal", default=True),
-    st.Page(bins_page, title="3D Bins & Categories · BinCursion", url_path="bins"),
-    st.Page(sorter_page, title="Kitchen Basket Sorter · BinCursion", url_path="sorter"),
-    st.Page(journey_page, title="Bhopal Waste Journey & Impact · BinCursion", url_path="journey"),
-    st.Page(routine_page, title="Daily Sorting Routine · BinCursion", url_path="routine"),
-    st.Page(quiz_page, title="Sorting Quiz · BinCursion", url_path="quiz"),
-    st.Page(rankings_page, title="Swachh Survekshan Rankings · BinCursion", url_path="rankings"),
-    st.Page(map_page, title="Bhopal Locality Map · BinCursion", url_path="map"),
-    st.Page(schemes_page, title="Government Schemes & Feedback · BinCursion", url_path="schemes"),
-    st.Page(field_guide_page, title="Household Sorting Guide · BinCursion", url_path="guide"),
-    st.Page(component_page, title="Components · BinCursion", url_path="component"),
-    st.Page(not_found_page, title="404 Page Not Found · BinCursion", url_path="404"),
-]
-page = st.navigation(pages, position="hidden")
-page.run()
+ROUTES = {
+    "": (resident, "BinCursion · Bhopal"),
+    "bins": (bins_page, "3D Bins & Categories · BinCursion"),
+    "sorter": (sorter_page, "Kitchen Basket Sorter · BinCursion"),
+    "journey": (journey_page, "Bhopal Waste Journey & Impact · BinCursion"),
+    "routine": (routine_page, "Daily Sorting Routine · BinCursion"),
+    "quiz": (quiz_page, "Sorting Quiz · BinCursion"),
+    "rankings": (rankings_page, "Swachh Survekshan Rankings · BinCursion"),
+    "map": (map_page, "Bhopal Locality Map · BinCursion"),
+    "schemes": (schemes_page, "Government Schemes & Feedback · BinCursion"),
+    "guide": (field_guide_page, "Household Sorting Guide · BinCursion"),
+    "component": (component_page, "Components · BinCursion"),
+    "404": (not_found_page, "404 Page Not Found · BinCursion"),
+}
+
+
+class PagePathMiddleware:
+    """Keep nested browser URLs from resolving Streamlit assets under a missing path."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["method"] in {"GET", "HEAD"}:
+            path = scope["path"].lstrip("/")
+            accept = dict(scope["headers"]).get(b"accept", b"")
+            assets = ("_stcore/", "app/static/", "static/", "media/")
+            if b"text/html" in accept and not path.startswith(assets):
+                if "/" in path.rstrip("/") or path != path.strip() or "\\" in path:
+                    await RedirectResponse("/404")(scope, receive, send)
+                    return
+                if path.endswith("/") and path.strip("/"):
+                    destination = "/" + quote(path.strip("/"), safe="")
+                    query = scope.get("query_string", b"").decode("latin-1")
+                    await RedirectResponse(destination + ("?" + query if query else ""))(scope, receive, send)
+                    return
+                if path == "404" or path not in ROUTES:
+                    # Serve the same interactive app shell with a genuine missing-page status.
+                    async def missing(message):
+                        if message["type"] == "http.response.start" and message["status"] == 200:
+                            message = {**message, "status": 404}
+                        await send(message)
+
+                    await self.app(scope, receive, missing)
+                    return
+        await self.app(scope, receive, send)
+
+
+def main():
+    st.set_page_config(page_title="BinCursion · Bhopal", page_icon=UI / "mark.svg", layout="wide")
+    st.html("<style>" + asset("fonts.css") + "</style>")
+    pages = [
+        st.Page(view, title=title, url_path=path or None, default=not path)
+        for path, (view, title) in ROUTES.items()
+    ]
+    # Register the requested slug before navigation falls back to the default page.
+    slug = unquote(urlsplit(st.context.url or "/").path.strip("/"))
+    if slug.strip() and "/" not in slug and slug not in ROUTES:
+        pages.append(st.Page(not_found_page, title="404 Page Not Found · BinCursion", url_path=slug))
+    page = st.navigation(pages, position="hidden")
+    page.run()
+
+
+app = st.App(main, middleware=[Middleware(PagePathMiddleware)])
+
+if __name__ == "__main__":
+    main()

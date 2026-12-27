@@ -20,6 +20,7 @@ function renderPage({parentElement,data,setStateValue}) {
     for(const b of root.querySelectorAll("[data-ward]"))b.setAttribute("aria-pressed",String(b.dataset.ward===code))
     find("#mp-hud-ward").textContent=w?selectedLabel(w):t("Select a locality","इलाका चुनें")
     find("#mp-hud-coords").textContent=w?w.lat.toFixed(4)+"°N · "+w.lng.toFixed(4)+"°E":""
+    state.highlight?.(w)
     if(move && w && state.map){
       const point=[w.lat,w.lng]
       if(reduced.matches)state.map.setView(point,14)
@@ -44,7 +45,7 @@ function renderPage({parentElement,data,setStateValue}) {
       t("Local sorting instructions are not verified for this area. Use the general guide and ask your municipality about collection.","इस क्षेत्र के स्थानीय नियमों की पुष्टि नहीं हुई है। सामान्य गाइड पढ़ें और संग्रह के लिए नगर निगम से पूछें।"))
     line("a",active?t("Look up an item →","वस्तु खोजें →"):t("Read the guide →","गाइड पढ़ें →"),active?"/":"/guide")
     line("a",t("Bhopal municipal portal ↗","भोपाल नगर निगम ↗"),portal)
-    line("small",t("Markers show approximate locations, not boundaries. Pickup times and drop-off points are unverified.","निशान अनुमानित स्थान दिखाते हैं। इलाके की सीमाओं, संग्रह के समय और केंद्रों की पुष्टि नहीं हुई है।"))
+    line("small",t("The blue circle shows the approximate area. Official boundaries may differ. Pickup times and drop-off points are unverified.","नीला घेरा अनुमानित इलाका दिखाता है। आधिकारिक सीमाओं, संग्रह के समय और केंद्रों की पुष्टि नहीं हुई है।"))
   }
   function choose(code,village=false){
     state.village=village
@@ -164,6 +165,17 @@ function renderPage({parentElement,data,setStateValue}) {
         state.activeBase = sat.addTo(map)
 
 
+        // Several localities share one reference point. Highlight it without implying a boundary.
+        const halo = L.marker(map.getCenter(), {
+          pane:"overlayPane", interactive:false, keyboard:false,
+          icon:L.divIcon({className:"mp-halo", iconSize:[0,0], html:"<span></span>"})
+        })
+        state.highlight = w => {
+          if (!w) return halo.remove()
+          halo.setLatLng([w.lat,w.lng]).addTo(map)
+          halo.getElement().dataset.area = w.ward
+          state.markers.get(w.ward)?.bringToFront()
+        }
         for (const w of wards) {
           const isLive = w.ward === "48"
           const marker = L.circleMarker([w.lat, w.lng], {

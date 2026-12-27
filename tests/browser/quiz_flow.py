@@ -3,6 +3,22 @@ from playwright.sync_api import expect, sync_playwright
 from guide_flow import BASE
 
 
+def pick(choice):
+    choice.scroll_into_view_if_needed()
+    layout = choice.page.locator(
+        ".topbar,.qz-stage,.qz-side,.qz-steps,.qz-main,.qz-bin-grid,.q-choice,.qz-result,.qz-actions,.site-foot"
+    )
+    measure = """els=>els.map(el=>{
+        const {x,y,width,height}=el.getBoundingClientRect()
+        return [x,y,width,height]
+    })"""
+    before = layout.evaluate_all(measure)
+    choice.click()
+    expect(choice.page.locator(".quiz-feedback")).to_be_visible()
+    after = layout.evaluate_all(measure)
+    assert before == after, (before, after)
+
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch()
     p = browser.new_page(viewport={"width": 390, "height": 844})
@@ -28,7 +44,7 @@ with sync_playwright() as pw:
         if i == 2:
             l("#lang-toggle").click()
             expect(l(".qz-intro b")).to_have_text("कचरा छँटाई क्विज़")
-        l(".q-choice").last.click()
+        pick(l(".q-choice").last)
         expect(l('[data-result="right"] .qz-mark')).to_have_count(1)
         if l(".qz-referral").count():
             expect(l(".qz-referral li")).to_have_count(3)
@@ -53,7 +69,7 @@ with sync_playwright() as pw:
     for i in range(5):
         title = l(".quiz-page h1").text_content()
         assert all(text.split(" → ")[0][2:] != title for text in first_five)
-        l(".q-choice").first.click()
+        pick(l(".q-choice").first)
         if l(".qz-referral").count():
             expect(l(".qz-referral li")).to_have_count(3)
             expect(l(".quiz-feedback .qz-example img")).to_be_visible()
@@ -75,7 +91,7 @@ with sync_playwright() as pw:
             seen.add(item["qid"])
             if size == 6:
                 assert item["is_safety_trap"]
-            l('.q-choice[data-pick="' + item["expected"] + '"]').click()
+            pick(l('.q-choice[data-pick="' + item["expected"] + '"]'))
             expect(l(".quiz-feedback .qz-mistake")).to_have_count(0)
             assert l(".quiz-feedback .qz-fb-cards > div:last-child a[target='_blank']").evaluate_all(
                 "els=>els.map(el=>el.href)"

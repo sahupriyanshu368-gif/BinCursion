@@ -114,6 +114,7 @@ function renderPage({parentElement}) {
   }
   function render() {
     const score=history.filter(correct).length
+    const points=value=>`★ ${t("Score","स्कोर")} ${value}`
     const q=round[index]
     const answered=index<history.length
     find("#quiz-modes").setAttribute("aria-label", t("Quiz length","सवालों की संख्या"))
@@ -150,13 +151,24 @@ function renderPage({parentElement}) {
       return
     }
     const referral=q.expected==="Unknown"
+    function result(answered) {
+      return answered?`<div class="quiz-feedback" tabindex="-1">
+      <div class="qz-fb-cards"><h2>${correct(history[index],index)?t("Correct","बिल्कुल सही"):t("Correct answer","सही जवाब")} · ${answer(q)}</h2>
+      ${mistake(index)}
+      <p>${t(q.explanation,q.reason_hi)}</p>
+      ${guidance(q)}
+      <small>${q.rule_id || (q.example_of?t("Practice example","अभ्यास का उदाहरण"):t("Local confirmation needed","स्थानीय पुष्टि ज़रूरी है"))}${hi()?"":" · "+q.legal_basis}</small>
+      <div>${sources(q)} ${referral?`<a href="/map" target="_self">${t("Check locally","इलाके में जाँचें")} →</a>`:""}</div></div>
+
+    </div>`:`<p class="qz-note">↗ ${t("Choose the gold option if the four bins don’t cover this item.","अगर चारों डिब्बों में सही विकल्प नहीं है तो सुनहरा बटन चुनें।")}</p>`
+    }
     const stepLabel = t("Question","सवाल")
     app.innerHTML=`<div class="qz-stage">
     <aside class="qz-side">
       <div class="qz-art"><img src="/app/static/bhopal-van.webp" alt=""></div>
       <div class="qz-intro">
         <b>${t("Sorting Quiz","कचरा छँटाई क्विज़")}</b>
-        <p>${stepLabel} ${index+1} / ${round.length} <span class="qz-points">★ ${t("Score","स्कोर")} ${score}</span></p>
+        <p>${stepLabel} ${index+1} / ${round.length} <span class="qz-points">${points(score)}</span></p>
       </div>
       <div class="qz-tip">
         <button id="qz-clue-btn" aria-controls="qz-clue-text" aria-expanded="${clue}">${clue?t("Hide hint","संकेत छिपाएँ"):t("Show hint","संकेत देखें")}</button>
@@ -173,15 +185,7 @@ function renderPage({parentElement}) {
     <section class="qz-play"><div class="qz-bin-grid">
       ${choices.map(c=>option(c,q,answered)).join("")}
     </div>
-    ${answered?`<div class="quiz-feedback" tabindex="-1">
-      <div class="qz-fb-cards"><h2>${correct(history[index],index)?t("Correct","बिल्कुल सही"):t("Correct answer","सही जवाब")} · ${answer(q)}</h2>
-      ${mistake(index)}
-      <p>${t(q.explanation,q.reason_hi)}</p>
-      ${guidance(q)}
-      <small>${q.rule_id || (q.example_of?t("Practice example","अभ्यास का उदाहरण"):t("Local confirmation needed","स्थानीय पुष्टि ज़रूरी है"))}${hi()?"":" · "+q.legal_basis}</small>
-      <div>${sources(q)} ${referral?`<a href="/map" target="_self">${t("Check locally","इलाके में जाँचें")} →</a>`:""}</div></div>
-
-    </div>`:`<p class="qz-note">↗ ${t("Choose the gold option if the four bins don’t cover this item.","अगर चारों डिब्बों में सही विकल्प नहीं है तो सुनहरा बटन चुनें।")}</p>`}
+    <div class="qz-result">${result(answered)}</div>
     </section>
     <div class="qz-actions" tabindex="-1">
       <button id="qz-prev" ${index===0?"disabled":""}>← ${t("Previous","पिछला सवाल")}</button>
@@ -207,13 +211,16 @@ function renderPage({parentElement}) {
     page.querySelectorAll(".q-choice").forEach(btn=>btn.onclick=()=>{
       if(index<history.length)return
       history.push(btn.dataset.pick)
-      render()
+      find(".qz-bin-grid").innerHTML=choices.map(c=>option(c,q,true)).join("")
+      find(".qz-result").innerHTML=result(true)
+      find(".qz-points").textContent=points(history.filter(correct).length)
+      find(".qz-steps [aria-current]").dataset.state=correct(history[index],index)?"right":"wrong"
+      const nextStep=find(`[data-step="${index+1}"]`)
+      if(nextStep)nextStep.disabled=false
+      find(".qz-next").disabled=false
       find(".quiz-feedback").focus({preventScroll:true})
-      const grid=find(".qz-bin-grid")
-      if(grid.getBoundingClientRect().top<98 || find(".quiz-feedback").getBoundingClientRect().bottom>innerHeight)
-        (innerWidth>960?find("h1"):grid).scrollIntoView({block:"start",behavior:"instant"})
     })
-    if(answered)find(".qz-next").onclick=()=>goTo(index+1)
+    find(".qz-next").onclick=()=>goTo(index+1)
   }
   shell.addEventListener("bc-lang-change",render,{signal:shell.listeners.signal})
   start(5)
