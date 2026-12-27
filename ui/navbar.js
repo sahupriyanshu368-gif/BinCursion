@@ -208,6 +208,13 @@ function setupBar(shell) {
     }
     const footerArea = find('[data-i18n="footer.cov_area"]')
     if (footerArea) footerArea.textContent = wardLabel.textContent
+    const footerStatus = find("#foot-cov-status")
+    if (footerStatus) {
+      footerStatus.dataset.covered = covered ? "true" : "false"
+      footerStatus.textContent = covered
+        ? (isHi ? "169 सत्यापित वस्तुएँ" : "169 verified items")
+        : (isHi ? "स्थानीय नियम असत्यापित" : "Local rules unverified")
+    }
     const areaLink = find(".loc-maps-ext")
     if (areaLink) {
       areaLink.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(entry.mapsQuery)

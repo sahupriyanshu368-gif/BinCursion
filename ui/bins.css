@@ -166,6 +166,15 @@
   border: 0;
 }
 
+.bins-filter-box input::-webkit-search-cancel-button,
+.bins-filter-box input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+.bins-search-clear[hidden] { display: none; }
+
 .bins-search-clear {
   width: 34px;
   height: 34px;
@@ -209,9 +218,25 @@
 }
 
 .bins-hero-gallery {
-  max-height: 540px;
+  max-height: 460px;
   overflow-y: auto;
   padding: 2px 4px 8px 2px;
+  gap: 14px;
+}
+
+.bins-hero-gallery .studio-visual {
+  aspect-ratio: 16 / 9;
+  max-height: 126px;
+  padding: 8px 12px;
+}
+
+.bins-hero-gallery .studio-body {
+  padding: 12px 14px 14px;
+  gap: 6px;
+}
+
+.bins-hero-gallery .studio-body h3 {
+  font-size: 16px;
 }
 
 /* Home-style Jelly Sticker quick lookup chips */

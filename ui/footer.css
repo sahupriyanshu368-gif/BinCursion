@@ -32,20 +32,44 @@
 .foot-grid :is(b, span, a) { display: block; }
 .foot-grid b { font: 700 20px/1.15 var(--font-hand, Caveat, cursive); color: var(--ink); margin: 10px 0 2px; }
 .foot-grid a { width: fit-content; text-decoration: none; padding: 3.5px 0; transition: color var(--dur-fast, 180ms) var(--ease-out, ease-out); }
-.foot-end { justify-content: space-between; gap: 16px; padding-top: 16px; padding-right: 172px; }
-.back-top {
-  padding: 8px 14px;
+.foot-cov-status {
+  display: inline-block !important;
+  width: fit-content;
+  margin-top: 8px;
+  padding: 3px 10px;
   border-radius: 999px;
-  background: var(--card, #ffffff);
-  border: 1px solid var(--border-subtle, var(--line));
-  font-weight: 600;
+  font-size: 12px;
+  font-weight: 800;
+  border: 1.5px solid var(--ink);
+  background: var(--lime, #ddf552);
+  color: var(--ink);
+}
+.foot-cov-status[data-covered="false"] {
+  background: #fef3c7;
+  color: #7c2d12;
+  border-color: #b45309;
+}
+.foot-end { justify-content: space-between; gap: 16px; padding-top: 18px; padding-right: 172px; }
+.back-top {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: #fffef9;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  font: 800 14px/1 var(--font-ui, 'DM Sans', sans-serif);
   color: var(--ink);
   text-decoration: none;
   cursor: pointer;
-  transition: border-color var(--dur-fast, 180ms) var(--ease-out, ease-out), color var(--dur-fast, 180ms) var(--ease-out, ease-out);
+  transition: transform var(--dur-fast, 160ms) var(--ease-out, ease-out), background-color var(--dur-fast, 160ms) var(--ease-out, ease-out), box-shadow var(--dur-fast, 160ms) var(--ease-out, ease-out);
 }
 .site-foot a:hover { color: var(--red); text-decoration: underline; text-underline-offset: 5px; }
-.back-top:hover { color: var(--red); border-color: var(--red); }
+.back-top:hover { background: var(--lime, #ddf552); color: var(--ink); border-color: var(--ink); transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
+.back-top:active { transform: translateY(1px); box-shadow: 0 1px 0 var(--ink); }
 @media (max-width: 960px) {
   .foot-grid { grid-template-columns: 1fr 1fr; row-gap: 28px; }
   .foot-grid > div:nth-child(odd) { border: 0; padding-left: 0; }

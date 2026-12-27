@@ -29,10 +29,10 @@ A verified category and a local collection arrangement answer different question
 | Page | What you can do |
 | --- | --- |
 | [Home](http://localhost:3016/) | Look up an item in English, Hindi or Hinglish, toggle `EN / हिं` UI mode, confirm conditions and explore the 3D bins. |
-| [Bin studio](http://localhost:3016/bins?stream=Special%20care) | Rotate the selected bin, adjust the lid angle and filter all 169 catalog rules by category. |
+| [Bin studio](http://localhost:3016/bins) | Choose one of four waste categories, inspect its animated 3D bin, and search all 169 illustrated items in English, Hindi or Hinglish. |
 | [Sorter](http://localhost:3016/sorter) | Check daily sorting habits, print a weekly A4 fridge sheet or sort up to 25 items together. |
-| [Journey](http://localhost:3016/journey) | Trace each bin from kitchen prep to recovery and simulate how mixing mistakes contaminate an entire load. |
-| [Daily Sorting Routine](http://localhost:3016/routine) | Follow a household through four sorting decisions and the next collection in English or Hindi. |
+| [Journey](http://localhost:3016/journey) | Trace each bin from kitchen prep to recovery, run 9 bilingual household-to-MRF handover checks with editable report drafts, and simulate how mixing mistakes contaminate a load. |
+| [Daily Sorting Routine](http://localhost:3016/routine) | Follow a full day of sorting from morning chai to next-morning pickup, switch household views, and check the bin-washing schedule in English or Hindi. |
 | [Quiz](http://localhost:3016/quiz) | Practise with 248 questions covering 169 catalog items, 64 additional examples and 15 cases requiring verification. Each answer links to a source. |
 | [Map](http://localhost:3016/map) | Explore Bhopal and check which areas have local guidance. Only Ward 48 has an active catalog. |
 | [Rankings](http://localhost:3016/rankings) | Compare saved cleanliness rankings for 2023, 2024–25 and 2025–26. |
@@ -66,7 +66,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m streamlit run streamlit_app.py --server.address localhost --server.port 3016
 ```
 
-The local lookup uses Streamlit and RapidFuzz, pinned in [requirements.txt](requirements.txt). A network connection loads [Three.js](https://threejs.org/) from esm.sh, along with web fonts, icons, animation libraries and map tiles. If WebGL or Three.js is unavailable, the guide keeps the lookup, static previews, vehicle descriptions and category buttons available.
+The local lookup uses Streamlit and RapidFuzz, pinned in [requirements.txt](requirements.txt). [Three.js](https://threejs.org/) (`0.170.0`, MIT) is bundled locally under [static/vendor/three-0.170.0.min.js](static/vendor/three-0.170.0.min.js) alongside [static/vendor/three-LICENSE.txt](static/vendor/three-LICENSE.txt); a network connection loads web fonts, icons, animation libraries and Leaflet map tiles. If WebGL is unavailable, the guide keeps the lookup, static previews, vehicle descriptions and category buttons available.
 
 Reports are saved locally in `data/feedback.db`, a SQLite file excluded from Git. A note can contain up to 240 characters. Avoid personal details. The app suppresses duplicate submissions within the same UTC hour. To enable review on the Schemes page, set a private `BINCURSION_STEWARD_CODE` in the server environment before starting Streamlit. If it is missing or blank, the queue stays locked. Residents can still submit reports.
 
@@ -123,7 +123,7 @@ Run the audit independently from the project root.
 .\.venv\Scripts\python.exe -c "from bincursion.evaluation import run_ward48_audit; print(run_ward48_audit())"
 ```
 
-On 27 December 2026, **373 automated tests** passed locally. Chromium checks covered the guide, condition prompts, basket sorter, feedback review and rankings. In the separate catalog audit, the expected rule appeared in the suggestions for **169 of 169** catalog descriptions. All **24** additional checks passed, including seven queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
+On 27 December 2026, **383 automated tests** passed locally. Chromium checks covered the guide, category-first `/bins`, condition prompts, basket sorter, household-to-MRF journey checks, daily routine, splash/strip transitions, feedback review and rankings. In the separate catalog audit, the expected rule appeared in the suggestions for **169 of 169** catalog descriptions. All **24** additional checks passed, including seven queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
 
 ### Ward 48 scenario evaluation
 
@@ -181,6 +181,6 @@ BinCursion uses its own [SVG mark](ui/mark.svg), Google Fonts and Phosphor icons
 
 The yellow two-compartment van takes its proportions and colour from a [Bhopal collection vehicle photographed by Dainik Bhaskar](https://www.bhaskar.com/local/mp/bhopal/news/now-two-answers-will-have-to-be-given-while-giving-garbage-you-will-also-be-able-to-see-the-live-location-of-the-vehicle-129628377.html). The app renders its own 3D model and uses a still from that model as a fallback. The Hindi labels use [Mukta by Ek Type](https://fontsource.org/fonts/mukta), bundled under the [SIL Open Font License](static/fonts/Mukta-OFL.txt).
 
-Team s1mple used OpenAI Codex to help research and structure the catalog, implement Python search and validation, build the Streamlit interface and interactive Three.js models, write tests, run browser checks and prepare this README. Antigravity helped implement the original bin studio, civic pages, feedback tools and component library. OpenAI image generation supplied the four home bin scenes, the fictional civic building on the schemes page and the household object cutouts on the daily routine page. The team is responsible for reviewing the submitted work and explaining its behaviour.
+Team s1mple used OpenAI Codex to help research and structure the catalog, implement Python search and validation, build the Streamlit interface and interactive Three.js models, write tests, run browser checks and prepare this README. Antigravity helped implement the bin studio, illustrated item cutouts, civic pages, feedback tools, component library and visual polish. OpenAI and Gemini image generation (together with local Blender/Three.js studio renders) supplied the home bin scenes, the fictional civic building on the schemes page, the 24 item cutouts in `static/items/`, and the household object cutouts on the daily routine page. The team is responsible for reviewing the submitted work and explaining its behaviour.
 
 The application uses [Streamlit](https://streamlit.io/) and [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz). The local lookup runs against the versioned rules without calling a generative AI service.

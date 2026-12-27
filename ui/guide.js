@@ -183,10 +183,16 @@ function renderPage({ parentElement, data, setStateValue }) {
     intro.textContent = t("res.other_ward_msg", "Please check with your local waste collector.")
   }
 
+  const heroClear = find("#hero-search-clear")
+  function syncHeroClear() {
+    if (heroClear) heroClear.hidden = !input.value.trim()
+  }
+
   function search(query) {
     if (state.ward !== "48") return
     input.value = query
     state.query = query
+    syncHeroClear()
     if (query.trim().length >= 2) send()
     else input.focus()
   }
@@ -840,9 +846,19 @@ function renderPage({ parentElement, data, setStateValue }) {
       const index = options.indexOf(event.target)
       options[event.key==="ArrowDown" ? (index+1)%options.length : (index<=0?options.length:index)-1].focus()
     })
+    if (heroClear) {
+      heroClear.onclick = () => {
+        clear()
+        input.value = ""
+        state.query = ""
+        syncHeroClear()
+        input.focus()
+      }
+    }
     input.oninput = () => {
       clear()
       state.query = input.value
+      syncHeroClear()
       if (state.query.trim().length >= 2) state.timer = setTimeout(() => send(), 220)
     }
     find("#search form").onsubmit = event => {

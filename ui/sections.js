@@ -118,7 +118,7 @@ function setupHomeCivic(parentElement) {
     const covered = area?.ward === "48"
     const name = hindi ? area?.hiTitle : area?.enTitle
     const badge = page.querySelector(".coverage-place")
-    badge.textContent = name + " · " + (covered ? (hindi?"वार्ड 48 · 169 वस्तुएँ":"Ward 48 · 169 items") :
+    badge.textContent = name + " · " + (covered ? (hindi?"169 सत्यापित वस्तुएँ":"169 verified items") :
       (hindi?"स्थानीय नियमों की पुष्टि बाकी है":"Local rules not yet verified"))
     page.querySelector(".radar-panel").hidden = !covered
     page.querySelector(".coverage-viz-grid").classList.toggle("pending-area", !covered)

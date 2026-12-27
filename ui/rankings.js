@@ -627,7 +627,7 @@ function renderPage({ parentElement }) {
     foot.innerHTML =
       `<a href="/schemes" target="_self">${t("SWM Rules 2026 →", "स्वच्छता नियम 2026 →")}</a>` +
       `<a href="/routine" target="_self">${t("Daily Sorting Routine →", "रोज़ की छँटाई →")}</a>` +
-      (st.code === "MP" ? `<a href="/map" target="_self">${t("Open Bhopal Ward 48 Map →", "भोपाल वार्ड 48 नक्शा →")}</a>` : "")
+      (st.code === "MP" ? `<a href="/map" target="_self">${t("Open Bhopal Coverage Map →", "भोपाल कवरेज नक्शा →")}</a>` : "")
     modalBody.append(foot)
 
     if (!modal.open) modal.showModal()

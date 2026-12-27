@@ -204,7 +204,34 @@
   color: var(--ink);
 }
 
+#search input::-webkit-search-cancel-button,
+#search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 #search input::placeholder { color: #7b6c63; }
+
+.hero-search-clear {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font: 900 14px/1 var(--font-ui);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
+
+.hero-search-clear[hidden] { display: none; }
+.hero-search-clear:hover { background: var(--red); color: #ffffff; transform: rotate(8deg) scale(1.06); }
+.hero-search-clear:active { transform: scale(0.94); }
 
 .page .go {
   display: inline-flex;
