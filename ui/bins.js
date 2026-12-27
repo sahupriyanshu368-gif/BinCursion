@@ -4,8 +4,9 @@ function renderPage({ parentElement, data }) {
 
   const find = selector => root.querySelector(selector)
   const host = root.closest(".shell")
-  const hi = () => host.dataset.lang==="hi"
-  const {groupsHi,hindi}=binTranslations
+  const hi = () => host.dataset.lang === "hi"
+  const { groupsHi, hindi } = binTranslations
+
   const dataNode = find("#bins-catalog-data")
   let catalog = []
   try {
@@ -18,26 +19,54 @@ function renderPage({ parentElement, data }) {
     "Wet": {
       key: "wet",
       img: "/app/static/bins/green.webp",
+      labelEn: "Wet",
+      labelHi: "गीला कचरा",
+      shortEn: "Green bin",
+      shortHi: "हरा डिब्बा",
+      descEn: "Peels, tea leaves & cooked leftovers",
+      descHi: "छिलके, चायपत्ती और बचा खाना",
       heading: "Wet waste bin studio",
-      summary: "Biodegradable kitchen peels, cooked leftovers, loose tea leaves and wilted flowers. Drain excess liquid and remove wrappers before disposing."
+      summary: "Biodegradable kitchen peels, cooked leftovers, loose tea leaves and wilted flowers. Drain excess liquid and remove wrappers before disposing.",
+      keywords: "wet gila geela green organic compost kitchen"
     },
     "Dry": {
       key: "dry",
       img: "/app/static/bins/blue.webp",
+      labelEn: "Dry",
+      labelHi: "सूखा कचरा",
+      shortEn: "Blue bin",
+      shortHi: "नीला डिब्बा",
+      descEn: "Clean paper, cardboard, bottles & metal",
+      descHi: "साफ़ कागज़, गत्ता, बोतल और धातु",
       heading: "Dry waste bin studio",
-      summary: "Clean, dry paper, cardboard, rinsed PET bottles, metal caps and intact glass jars. Keep oil and food residue out of dry recyclables."
+      summary: "Clean, dry paper, cardboard, rinsed PET bottles, metal caps and intact glass jars. Keep oil and food residue out of dry recyclables.",
+      keywords: "dry sukha sookha blue recyclable paper plastic glass metal"
     },
     "Sanitary": {
       key: "sanitary",
       img: "/app/static/bins/red.webp",
+      labelEn: "Sanitary",
+      labelHi: "सैनिटरी",
+      shortEn: "Red bin",
+      shortHi: "लाल डिब्बा",
+      descEn: "Wrapped diapers, pads & hygiene items",
+      descHi: "लपेटे हुए डायपर, पैड और स्वच्छता कचरा",
       heading: "Sanitary waste bin studio",
-      summary: "Used diapers, disposable menstrual pads, tampons and hygiene items. Always wrap securely before placing in the red sanitary stream."
+      summary: "Used diapers, disposable menstrual pads, tampons and hygiene items. Always wrap securely before placing in the red sanitary stream.",
+      keywords: "sanitary hygiene red diaper pad napkin wrapped"
     },
     "Special care": {
       key: "special-care",
       img: "/app/static/bins/black.webp",
-      heading: "Special care bin studio",
-      summary: "Spent household batteries, expired tablets, CFL bulbs, tube lights and paint cans. Keep separate from regular waste and use an authorised collector."
+      labelEn: "Hazardous / Special care",
+      labelHi: "खतरनाक / विशेष देखभाल",
+      shortEn: "Black bin",
+      shortHi: "काला डिब्बा",
+      descEn: "Batteries, CFL bulbs, medicines & paint",
+      descHi: "बैटरियाँ, सीएफ़एल बल्ब, दवाएँ और पेंट",
+      heading: "Hazardous / Special care studio",
+      summary: "Spent household batteries, expired tablets, CFL bulbs, tube lights and paint cans. Keep separate from regular waste and use an authorised collector.",
+      keywords: "hazardous special care khatarnak black battery bulb medicine paint chemical sharps"
     }
   }
 
@@ -56,20 +85,53 @@ function renderPage({ parentElement, data }) {
     "Medicines & household hazards": '<path d="M10.5 3.5 20.5 13.5a4.95 4.95 0 1 1-7 7L3.5 10.5a4.95 4.95 0 0 1 7-7Z"/><path d="m8.5 8.5 7 7"/>'
   }
 
+  const QUICK_EXAMPLES = [
+    { en: "banana peel", hi: "केले का छिलका" },
+    { en: "orange peel", hi: "संतरे का छिलका" },
+    { en: "chai patti", hi: "चाय पत्ती" },
+    { en: "cardboard", hi: "अख़बार" },
+    { en: "battery", hi: "बैटरी" }
+  ]
+
+  function normalizeQuery(text) {
+    return (text || "").normalize("NFKC").toLowerCase().replace(/-/g, " ").replace(/\s+/g, " ").trim()
+  }
+
+  const urlStream = (() => {
+    try {
+      const p = new URLSearchParams(window.location.search).get("stream") || ""
+      return STREAM_INFO[p] ? p : ""
+    } catch {
+      return ""
+    }
+  })()
+
+  const initialStream = data?.stream && STREAM_INFO[data.stream] ? data.stream : urlStream
+
   const state = root.binsState ??= {
-    stream: data?.stream && STREAM_INFO[data.stream] ? data.stream : "Wet",
+    stream: initialStream,
     group: "All",
     query: "",
     lidDeg: 22
   }
 
   const switcher = find("#bins-switcher")
+  const quickChips = find("#bins-quick-chips")
+  const pickPrompt = find("#bins-pick-prompt")
+  const studioBand = find("#bins-studio-band")
+  const resultsBand = find("#bins-results-band")
   const subgrid = find("#bins-subgrid")
   const gallery = find("#bins-gallery")
   const heading = find("#bins-heading")
   const summary = find("#bins-summary")
+  const streamPill = find("#bins-stream-pill")
+  const homeCta = find("#bins-home-cta")
+  const quizCta = find("#bins-quiz-cta")
   const countNode = find("#bins-count")
   const searchInput = find("#bins-search")
+  const searchClear = find("#bins-search-clear")
+  const clearCatBtn = find("#bins-clear-cat")
+  const resetFiltersBtn = find("#bins-reset-filters")
   const canvas = find("#bin-3d-canvas")
   const fallbackImg = find("#bin-3d-fallback")
   const hintNode = find("#studio-hint")
@@ -79,6 +141,7 @@ function renderPage({ parentElement, data }) {
   const reset3dBtn = find("#bin-3d-reset")
 
   let viewer3d = null
+  let viewerBooted = false
 
   function iconSvg(name) {
     const paths = GROUP_ICONS[name] || GROUP_ICONS.All
@@ -96,135 +159,93 @@ function renderPage({ parentElement, data }) {
     viewer3d?.draw()
   }
 
-  async function init3DViewer() {
-    let angle = -.35
-    const draw = await modelScene(canvas, 2.65, 4.5, ({scene, tools, draw}) => {
+  async function ensure3DViewer() {
+    if (viewerBooted || !state.stream) return
+    viewerBooted = true
+    let angle = -0.35
+    const draw = await modelScene(canvas, 2.65, 4.5, ({ scene, tools, draw }) => {
       const bins = new Map()
-      viewer3d = {draw}
+      viewer3d = { draw }
       return blend => {
-        if (!bins.has(state.stream)) bins.set(state.stream, buildBin(tools,scene,state.stream))
-        for (const [name, bin] of bins) bin.root.visible = name === state.stream
-        const {root,body,lid} = bins.get(state.stream)
-        root.position.y = -1.65
+        const active = state.stream || "Wet"
+        if (!bins.has(active)) bins.set(active, buildBin(tools, scene, active))
+        for (const [name, bin] of bins) bin.root.visible = name === active
+        const { root: binRoot, body, lid } = bins.get(active)
+        binRoot.position.y = -1.65
         body.rotation.y = angle
-        return approach(lid.rotation,"x",-state.lidDeg*Math.PI/180,blend)
+        return approach(lid.rotation, "x", -state.lidDeg * Math.PI / 180, blend)
       }
     })
     if (!draw) {
-      hintNode.textContent = hi()?"3डी उपलब्ध नहीं है। स्थिर चित्र दिखाया गया है।":"3D unavailable. Showing a still preview."
+      hintNode.textContent = hi() ? "3डी उपलब्ध नहीं है। स्थिर चित्र दिखाया गया है।" : "3D unavailable. Showing a still preview."
       find(".lid-controls").hidden = true
       return
     }
-    hintNode.textContent = hi()?"घुमाने के लिए खींचें या ढक्कन दबाएँ":"Drag to rotate or tap the lid"
+    hintNode.textContent = hi() ? "घुमाने के लिए खींचें या ढक्कन दबाएँ" : "Drag to rotate or tap the lid"
     turnModel(canvas, delta => {
       angle += delta
       draw()
     }, () => setLidDegrees(state.lidDeg ? 0 : 72))
-    reset3dBtn.onclick = () => { angle = -.35; draw() }
+    reset3dBtn.onclick = () => { angle = -0.35; draw() }
   }
 
-  function renderGallery() {
-    const streamItems = catalog.filter(
-      entry => entry.category === state.stream && (state.group === "All" || entry.group === state.group)
-    )
-    const q = (state.query || "").trim().toLowerCase()
-    const items = q
-      ? streamItems.filter(entry =>
-          entry.item.toLowerCase().includes(q) || entry.hi.includes(q) || groupsHi[entry.group]?.includes(q) ||
-          entry.id.toLowerCase().includes(q) ||
-          entry.group.toLowerCase().includes(q)
-        )
-      : streamItems
-    if (countNode) {
-      countNode.textContent = hi() ? `कुल ${streamItems.length} में से ${items.length} वस्तुएँ` : q
-        ? `Showing ${items.length} of ${streamItems.length} verified ${state.stream.toLowerCase()} items`
-        : `Showing ${items.length} verified ${state.stream.toLowerCase()} ${items.length === 1 ? "item" : "items"}`
+  function entryMatches(entry, normQ) {
+    if (!normQ) return true
+    const streamMeta = STREAM_INFO[entry.category]
+    const haystack = normalizeQuery([
+      entry.item,
+      entry.hi,
+      entry.aliases,
+      entry.id,
+      entry.group,
+      groupsHi[entry.group] || "",
+      entry.category,
+      streamMeta?.labelEn || "",
+      streamMeta?.labelHi || "",
+      streamMeta?.keywords || ""
+    ].join(" "))
+    const words = normQ.split(" ").filter(Boolean)
+    return words.every(w => haystack.includes(w))
+  }
+
+  function renderQuickChips() {
+    if (!quickChips) return
+    quickChips.replaceChildren()
+    for (const pair of QUICK_EXAMPLES) {
+      const label = hi() ? pair.hi : pair.en
+      const chip = document.createElement("button")
+      chip.type = "button"
+      chip.className = "bins-qchip"
+      chip.textContent = label
+      chip.onclick = () => {
+        state.query = label
+        if (searchInput) searchInput.value = label
+        renderAll()
+        resultsBand?.scrollIntoView({ behavior: "smooth", block: "start" })
+      }
+      quickChips.append(chip)
     }
-    gallery.replaceChildren()
-    if (!items.length) {
-      const empty = document.createElement("div")
-      empty.className = "bins-empty"
-      empty.textContent = hi() ? "कोई मेल नहीं मिला। दूसरी श्रेणी चुनें या खोज हटाएँ।" : `No ${state.stream.toLowerCase()} items match "${state.query.trim()}". Try another bin category or clear the filter.`
-      gallery.append(empty)
+  }
+
+  function renderSubgroups() {
+    subgrid.replaceChildren()
+    if (!state.stream) {
+      subgrid.hidden = true
       return
     }
-    for (const entry of items) {
-      const card = document.createElement("article")
-      card.className = "studio-item"
-      card.dataset.photoSlot = entry.id
-
-      const visual = document.createElement("div")
-      visual.className = "studio-visual"
-      visual.innerHTML = iconSvg(entry.group)
-      const badge = document.createElement("span")
-      badge.className = "studio-badge"
-      badge.textContent = entry.id
-      visual.append(badge)
-
-      const body = document.createElement("div")
-      body.className = "studio-body"
-      const grp = document.createElement("span")
-      grp.className = "studio-cat"
-      grp.textContent = hi()?groupsHi[entry.group]:entry.group
-      const title = document.createElement("h2")
-      title.textContent = hi()?entry.hi:entry.item
-
-      const links = document.createElement("div")
-      links.className = "studio-links"
-      const homeLink = document.createElement("a")
-      homeLink.className = "studio-home"
-      homeLink.href = "/"
-      homeLink.target = "_self"
-      homeLink.textContent = hi()?"होम पेज पर खोजें ↑":"Search on home page ↑"
-      links.append(homeLink)
-
-      if (entry.sources && entry.sources[0]) {
-        const srcLink = document.createElement("a")
-        srcLink.href = entry.sources[0]
-        srcLink.target = "_blank"
-        srcLink.rel = "noopener noreferrer"
-        srcLink.textContent = hi()?"आधिकारिक स्रोत ↗":"Official source ↗"
-        links.append(srcLink)
-      }
-
-      body.append(grp, title, links)
-      card.append(visual, body)
-      gallery.append(card)
-    }
-    if (typeof bcAnimateSwap === "function") {
-      bcAnimateSwap(Array.from(gallery.children).slice(0, 18), { y: 16, duration: 0.46, stagger: 0.032 })
-    }
-  }
-
-  function renderStream(stream) {
-    state.stream = STREAM_INFO[stream] ? stream : "Wet"
-    state.group = "All"
-    const meta = STREAM_INFO[state.stream]
-    root.dataset.stream = meta.key
-    if (heading) heading.textContent = hi()?hindi[state.stream][0]+" कचरा":meta.heading
-    if (summary) summary.textContent = hi()?hindi[state.stream][1]:meta.summary
-    if (fallbackImg) {
-      fallbackImg.src = meta.img
-      fallbackImg.alt = meta.heading
-    }
-    viewer3d?.draw()
-
-    for (const btn of switcher.querySelectorAll(".bin-switch-btn")) {
-      btn.setAttribute("aria-selected", btn.dataset.stream === state.stream ? "true" : "false")
-    }
-
+    subgrid.hidden = false
     const items = catalog.filter(entry => entry.category === state.stream)
     const groupCounts = new Map([["All", items.length]])
     for (const entry of items) {
       groupCounts.set(entry.group, (groupCounts.get(entry.group) || 0) + 1)
     }
-    subgrid.replaceChildren()
     for (const [groupName, count] of groupCounts.entries()) {
       const btn = document.createElement("button")
       btn.type = "button"
       btn.className = "sub-card"
+      btn.dataset.group = groupName
       btn.setAttribute("aria-pressed", groupName === state.group ? "true" : "false")
-      btn.innerHTML = `${iconSvg(groupName)}<span>${hi()?groupsHi[groupName]:groupName}</span><span class="sub-n">(${count})</span>`
+      btn.innerHTML = `${iconSvg(groupName)}<span>${hi() ? groupsHi[groupName] : groupName}</span><span class="sub-n">(${count})</span>`
       btn.onclick = () => {
         state.group = groupName
         for (const c of subgrid.querySelectorAll(".sub-card")) {
@@ -234,22 +255,273 @@ function renderPage({ parentElement, data }) {
       }
       subgrid.append(btn)
     }
-    renderGallery()
   }
 
-  if (!root.ready) {
-    root.ready = true
-    for (const [label, meta] of Object.entries(STREAM_INFO)) {
+  function renderGallery() {
+    const normQ = normalizeQuery(state.query)
+    const inStream = Boolean(state.stream)
+    const baseItems = inStream
+      ? catalog.filter(entry => entry.category === state.stream && (state.group === "All" || entry.group === state.group))
+      : catalog
+    const items = normQ ? baseItems.filter(entry => entryMatches(entry, normQ)) : baseItems
+
+    if (resetFiltersBtn) {
+      resetFiltersBtn.hidden = !(normQ || (inStream && state.group !== "All"))
+    }
+
+    if (countNode) {
+      if (!inStream) {
+        countNode.textContent = hi()
+          ? `"${state.query.trim()}" के लिए ${items.length} मेल खाते परिणाम`
+          : `Showing ${items.length} matching ${items.length === 1 ? "item" : "items"} across all 4 bins`
+      } else {
+        const streamName = hi() ? STREAM_INFO[state.stream].labelHi : STREAM_INFO[state.stream].labelEn
+        countNode.textContent = hi()
+          ? `${streamName}: ${baseItems.length} में से ${items.length} सत्यापित वस्तुएँ`
+          : normQ
+            ? `Showing ${items.length} of ${baseItems.length} verified ${streamName.toLowerCase()} items`
+            : `Showing ${items.length} verified ${streamName.toLowerCase()} ${items.length === 1 ? "item" : "items"}`
+      }
+    }
+
+    gallery.replaceChildren()
+    if (!items.length) {
+      const empty = document.createElement("div")
+      empty.className = "bins-empty"
+      const msg = document.createElement("p")
+      msg.textContent = hi()
+        ? `"${state.query.trim()}" के लिए इस श्रेणी में कोई मेल नहीं मिला।`
+        : `No items match "${state.query.trim()}" in this view.`
+      const actions = document.createElement("div")
+      actions.className = "bins-empty-actions"
+
+      if (inStream && normQ) {
+        const allBtn = document.createElement("button")
+        allBtn.type = "button"
+        allBtn.className = "bins-reset-btn"
+        allBtn.textContent = hi() ? "सभी 4 श्रेणियों में खोजें" : "Search across all 4 bins"
+        allBtn.onclick = () => {
+          state.stream = ""
+          state.group = "All"
+          renderAll()
+        }
+        actions.append(allBtn)
+      }
+
+      const clearBtn = document.createElement("button")
+      clearBtn.type = "button"
+      clearBtn.className = "bins-reset-btn"
+      clearBtn.textContent = hi() ? "खोज हटाएँ" : "Clear filter"
+      clearBtn.onclick = () => {
+        state.query = ""
+        state.group = "All"
+        if (searchInput) searchInput.value = ""
+        renderAll()
+      }
+      actions.append(clearBtn)
+      empty.append(msg, actions)
+      gallery.append(empty)
+      return
+    }
+
+    for (const entry of items) {
+      const card = document.createElement("article")
+      card.className = "studio-item"
+      card.dataset.photoSlot = entry.id
+      card.dataset.stream = entry.category
+
+      const meta = STREAM_INFO[entry.category]
+      const visual = document.createElement("div")
+      visual.className = "studio-visual"
+
+      const img = document.createElement("img")
+      img.src = entry.img
+      img.alt = hi() ? entry.hi : entry.item
+      img.width = 400
+      img.height = 300
+      img.loading = "lazy"
+      img.decoding = "async"
+      visual.append(img)
+
+      const sTag = document.createElement("span")
+      sTag.className = "studio-stream-tag"
+      sTag.textContent = hi() ? meta.labelHi : meta.labelEn
+      visual.append(sTag)
+
+      const badge = document.createElement("span")
+      badge.className = "studio-badge"
+      badge.textContent = entry.id
+      visual.append(badge)
+
+      const body = document.createElement("div")
+      body.className = "studio-body"
+      const grp = document.createElement("span")
+      grp.className = "studio-cat"
+      grp.textContent = hi() ? groupsHi[entry.group] : entry.group
+      const title = document.createElement("h3")
+      title.textContent = hi() ? entry.hi : entry.item
+
+      const links = document.createElement("div")
+      links.className = "studio-links"
+
+      if (!inStream) {
+        const openBin = document.createElement("button")
+        openBin.type = "button"
+        openBin.className = "studio-open-bin"
+        openBin.textContent = hi() ? `${meta.shortHi} 3D देखें →` : `Open ${meta.shortEn} 3D →`
+        openBin.onclick = () => selectStream(entry.category, { scroll: true })
+        links.append(openBin)
+      } else {
+        const homeLink = document.createElement("a")
+        homeLink.className = "studio-home"
+        homeLink.href = "/"
+        homeLink.target = "_self"
+        homeLink.textContent = hi() ? "होम पेज पर खोजें ↑" : "Search on home ↑"
+        links.append(homeLink)
+      }
+
+      if (entry.sources && entry.sources[0]) {
+        const srcLink = document.createElement("a")
+        srcLink.href = entry.sources[0]
+        srcLink.target = "_blank"
+        srcLink.rel = "noopener noreferrer"
+        srcLink.textContent = hi() ? "आधिकारिक स्रोत ↗" : "Official source ↗"
+        links.append(srcLink)
+      }
+
+      body.append(grp, title, links)
+      card.append(visual, body)
+      gallery.append(card)
+    }
+
+    if (typeof bcAnimateSwap === "function") {
+      bcAnimateSwap(Array.from(gallery.children).slice(0, 12), { y: 12, duration: 0.36, stagger: 0.025 })
+    }
+  }
+
+  function syncSwitcherSelection() {
+    const tabs = Array.from(switcher.querySelectorAll(".bin-switch-btn"))
+    for (const btn of tabs) {
+      const selected = btn.dataset.stream === state.stream
+      btn.setAttribute("aria-selected", selected ? "true" : "false")
+      const check = btn.querySelector(".bin-switch-check")
+      if (check) check.textContent = selected ? "✓" : "+"
+    }
+  }
+
+  function renderAll() {
+    const normQ = normalizeQuery(state.query)
+    if (searchClear) searchClear.hidden = !normQ
+
+    syncSwitcherSelection()
+
+    const hasStream = Boolean(state.stream && STREAM_INFO[state.stream])
+    const showResults = hasStream || Boolean(normQ)
+
+    root.dataset.stream = hasStream ? STREAM_INFO[state.stream].key : "none"
+    if (pickPrompt) pickPrompt.hidden = showResults
+    if (studioBand) studioBand.hidden = !hasStream
+    if (resultsBand) resultsBand.hidden = !showResults
+
+    if (hasStream) {
+      const meta = STREAM_INFO[state.stream]
+      if (heading) heading.textContent = hi() ? `${meta.labelHi} स्टूडियो` : meta.heading
+      if (summary) summary.textContent = hi() ? hindi[state.stream][1] : meta.summary
+      if (streamPill) streamPill.textContent = hi() ? `${meta.shortHi} · ${meta.labelHi}` : `${meta.shortEn} · ${meta.labelEn}`
+      if (homeCta) homeCta.textContent = hi() ? "होम पेज पर खोजें ↗" : "Search an item on Home ↗"
+      if (quizCta) quizCta.textContent = hi() ? "छँटाई क्विज़ खेलें →" : "Practise in Sorting Quiz →"
+      if (fallbackImg) {
+        fallbackImg.src = meta.img
+        fallbackImg.alt = hi() ? meta.labelHi : meta.heading
+      }
+      ensure3DViewer()
+      viewer3d?.draw()
+    }
+
+    if (showResults) {
+      renderSubgroups()
+      renderGallery()
+    } else {
+      subgrid.replaceChildren()
+      gallery.replaceChildren()
+    }
+  }
+
+  function selectStream(stream, { scroll = false } = {}) {
+    if (!STREAM_INFO[stream]) return
+    state.stream = stream
+    state.group = "All"
+    renderAll()
+    if (scroll && studioBand) {
+      studioBand.scrollIntoView({ behavior: "smooth", block: "start" })
+    }
+  }
+
+  function buildSwitcherButtons() {
+    switcher.replaceChildren()
+    const entries = Object.entries(STREAM_INFO)
+    for (const [label, meta] of entries) {
       const count = catalog.filter(entry => entry.category === label).length
       const btn = document.createElement("button")
       btn.type = "button"
       btn.role = "tab"
       btn.className = "bin-switch-btn"
       btn.dataset.stream = label
-      btn.innerHTML = `<img src="${meta.img}" alt="" width="34" height="55"><span class="bin-switch-meta"><strong>${label}</strong><span>${count} verified rules</span></span>`
-      btn.onclick = () => renderStream(label)
+      btn.setAttribute("aria-selected", "false")
+      btn.innerHTML =
+        `<span class="bin-switch-check" aria-hidden="true">+</span>` +
+        `<img src="${meta.img}" alt="" width="78" height="126">` +
+        `<span class="bin-switch-tape">${meta.labelEn}</span>` +
+        `<span class="bin-switch-meta">` +
+        `<span class="bin-switch-desc">${meta.descEn}</span>` +
+        `<span class="bin-switch-count">${count} verified rules</span>` +
+        `</span>`
+      btn.onclick = () => selectStream(label, { scroll: true })
+      btn.onkeydown = event => {
+        const tabs = Array.from(switcher.querySelectorAll(".bin-switch-btn"))
+        const idx = tabs.indexOf(btn)
+        if (event.key === "ArrowRight") {
+          event.preventDefault()
+          tabs[(idx + 1) % tabs.length].focus()
+        } else if (event.key === "ArrowLeft") {
+          event.preventDefault()
+          tabs[(idx - 1 + tabs.length) % tabs.length].focus()
+        } else if (event.key === "Home") {
+          event.preventDefault()
+          tabs[0].focus()
+        } else if (event.key === "End") {
+          event.preventDefault()
+          tabs[tabs.length - 1].focus()
+        }
+      }
       switcher.append(btn)
     }
+  }
+
+  function translateStudio() {
+    for (const btn of switcher.querySelectorAll("[data-stream]")) {
+      const key = btn.dataset.stream
+      const meta = STREAM_INFO[key]
+      const n = catalog.filter(e => e.category === key).length
+      btn.querySelector(".bin-switch-tape").textContent = hi() ? meta.labelHi : meta.labelEn
+      btn.querySelector(".bin-switch-desc").textContent = hi() ? meta.descHi : meta.descEn
+      btn.querySelector(".bin-switch-count").textContent = n + (hi() ? " सत्यापित नियम" : " verified rules")
+    }
+    if (searchInput) {
+      searchInput.placeholder = hi()
+        ? "केले का छिलका, chai patti, akhbar या बैटरी खोजें..."
+        : "Try banana peel, chai patti, संतरे का छिलका or battery..."
+    }
+    if (hintNode && viewerBooted) {
+      hintNode.textContent = hi() ? "घुमाने के लिए खींचें या ढक्कन दबाएँ" : "Drag to rotate or tap the lid"
+    }
+    renderQuickChips()
+    renderAll()
+  }
+
+  if (!root.ready) {
+    root.ready = true
+    buildSwitcherButtons()
     for (const btn of lidBtns) {
       btn.onclick = () => setLidDegrees(btn.dataset.lid)
     }
@@ -257,27 +529,39 @@ function renderPage({ parentElement, data }) {
     if (searchInput) {
       searchInput.oninput = () => {
         state.query = searchInput.value
-        renderGallery()
+        renderAll()
       }
     }
-    function translateStudio(){
-      for(const btn of switcher.querySelectorAll("[data-stream]")){
-        const key=btn.dataset.stream
-        const n=catalog.filter(e=>e.category===key).length
-        btn.querySelector("strong").textContent=hi()?hindi[key][0]:key
-        btn.querySelector(".bin-switch-meta span").textContent=n+(hi()?" सत्यापित नियम":" verified rules")
-      }
-      searchInput.placeholder=hi()?"वस्तु या नियम संख्या खोजें":"Filter by item or rule ID..."
-      hintNode.textContent=hi()?"घुमाने के लिए खींचें या ढक्कन दबाएँ":"Drag to rotate or tap the lid"
-      const group=state.group
-      renderStream(state.stream)
-      if(group!=="All"){
-        const groupIndex=[...new Set(catalog.filter(e=>e.category===state.stream).map(e=>e.group))].indexOf(group)
-        subgrid.children[groupIndex+1]?.click()
+    if (searchClear) {
+      searchClear.onclick = () => {
+        state.query = ""
+        if (searchInput) {
+          searchInput.value = ""
+          searchInput.focus()
+        }
+        renderAll()
       }
     }
-    host.addEventListener("bc-lang-change",translateStudio,{signal:host.listeners.signal})
+    if (clearCatBtn) {
+      clearCatBtn.onclick = () => {
+        state.stream = ""
+        state.group = "All"
+        renderAll()
+        switcher?.scrollIntoView({ behavior: "smooth", block: "center" })
+      }
+    }
+    if (resetFiltersBtn) {
+      resetFiltersBtn.onclick = () => {
+        state.query = ""
+        state.group = "All"
+        if (searchInput) searchInput.value = ""
+        renderAll()
+      }
+    }
+    host.addEventListener("bc-lang-change", translateStudio, { signal: host.listeners.signal })
     translateStudio()
-    init3DViewer()
+    if (initialStream && studioBand) {
+      requestAnimationFrame(() => studioBand.scrollIntoView({ behavior: "instant", block: "start" }))
+    }
   }
 }

@@ -26,6 +26,7 @@ from bincursion.i18n import i18n_payload
 from bincursion.journey import handover_draft, journey_payload
 from bincursion.locality import resolve_locality
 from bincursion.lookup import response
+from bincursion.matcher import ALIASES
 from bincursion.notifications import RECIPIENT, notify_report
 from bincursion.quiz import build_quiz_bank
 from bincursion.readiness import evaluate_readiness, readiness_payload
@@ -76,6 +77,94 @@ def readiness_payload_json():
     return json.dumps(readiness_payload(), ensure_ascii=False).replace("</", "<\\/")
 
 
+_ITEM_IMAGE_OVERRIDES = {
+    "BC-W001": "banana-peel",
+    "BC-W050": "banana-peel",
+    "BC-W002": "orange-peel",
+    "BC-W003": "orange-peel",
+    "BC-W013": "orange-peel",
+    "BC-W036": "tea-leaves",
+    "BC-W037": "tea-leaves",
+    "BC-W004": "fruit-peels",
+    "BC-W005": "fruit-peels",
+    "BC-W006": "fruit-peels",
+    "BC-W007": "fruit-peels",
+    "BC-W008": "fruit-peels",
+    "BC-W012": "fruit-peels",
+    "BC-W009": "apple-core",
+    "BC-W010": "apple-core",
+    "BC-W011": "apple-core",
+    "BC-W055": "flowers",
+    "BC-W056": "flowers",
+    "BC-W040": "roti-bread",
+    "BC-W041": "roti-bread",
+    "BC-W042": "roti-bread",
+    "BC-W053": "roti-bread",
+    "BC-W054": "roti-bread",
+    "BC-W021": "veg-stems",
+    "BC-W022": "veg-stems",
+    "BC-W023": "veg-stems",
+    "BC-W024": "veg-stems",
+    "BC-W025": "veg-stems",
+    "BC-W026": "veg-stems",
+    "BC-W027": "veg-stems",
+    "BC-W028": "veg-stems",
+    "BC-W034": "veg-stems",
+    "BC-W035": "veg-stems",
+    "BC-W051": "veg-stems",
+    "BC-W077": "newspaper",
+    "BC-W078": "plastic-bottle",
+    "BC-W079": "plastic-bottle",
+    "BC-W080": "plastic-bottle",
+    "BC-W081": "plastic-bottle",
+    "BC-W082": "plastic-bottle",
+    "BC-W083": "plastic-bottle",
+    "BC-W088": "plastic-bottle",
+    "BC-W093": "plastic-wrap",
+    "BC-W094": "plastic-wrap",
+    "BC-W095": "plastic-wrap",
+    "BC-W096": "plastic-wrap",
+    "BC-W097": "plastic-tub",
+    "BC-W116": "plastic-wrap",
+    "BC-W117": "wrapped-diaper",
+    "BC-W118": "wrapped-diaper",
+    "BC-W119": "wrapped-diaper",
+    "BC-W130": "wrapped-diaper",
+}
+
+
+def item_image_slug(rule_id: str, category: str, item: str) -> str:
+    """Return the matched studio cutout filename stem in static/items/ for any rule."""
+    if rule_id in _ITEM_IMAGE_OVERRIDES:
+        return _ITEM_IMAGE_OVERRIDES[rule_id]
+    text = item.lower()
+    if category == "Wet":
+        if any(w in text for w in ("leftover", "spoiled", "rice", "dal", "poha", "upma", "idli", "sabzi", "chickpea", "khichdi", "mashed", "paneer")):
+            return "cooked-food"
+        return "veg-peels"
+    if category == "Dry":
+        if any(w in text for w in ("box", "carton", "cardboard", "divider", "sleeve")):
+            return "cardboard"
+        if any(w in text for w in ("newspaper", "magazine", "paper", "notebook", "envelope", "flyer", "worksheet", "gift wrap", "calendar", "index card")):
+            return "newspaper"
+        if any(w in text for w in ("glass", "jar", "tumbler")):
+            return "glass-jars"
+        if any(w in text for w in ("metal", "aluminum", "aluminium", "steel", "tin", "foil", "spoon", "plate", "pot")):
+            return "metal-cans"
+        return "plastic-tub"
+    if category == "Sanitary":
+        return "wrapped-sanitary"
+    if "battery" in text or "cell" in text:
+        return "batteries"
+    if any(w in text for w in ("cfl", "fluorescent", "tube", "bulb", "lamp")):
+        return "cfl-bulbs"
+    if any(w in text for w in ("paint", "pesticide")):
+        return "paint-pesticide"
+    if any(w in text for w in ("thermometer", "needle", "syringe", "sharps", "gauze")):
+        return "sharps-medical"
+    return "medicines"
+
+
 @cache
 def catalog_payload_json():
     catalog = catalog_for("48")
@@ -88,6 +177,8 @@ def catalog_payload_json():
             "item": rule.item,
             "category": rule.category,
             "group": item_subgroup(rule.category, rule.item),
+            "aliases": ALIASES.get(rule.id.removeprefix("BC-W"), ""),
+            "img": f"/app/static/items/{item_image_slug(rule.id, rule.category, rule.item)}.webp",
             "sources": list(rule.sources),
         }
         for rule in rules
@@ -453,8 +544,8 @@ def resident():
 
 @st.fragment
 def bins_page():
-    raw_stream = st.query_params.get("stream", "Wet")
-    stream = raw_stream if raw_stream in VALID_STREAMS else "Wet"
+    raw_stream = st.query_params.get("stream", "")
+    stream = raw_stream if raw_stream in VALID_STREAMS else ""
     screen("bins")(key="bins_page", data={"stream": stream})
 
 
