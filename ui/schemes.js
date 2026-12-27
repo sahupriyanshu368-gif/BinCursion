@@ -101,6 +101,15 @@ function renderPage({ parentElement, data, setStateValue }) {
 
     if (!unlocked) return
 
+    if (steward.telemetry) {
+      const t = steward.telemetry
+      if (find("#st-t-lookups")) find("#st-t-lookups").textContent = String(t.total_lookups ?? 0)
+      if (find("#st-t-resolved")) find("#st-t-resolved").textContent = String(t.resolved ?? 0)
+      if (find("#st-t-unknown")) find("#st-t-unknown").textContent = String(t.unknown_safe ?? 0)
+      if (find("#st-t-cond")) find("#st-t-cond").textContent = String(t.condition_checks ?? 0)
+      if (find("#st-t-rate")) find("#st-t-rate").textContent = `${t.safe_unknown_pct ?? 0}%`
+    }
+
     const activeFilter = steward.filter || "all"
     if (filtersWrap) {
       for (const btn of filtersWrap.querySelectorAll(".st-filter-btn")) {

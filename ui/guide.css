@@ -47,7 +47,7 @@
   background:
     radial-gradient(ellipse 68% 46% at 50% 8%, rgba(247, 224, 198, 0.42), transparent 64%),
     linear-gradient(180deg, var(--bg) 0%, #f8f2e8 100%);
-  overflow-x: clip;
+  overflow-x: hidden;
   contain: layout style;
 }
 
@@ -875,24 +875,26 @@
   aspect-ratio: 8.8 / 3.85;
 }
 
-/* 3D Canvas renders IN FRONT of handwritten labels/arrows (z:3 > z:2) while remaining click-through! */
+/* Full-viewport edge-to-edge 3D Canvas (100vw) so the big 3D Bhopal van drives from extreme right to extreme left! */
 .bin-shelf canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(1600px, 100vw);
+  top: -64px;
+  height: calc(100% + 78px);
   z-index: 3;
   pointer-events: none;
 }
 
-/* Compact Plump 2D/3D Game-Style Fluffy Cloud Beside/In-Front of Speaking Bin */
+/* Plump 2D/3D Game-Style Fluffy Cloud with Exact Speaker-Locked Thought Dots */
 .bin-cloud {
   position: absolute;
-  bottom: var(--cloud-y, 58%);
-  left: clamp(114px, var(--cloud-x, 50%), calc(100% - 114px));
-  transform: translate(-50%, 10px) scale(0.84) rotate(-1.2deg);
+  bottom: var(--cloud-y, 64%);
+  left: clamp(134px, var(--cloud-x, 50%), calc(100% - 134px));
+  transform: translate(-50%, 10px) scale(0.86) rotate(-1deg);
   z-index: 6;
-  width: clamp(182px, 18vw, 226px);
+  width: clamp(214px, 22vw, 268px);
   pointer-events: none;
   opacity: 0;
   display: flex;
@@ -903,25 +905,25 @@
 
 .bin-cloud[data-visible="true"] {
   opacity: 1;
-  transform: translate(-50%, 0) scale(1) rotate(-0.8deg);
+  transform: translate(-50%, 0) scale(1) rotate(-0.7deg);
 }
 
-.bin-cloud[data-side="left-of-sanitary"][data-visible="true"],
-.bin-cloud[data-side="left-of-special"][data-visible="true"] {
-  transform: translate(-50%, 0) scale(1) rotate(0.9deg);
+.bin-cloud[data-tail="center-right"][data-visible="true"],
+.bin-cloud[data-tail="right"][data-visible="true"] {
+  transform: translate(-50%, 0) scale(1) rotate(0.7deg);
 }
 
 .bin-cloud-bubble {
   position: relative;
   width: 100%;
-  padding: 11px 14px 10px;
-  border-radius: 30px 34px 28px 32px / 26px 26px 28px 26px;
+  padding: 13px 17px 12px;
+  border-radius: 34px 38px 32px 36px / 28px 28px 30px 28px;
   background: linear-gradient(180deg, #ffffff 0%, #fffaf2 100%);
-  border: 2.5px solid var(--cloud-accent, var(--ink));
+  border: 2.6px solid var(--cloud-accent, var(--ink));
   box-shadow:
-    0 5px 0 var(--cloud-shadow, rgba(34, 27, 24, 0.16)),
-    0 12px 24px rgba(28, 21, 18, 0.14),
-    inset 0 3px 0 rgba(255, 255, 255, 0.95);
+    0 6px 0 var(--cloud-shadow, rgba(34, 27, 24, 0.16)),
+    0 14px 28px rgba(28, 21, 18, 0.15),
+    inset 0 3px 0 rgba(255, 255, 255, 0.96);
   text-align: left;
 }
 
@@ -930,26 +932,26 @@
   content: "";
   position: absolute;
   background: #ffffff;
-  border-top: 2.5px solid var(--cloud-accent, var(--ink));
+  border-top: 2.6px solid var(--cloud-accent, var(--ink));
   border-radius: 50%;
   pointer-events: none;
 }
 
 .bin-cloud-bubble::before {
-  width: 44px;
-  height: 22px;
-  top: -11px;
-  left: 18px;
-  border-left: 2px solid var(--cloud-accent, var(--ink));
+  width: 52px;
+  height: 25px;
+  top: -12px;
+  left: 20px;
+  border-left: 2.2px solid var(--cloud-accent, var(--ink));
   border-right: 1px solid transparent;
 }
 
 .bin-cloud-bubble::after {
-  width: 34px;
-  height: 18px;
-  top: -9px;
-  right: 24px;
-  border-right: 2px solid var(--cloud-accent, var(--ink));
+  width: 40px;
+  height: 20px;
+  top: -10px;
+  right: 26px;
+  border-right: 2.2px solid var(--cloud-accent, var(--ink));
   border-left: 1px solid transparent;
 }
 
@@ -962,28 +964,28 @@
   position: relative;
   z-index: 2;
   display: inline-block;
-  margin-bottom: 4px;
-  padding: 1px 9px;
+  margin-bottom: 5px;
+  padding: 2px 10px;
   border-radius: 999px;
   background: var(--cloud-accent, var(--ink));
   color: #ffffff;
-  font: 700 10.5px/1.3 var(--font-ui);
+  font: 700 11px/1.3 var(--font-ui);
   letter-spacing: 0.02em;
-  transform: rotate(-2deg);
+  transform: rotate(-1.5deg);
   box-shadow: 0 2px 0 rgba(28, 21, 18, 0.14);
 }
 
 .bin-cloud-line {
   position: relative;
   z-index: 2;
-  font: 700 clamp(17px, 1.3vw, 19px)/1.16 var(--font-hand);
+  font: 700 clamp(18px, 1.45vw, 20.5px)/1.18 var(--font-hand);
   color: var(--ink);
-  min-height: 2.3em;
+  min-height: 2.4em;
 }
 
 .bin-cloud-caret {
   display: inline-block;
-  width: 2px;
+  width: 2.5px;
   height: 0.9em;
   vertical-align: -0.1em;
   margin-left: 2px;
@@ -996,17 +998,53 @@
   to { opacity: 0; }
 }
 
-.cloud-dot {
-  display: block;
-  border-radius: 50%;
-  background: #ffffff;
-  border: 2px solid var(--cloud-accent, var(--ink));
-  box-shadow: 0 2px 0 var(--cloud-shadow, rgba(28, 21, 18, 0.14));
+.cloud-dots {
+  position: relative;
+  width: 100%;
+  height: 36px;
+  pointer-events: none;
 }
 
-.cloud-dot.d1 { width: 12px; height: 11px; margin-top: 5px; transform: translateX(-5px); }
-.cloud-dot.d2 { width: 8px; height: 8px; margin-top: 3px; transform: translateX(-1px); }
-.cloud-dot.d3 { width: 5px; height: 5px; margin-top: 2px; transform: translateX(3px); }
+.cloud-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2.2px solid var(--cloud-accent, var(--ink));
+  box-shadow: 0 2px 0 var(--cloud-shadow, rgba(28, 21, 18, 0.16));
+  transition: left 280ms var(--ease-out), top 280ms var(--ease-out);
+}
+
+.cloud-dot.d1 { width: 14px; height: 13px; top: 4px; left: 50%; transform: translateX(-50%); }
+.cloud-dot.d2 { width: 10px; height: 9.5px; top: 18px; left: 50%; transform: translateX(-50%); }
+.cloud-dot.d3 { width: 6.5px; height: 6.5px; top: 29px; left: 50%; transform: translateX(-50%); }
+
+/* Speaker-locked tail trails so dots ALWAYS point directly at the talking bin! */
+.bin-cloud[data-tail="left"] .cloud-dot.d1 { left: 32%; }
+.bin-cloud[data-tail="left"] .cloud-dot.d2 { left: 22%; }
+.bin-cloud[data-tail="left"] .cloud-dot.d3 { left: 13%; }
+
+.bin-cloud[data-tail="center-left"] .cloud-dot.d1 { left: 46%; }
+.bin-cloud[data-tail="center-left"] .cloud-dot.d2 { left: 42%; }
+.bin-cloud[data-tail="center-left"] .cloud-dot.d3 { left: 38%; }
+
+.bin-cloud[data-tail="center-right"] .cloud-dot.d1 { left: 54%; }
+.bin-cloud[data-tail="center-right"] .cloud-dot.d2 { left: 58%; }
+.bin-cloud[data-tail="center-right"] .cloud-dot.d3 { left: 62%; }
+
+.bin-cloud[data-tail="right"] .cloud-dot.d1 { left: 68%; }
+.bin-cloud[data-tail="right"] .cloud-dot.d2 { left: 78%; }
+.bin-cloud[data-tail="right"] .cloud-dot.d3 { left: 87%; }
+
+/* Smooth Bilingual Wave Auto-Fade on Hero Dustbin Labels */
+.bin-lbl-text {
+  display: inline-block;
+  font-style: normal;
+  transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bin-lbl-text.is-fading {
+  opacity: 0;
+  transform: translateY(-5px);
+}
 
 .page .bin-tile {
   position: relative;

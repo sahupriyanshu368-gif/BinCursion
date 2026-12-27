@@ -2,23 +2,23 @@
   <section class="hero-band">
     <div class="hero-inner">
       <div class="hero-copy">
-        <div class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>Ward 48 · Arera Colony, Bhopal</div>
-        <h1>Know your bin. Sort at <span class="stroke-word">source.</span></h1>
-        <p id="intro" aria-live="polite">Search 169 verified Ward 48 items in English, Hindi or Hinglish to see where each one goes.</p>
+        <div class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span><span data-i18n="hero.eyebrow">Ward 48 · Arera Colony, Bhopal</span></div>
+        <h1><span data-i18n="hero.title_lead">Know your bin. Sort at </span><span class="stroke-word" data-i18n="hero.title_accent">source.</span></h1>
+        <p id="intro" aria-live="polite" data-i18n="hero.intro">Search 169 verified Ward 48 items in English, Hindi or Hinglish to see where each one goes.</p>
         <div id="search">
           <div class="search-wrap">
             <span class="search-hand-note" aria-hidden="true">EN · हिंदी · Hinglish<svg viewBox="0 0 54 28"><path d="M4 6 Q24 24 48 16 M39 10 L49 16 L41 23"/></svg></span>
             <form role="search">
               <span class="lens" aria-hidden="true"></span>
-              <input type="search" maxlength="100" placeholder="Search kela, pizza box, बैटरी..." aria-label="Search for an item" autocomplete="off">
-              <button class="go" aria-label="Search"><span>Search</span><svg class="go-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
+              <input type="search" maxlength="100" placeholder="Search kela, pizza box, बैटरी..." data-i18n-placeholder="hero.placeholder" aria-label="Search for an item" autocomplete="off">
+              <button class="go" aria-label="Search"><span data-i18n="hero.search_btn">Search</span><svg class="go-arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
             </form>
           </div>
           <aside aria-label="Quick lookups"><div class="quick"></div></aside>
           <div id="results" aria-live="polite"></div>
           <div class="hero-action-row">
-            <a class="explore-link" href="/bins" target="_self">Explore 3D bins <span aria-hidden="true">↗</span></a>
-            <button type="button" class="other-ward" id="other">I live in another ward</button>
+            <a class="explore-link" href="/bins" target="_self"><span data-i18n="hero.explore_bins">Explore 3D bins</span> <span aria-hidden="true">↗</span></a>
+            <button type="button" class="other-ward" id="other" data-i18n="hero.other_ward">I live in another ward</button>
           </div>
         </div>
         <div id="wards" hidden>
@@ -27,42 +27,44 @@
       </div>
       <div class="hero-stage" data-active="" role="group" aria-label="Four household waste bins">
         <div class="bin-shelf">
-          <div class="bin-cloud" id="bin-cloud" data-stream="" data-visible="false" aria-hidden="true">
+          <div class="bin-cloud" id="bin-cloud" data-stream="" data-tail="left" data-visible="false" aria-hidden="true">
             <div class="bin-cloud-bubble">
               <span class="bin-cloud-tag"></span>
               <div class="bin-cloud-line"><span class="bin-cloud-text"></span><span class="bin-cloud-caret"></span></div>
             </div>
-            <span class="cloud-dot d1"></span>
-            <span class="cloud-dot d2"></span>
-            <span class="cloud-dot d3"></span>
+            <div class="cloud-dots">
+              <span class="cloud-dot d1"></span>
+              <span class="cloud-dot d2"></span>
+              <span class="cloud-dot d3"></span>
+            </div>
           </div>
           <canvas aria-hidden="true"></canvas>
           <button type="button" class="bin-tile" data-bin="Wet" aria-label="Wet bin" aria-pressed="false">
-            <span>Wet<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
+            <span><em class="bin-lbl-text" data-en="Wet" data-hi="गीला कचरा">Wet</em><svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
             <div class="bin-loader" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14"/></svg><em class="bin-pct">0%</em></div>
             <img src="/app/static/bins/green.webp" alt="" width="321" height="520" loading="lazy">
           </button>
           <button type="button" class="bin-tile" data-bin="Dry" aria-label="Dry bin" aria-pressed="false">
-            <span>Dry<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
+            <span><em class="bin-lbl-text" data-en="Dry" data-hi="सूखा कचरा">Dry</em><svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
             <div class="bin-loader" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14"/></svg><em class="bin-pct">0%</em></div>
             <img src="/app/static/bins/blue.webp" alt="" width="321" height="520" loading="lazy">
           </button>
           <button type="button" class="bin-tile" data-bin="Sanitary" aria-label="Sanitary bin" aria-pressed="false">
-            <span>Sanitary<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
+            <span><em class="bin-lbl-text" data-en="Sanitary" data-hi="सैनिटरी">Sanitary</em><svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
             <div class="bin-loader" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14"/></svg><em class="bin-pct">0%</em></div>
             <img src="/app/static/bins/red.webp" alt="" width="321" height="520" loading="lazy">
           </button>
           <button type="button" class="bin-tile" data-bin="Special care" aria-label="Special care bin" aria-pressed="false">
-            <span>Special care<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
+            <span><em class="bin-lbl-text" data-en="Special care" data-hi="विशेष देखभाल">Special care</em><svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
             <div class="bin-loader" aria-hidden="true"><svg viewBox="0 0 36 36"><circle class="ring-bg" cx="18" cy="18" r="14"/><circle class="ring-fg" cx="18" cy="18" r="14"/></svg><em class="bin-pct">0%</em></div>
             <img src="/app/static/bins/black.webp" alt="" width="321" height="520" loading="lazy">
           </button>
         </div>
         <div class="stage-bar">
-          <p id="stage-note" aria-live="polite">Tap any bin to open its lid. Drag to rotate.</p>
+          <p id="stage-note" aria-live="polite" data-i18n="hero.stage_note">Tap any bin to open its lid. Drag to rotate.</p>
           <button type="button" class="banter-switch" id="hero-toggle-banter" aria-pressed="true">
             <span class="banter-dot" aria-hidden="true"></span>
-            <span class="banter-lbl">Bin chat: ON</span>
+            <span class="banter-lbl" data-i18n="hero.banter_on">Bin chat: ON</span>
           </button>
         </div>
       </div>

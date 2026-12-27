@@ -28,6 +28,41 @@ function setupBar(shell) {
       find(".topbar .brand")?.focus({preventScroll:true})
     }
   }
+
+  // Bilingual EN / Hindi UI toggle persisted across all BinCursion routes
+  const langBtn = find("#lang-toggle")
+  const i18nNode = find("#i18n-data")
+  let i18n = null
+  if (i18nNode) {
+    try { i18n = JSON.parse(i18nNode.textContent) } catch { i18n = null }
+  }
+  function applyLang(lang) {
+    const code = lang === "hi" ? "hi" : "en"
+    shell.dataset.lang = code
+    try { localStorage.setItem("bc_lang", code) } catch {}
+    if (langBtn) {
+      langBtn.dataset.activeLang = code
+      langBtn.setAttribute("aria-pressed", code === "hi" ? "true" : "false")
+    }
+    const dict = i18n?.strings?.[code]
+    if (dict) {
+      shell.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n
+        if (dict[key]) el.textContent = dict[key]
+      })
+      shell.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const key = el.dataset.i18nPlaceholder
+        if (dict[key]) el.setAttribute("placeholder", dict[key])
+      })
+    }
+    shell.dispatchEvent(new CustomEvent("bc-lang-change", { detail: { lang: code, i18n } }))
+  }
+  let savedLang = "en"
+  try { savedLang = localStorage.getItem("bc_lang") || "en" } catch {}
+  applyLang(savedLang)
+  if (langBtn) {
+    langBtn.onclick = () => applyLang(shell.dataset.lang === "hi" ? "en" : "hi")
+  }
   let active
   function close(restore = false) {
     if (!active) return

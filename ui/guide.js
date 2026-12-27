@@ -268,6 +268,8 @@ function renderPage({ parentElement, data, setStateValue }) {
     state.userTouched = false
 
     let autoIndex = -1
+    let listenerIndex = -1
+    let spinnerIndex = -1
     let autoStepTimer = 0
     let typeTimer = 0
     let isTyping = false
@@ -275,19 +277,58 @@ function renderPage({ parentElement, data, setStateValue }) {
     let dragging = false
     let banterPaused = false
     let speakStartedAt = 0
-    const tourOrder = [0, 1, 2, 3]
-    // Compact game cloud positioned cleanly beside/in-front of each bin (never climbing up into top buttons!)
-    const cloudCoords = [
-      { x: "23%", y: "58%", side: "right-of-wet" },
-      { x: "50%", y: "60%", side: "right-of-dry" },
-      { x: "50%", y: "60%", side: "left-of-sanitary" },
-      { x: "77%", y: "58%", side: "left-of-special" }
+
+    // Ensemble choreography: Speaker talks to Listener while a 3rd Bystander bin reacts with a curious 360° spin!
+    const ENSEMBLE_BEATS = [
+      { speaker: 0, listener: 1, spinner: 2, tail: "left", x: "20%", y: "64%" },
+      { speaker: 1, listener: 0, spinner: 3, tail: "center-left", x: "38.5%", y: "66%" },
+      { speaker: 2, listener: 3, spinner: 0, tail: "center-right", x: "61.5%", y: "66%" },
+      { speaker: 3, listener: 2, spinner: 1, tail: "right", x: "80%", y: "64%" }
     ]
 
     const cloud = find("#bin-cloud")
     const cloudTag = cloud?.querySelector(".bin-cloud-tag")
     const cloudText = cloud?.querySelector(".bin-cloud-text")
     const toggleBanterBtn = find("#hero-toggle-banter")
+
+    // Smooth staggered Bilingual wave fade on Hero bin labels (Wet ↔ गीला कचरा, Dry ↔ सूखा कचरा, etc.)
+    const binLblTexts = binTiles.map(t => t.querySelector(".bin-lbl-text"))
+    let showingHindiBins = (page.closest(".shell")?.dataset.lang === "hi")
+    function swapBinLabels(toHindi, instant = false) {
+      showingHindiBins = toHindi
+      binLblTexts.forEach((node, idx) => {
+        if (!node) return
+        const nextText = toHindi ? node.dataset.hi : node.dataset.en
+        if (instant) {
+          node.textContent = nextText
+          node.classList.remove("is-fading")
+          return
+        }
+        setTimeout(() => {
+          if (signal?.aborted) return
+          node.classList.add("is-fading")
+          setTimeout(() => {
+            if (signal?.aborted) return
+            node.textContent = nextText
+            node.classList.remove("is-fading")
+          }, 260)
+        }, idx * 190)
+      })
+    }
+    swapBinLabels(showingHindiBins, true)
+    const labelCycleInterval = setInterval(() => {
+      if (signal?.aborted || document.hidden) return
+      swapBinLabels(!showingHindiBins, false)
+    }, 4400)
+    const shellNode = page.closest(".shell")
+    shellNode?.addEventListener("bc-lang-change", ev => {
+      swapBinLabels(ev.detail?.lang === "hi", false)
+      const lblNode = toggleBanterBtn?.querySelector(".banter-lbl")
+      if (lblNode && ev.detail?.i18n?.strings?.[ev.detail.lang]) {
+        const d = ev.detail.i18n.strings[ev.detail.lang]
+        lblNode.textContent = banterPaused ? (d["hero.banter_off"] || "Bin chat: OFF") : (d["hero.banter_on"] || "Bin chat: ON")
+      }
+    }, { signal })
 
     // Individual per-bin circular percentage buffer while WebGL initializes (no static-image flash!)
     const pctNodes = binTiles.map(t => t.querySelector(".bin-pct"))
@@ -324,6 +365,8 @@ function renderPage({ parentElement, data, setStateValue }) {
         swayOffsets.fill(0)
         hopOffsets.fill(0)
         autoIndex = -1
+        listenerIndex = -1
+        spinnerIndex = -1
         state.drawBins?.()
       }
     }
@@ -333,7 +376,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       cloudText.textContent = text.slice(0, idx)
       if (idx < text.length) {
         isTyping = true
-        typeTimer = setTimeout(() => typeCloudCopy(text, idx + 1), 36)
+        typeTimer = setTimeout(() => typeCloudCopy(text, idx + 1), 35)
       } else {
         isTyping = false
       }
@@ -344,30 +387,31 @@ function renderPage({ parentElement, data, setStateValue }) {
         stopAutoTour()
         return
       }
-      const nextIdx = tourOrder[tourStep % tourOrder.length]
+      const beat = ENSEMBLE_BEATS[tourStep % ENSEMBLE_BEATS.length]
       tourStep++
-      autoIndex = nextIdx
+      autoIndex = beat.speaker
+      listenerIndex = beat.listener
+      spinnerIndex = beat.spinner
       speakStartedAt = performance.now()
       isTyping = true
-      const name = binTiles[nextIdx].dataset.bin
+      const name = binTiles[autoIndex].dataset.bin
       binTiles.forEach((t, i) => {
-        if (i === nextIdx) t.dataset.auto = "true"
+        if (i === autoIndex) t.dataset.auto = "true"
         else delete t.dataset.auto
       })
 
-      // Neighbor bin turns gently toward speaker to listen
+      // Speaker turns slightly toward its conversation partner; Listener turns to face Speaker!
       swayOffsets.fill(0)
       hopOffsets.fill(0)
-      if (nextIdx + 1 < 4) swayOffsets[nextIdx + 1] = -0.22
-      if (nextIdx - 1 >= 0) swayOffsets[nextIdx - 1] = 0.22
+      swayOffsets[autoIndex] = Math.sign(listenerIndex - autoIndex) * 0.24
+      swayOffsets[listenerIndex] = Math.sign(autoIndex - listenerIndex) * 0.32
       state.drawBins?.()
 
       const info = CLOUD_LINES[name]
-      const pos = cloudCoords[nextIdx]
-      if (cloud && info && pos) {
-        cloud.style.setProperty("--cloud-x", pos.x)
-        cloud.style.setProperty("--cloud-y", pos.y)
-        cloud.dataset.side = pos.side
+      if (cloud && info) {
+        cloud.style.setProperty("--cloud-x", beat.x)
+        cloud.style.setProperty("--cloud-y", beat.y)
+        cloud.dataset.tail = beat.tail
         cloud.dataset.stream = name
         if (cloudTag) cloudTag.textContent = info.tag
         if (cloudText) cloudText.textContent = ""
@@ -376,16 +420,18 @@ function renderPage({ parentElement, data, setStateValue }) {
         typeTimer = setTimeout(() => typeCloudCopy(info.copy, 1), 150)
       }
 
-      // Calm, comfortable hold before smoothly handing off to the next bin
+      // Comfortable beat duration so Speaker, Listener and 3rd spinning bin play out naturally
       autoStepTimer = setTimeout(() => {
-        if (autoIndex !== nextIdx) return
+        if (autoIndex !== beat.speaker) return
         swayOffsets.fill(0)
         isTyping = false
         clearCloud()
         autoIndex = -1
+        listenerIndex = -1
+        spinnerIndex = -1
         state.drawBins?.()
-        autoStepTimer = setTimeout(runAutoStep, 760)
-      }, 4700)
+        autoStepTimer = setTimeout(runAutoStep, 720)
+      }, 4800)
     }
 
     function scheduleAutoTour(delay = 550) {
@@ -397,7 +443,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     let heroVan3d = null
     let vanDriveActive = false
     let vanStartAt = 0
-    const VAN_DURATION_MS = 3500
+    const VAN_DURATION_MS = 4600
     let introDone = false
 
     function finishIntro() {
@@ -417,23 +463,42 @@ function renderPage({ parentElement, data, setStateValue }) {
     state.scheduleAutoTour = scheduleAutoTour
     state.finishIntro = finishIntro
 
-    modelScene(find(".bin-shelf canvas"), 8.8, 3.85, ({T, scene, tools, draw}) => {
+    const canvasEl = find(".bin-shelf canvas")
+    modelScene(canvasEl, 9.6, 4.55, ({T, scene, camera, tools, draw}) => {
       state.drawBins = draw
+      const binWorldX = [-3.3, -1.1, 1.1, 3.3]
       const bins = binTiles.map((tile, i) => {
         const bin = buildBin(tools, scene, tile.dataset.bin)
-        bin.root.position.set((i - 1.5)*2.2, -1.58, 0)
+        bin.root.position.set(binWorldX[i], -1.62, 0)
         bin.lid.rotation.x = 0
         bin.root.scale.setScalar(0.01)
         return bin
       })
 
-      // Real 3D Bhopal Collection Van inside the Hero scene! Cruises slowly right-to-left along the Hero road.
+      // Keep the 4 3D bins pixel-centered on their .bin-tile buttons even inside the full-bleed 100vw canvas
+      function syncBinColumns() {
+        const cRect = canvasEl.getBoundingClientRect()
+        if (!cRect.width || !camera.right) return
+        const worldSpan = camera.right - camera.left
+        binTiles.forEach((tile, i) => {
+          const tRect = tile.getBoundingClientRect()
+          const cxRatio = ((tRect.left + tRect.width / 2) - cRect.left) / cRect.width
+          const wx = camera.left + cxRatio * worldSpan
+          binWorldX[i] = wx
+          bins[i].root.position.x = wx
+        })
+      }
+      const colObs = new ResizeObserver(() => { syncBinColumns(); draw() })
+      colObs.observe(canvasEl)
+      signal?.addEventListener("abort", () => colObs.disconnect(), { once: true })
+
+      // Real 3D Bhopal Collection Van — Hero-sized (scale 0.56) cruising FULL WIDTH extreme right -> extreme left!
       if (typeof buildBhopalVan === "function") {
         const built = buildBhopalVan({ T, scene, tools })
         heroVan3d = built.van
-        heroVan3d.scale.setScalar(0.36)
+        heroVan3d.scale.setScalar(0.56)
         heroVan3d.rotation.y = Math.PI
-        heroVan3d.position.set(6.8, -1.62, 1.55)
+        heroVan3d.position.set(11.5, -1.44, 2.0)
         heroVan3d.visible = false
       }
 
@@ -441,68 +506,93 @@ function renderPage({ parentElement, data, setStateValue }) {
         const c1 = 1.6, c3 = c1 + 1
         return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2)
       }
-      // Drop timing as the 3D van smoothly passes each slot right -> left (3 -> 2 -> 1 -> 0)
-      const dropStartMs = [2480, 1940, 1400, 860]
+      const dropAt = [0, 0, 0, 0]
       const dropDurMs = 560
 
       return blend => {
         let moving = false
         const now = performance.now()
+        syncBinColumns()
 
-        // 1. Real 3D Bhopal Van slow right-to-left cruise dropping each bin behind it
+        // 1. Full-viewport 3D Bhopal Van right-to-left cruise revealing each bin right behind its bumper!
         if (vanDriveActive && !introDone) {
           const elapsed = now - vanStartAt
           const p = Math.min(1, elapsed / VAN_DURATION_MS)
-          // Smooth sine-in-out cruise across the Hero road
           const eased = 0.5 - 0.5 * Math.cos(Math.PI * p)
+          const startX = Math.max(camera.right || 6.4, 6.2) + 3.4
+          const endX = Math.min(camera.left || -6.4, -6.2) - 3.8
+          const vanX = startX + (endX - startX) * eased
           if (heroVan3d) {
             heroVan3d.visible = true
-            heroVan3d.position.x = 6.8 - 13.8 * eased
-            heroVan3d.position.y = -1.62 + Math.abs(Math.sin(elapsed * 0.012)) * 0.032
+            heroVan3d.position.x = vanX
+            heroVan3d.position.y = -1.44 + Math.abs(Math.sin(elapsed * 0.011)) * 0.04
           }
           for (let idx = 0; idx < 4; idx++) {
-            const u = Math.max(0, Math.min(1, (elapsed - dropStartMs[idx]) / dropDurMs))
+            if (!dropAt[idx] && vanX <= binWorldX[idx] - 0.25) dropAt[idx] = now
+            const u = dropAt[idx] ? Math.max(0, Math.min(1, (now - dropAt[idx]) / dropDurMs)) : 0
             reveal[idx] = u > 0 ? Math.max(0.01, easeOutBack(u)) : 0
             const lbl = binTiles[idx].querySelector("span")
-            if (lbl) lbl.style.opacity = String(Math.min(1, u * 1.3))
+            if (lbl) lbl.style.opacity = String(Math.min(1, u * 1.35))
           }
           moving = true
-          if (elapsed >= VAN_DURATION_MS + 220) {
+          if (elapsed >= VAN_DURATION_MS + 240) {
             finishIntro()
-            if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(420)
+            if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(380)
           }
         }
 
-        // 2. Calmer, organic Pixar-style talking character motion
+        // 2. Living 4-bin ensemble conversation: Speaker talks to Listener, Listener nods/reacts, 3rd bin spins 360°!
         const t = (now - speakStartedAt) / 1000
         const talkingNow = introDone && !stage.dataset.active && !opened.size && autoIndex !== -1 && !banterPaused
         bins.forEach(({root, lid, body}, i) => {
           const name = binTiles[i].dataset.bin
           const chosen = stage.dataset.active === name
           const manuallyOpen = !stage.dataset.active && opened.has(name)
-          const autoOpen = talkingNow && autoIndex === i
+          const isSpeaker = talkingNow && autoIndex === i
+          const isListener = talkingNow && listenerIndex === i
+          const isSpinner = talkingNow && spinnerIndex === i
 
           let targetLid = chosen ? -1.02 : manuallyOpen ? -0.92 : 0
           let targetYaw = angles[i] + swayOffsets[i]
           let targetTilt = 0
           let talkBounce = 0
 
-          if (autoOpen) {
-            const chatter = isTyping ? Math.sin(t * 7.2) * 0.09 : Math.sin(t * 2.4) * 0.03
+          if (isSpeaker) {
+            const chatter = isTyping ? Math.sin(t * 7.0) * 0.085 : Math.sin(t * 2.2) * 0.03
             targetLid = -0.74 + chatter
-            targetYaw = angles[i] + Math.sin(t * 1.35) * 0.28
-            targetTilt = Math.sin(t * 2.1) * 0.042
-            talkBounce = Math.abs(Math.sin(t * 2.1)) * 0.055
+            targetYaw = angles[i] + swayOffsets[i] + Math.sin(t * 1.35) * 0.22
+            targetTilt = Math.sin(t * 2.0) * 0.038
+            talkBounce = Math.abs(Math.sin(t * 2.0)) * 0.05
             moving = true
-          } else if (talkingNow && Math.abs(i - autoIndex) === 1) {
-            targetTilt = (i < autoIndex ? -1 : 1) * 0.03
+          } else if (isListener) {
+            // Conversation partner actively turns toward speaker, peeks lid & nods happily in response!
+            const reactPulse = Math.max(0, Math.sin(t * 2.4 - 0.8))
+            targetLid = -0.18 * reactPulse
+            targetYaw = angles[i] + swayOffsets[i] + Math.sin(t * 1.6) * 0.1
+            targetTilt = Math.sign(autoIndex - i) * 0.045 + Math.sin(t * 2.6) * 0.024
+            talkBounce = reactPulse * 0.045
+            moving = true
+          } else if (isSpinner) {
+            // 3rd bystander bin performs a smooth playful 360° spin in place mid-conversation!
+            const spinProgress = Math.max(0, Math.min(1, (t - 1.0) / 1.55))
+            const easedSpin = spinProgress < 0.5
+              ? 2 * spinProgress * spinProgress
+              : 1 - Math.pow(-2 * spinProgress + 2, 2) / 2
+            targetYaw = angles[i] + easedSpin * Math.PI * 2
+            talkBounce = Math.sin(spinProgress * Math.PI) * 0.08
+            targetTilt = Math.sin(spinProgress * Math.PI) * 0.05
+            moving = true
+          } else if (talkingNow) {
+            // 4th bin stays gently alive with subtle idle sway
+            targetYaw = angles[i] + Math.sin(t * 0.9) * 0.08
+            targetTilt = Math.sin(t * 1.1) * 0.015
             moving = true
           }
 
           const s = Math.max(0.01, reveal[i])
           root.scale.setScalar(s)
-          const targetY = -1.58 + (1 - Math.min(1, reveal[i])) * 0.62 + hopOffsets[i] + talkBounce
-          const smooth = autoOpen ? Math.min(0.16, blend) : Math.min(0.24, blend)
+          const targetY = -1.62 + (1 - Math.min(1, reveal[i])) * 0.62 + hopOffsets[i] + talkBounce
+          const smooth = isSpinner ? Math.min(0.28, blend) : isSpeaker ? Math.min(0.16, blend) : Math.min(0.22, blend)
           moving = approach(root.position, "y", targetY, smooth) || moving
           moving = approach(body.rotation, "y", targetYaw, smooth) || moving
           moving = approach(body.rotation, "z", targetTilt, smooth) || moving
@@ -618,6 +708,7 @@ function renderPage({ parentElement, data, setStateValue }) {
 
     signal?.addEventListener("abort", () => {
       clearInterval(loaderInterval)
+      clearInterval(labelCycleInterval)
       stopAutoTour()
       finishIntro()
     }, { once: true })

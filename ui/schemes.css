@@ -380,6 +380,44 @@
   border-color: rgba(185, 28, 28, 0.24);
 }
 
+.st-telemetry {
+  margin: 18px 0 20px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: #faf6ef;
+  border: 1px solid var(--border-subtle);
+}
+.st-tel-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.st-tel-head small { color: var(--muted); font-size: 12.5px; }
+.st-tel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.st-tel-grid > div {
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.st-tel-grid strong {
+  display: block;
+  font: 800 22px/1.1 var(--font-hero);
+  color: var(--ink);
+}
+.st-tel-grid span {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
 .st-workbench { margin-top: 22px; }
 
 .st-kpis {

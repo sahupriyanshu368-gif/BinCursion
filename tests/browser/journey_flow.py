@@ -24,11 +24,21 @@ def check_journey_and_quiz():
         expect(page.locator(".jn-impact-card")).to_contain_text("Grease ruins paper")
         expect(page.locator(".jn-handover-line")).to_contain_text("unverified")
 
-        # 2. Dedicated /quiz page
+        # 2. Dedicated visual /quiz page (3D bin cards, item spotlight, clue & safety drawer)
         page.goto(BASE + "/quiz")
-        page.locator(".q-choice").first.wait_for(timeout=15000)
+        page.locator(".qz-bin-grid .q-choice img").first.wait_for(timeout=15000)
+        expect(page.locator(".qz-sticker-medallion svg")).to_be_visible()
+        page.locator("#qz-clue-btn").click()
+        expect(page.locator("#qz-clue-text")).to_be_visible()
         page.locator(".q-choice").first.click()
         expect(page.locator(".quiz-feedback")).to_be_visible()
+        expect(page.locator(".qz-fb-cards")).to_be_visible()
+
+        # 3. Bilingual EN / Hindi toggle in navbar
+        page.locator("#lang-toggle").click()
+        expect(page.locator("#lang-toggle")).to_have_attribute("aria-pressed", "true")
+        page.locator("#lang-toggle").click()
+        expect(page.locator("#lang-toggle")).to_have_attribute("aria-pressed", "false")
 
         # Mobile zero-overflow check on /journey
         page.goto(BASE + "/journey")

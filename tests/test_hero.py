@@ -103,6 +103,21 @@ def test_hero_stats_and_catalog_payload_reflect_all_169_rules():
     assert by_id["BC-W162"]["group"] == "Batteries"
 
 
+def test_bilingual_ui_telemetry_and_visual_quiz_markup():
+    navbar_html = (ROOT / "ui" / "navbar.html").read_text(encoding="utf-8")
+    guide_html = (ROOT / "ui" / "guide.html").read_text(encoding="utf-8")
+    quiz_html = (ROOT / "ui" / "quiz.html").read_text(encoding="utf-8")
+    quiz_js = (ROOT / "ui" / "quiz.js").read_text(encoding="utf-8")
+    schemes_html = (ROOT / "ui" / "schemes.html").read_text(encoding="utf-8")
+
+    assert 'id="lang-toggle"' in navbar_html
+    assert 'class="bin-lbl-text"' in guide_html
+    assert 'data-hi="गीला कचरा"' in guide_html
+    assert 'id="quiz-modes"' in quiz_html
+    assert 'qz-bin-grid' in quiz_js
+    assert 'id="st-telemetry"' in schemes_html
+
+
 def test_app_starts_cleanly():
     app = AppTest.from_file(str(ROOT / "streamlit_app.py")).run()
     assert not app.exception

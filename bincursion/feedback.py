@@ -31,6 +31,13 @@ VALID_REASONS = {
     "hazard_concern",
 }
 VALID_STATUSES = {"open", "reviewed", "resolved"}
+VALID_TELEMETRY_OUTCOMES = {
+    "resolved",
+    "unknown_unlisted",
+    "unknown_contaminated",
+    "condition_check",
+    "other_ward",
+}
 
 
 def steward_passcode() -> str:
@@ -73,6 +80,18 @@ def _connect(db_path: Path | str = DEFAULT_DB) -> sqlite3.Connection:
         conn.execute("ALTER TABLE feedback_reports ADD COLUMN resolution_note TEXT NOT NULL DEFAULT ''")
     if "updated_at" not in cols:
         conn.execute("ALTER TABLE feedback_reports ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''")
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS telemetry_events (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at TEXT NOT NULL,
+            ward TEXT NOT NULL,
+            outcome TEXT NOT NULL,
+            stream TEXT NOT NULL,
+            catalog_version TEXT NOT NULL
+        )
+        """
+    )
     conn.commit()
     return conn
 
@@ -216,4 +235,67 @@ def feedback_summary(db_path: Path | str = DEFAULT_DB) -> dict[str, int]:
         "reviewed": int((df["status"] == "reviewed").sum()),
         "resolved": int((df["status"] == "resolved").sum()),
         "worker_missorts": int((df["report_type"] == "worker_missort").sum()),
+    }
+
+
+def record_lookup_telemetry(
+    *,
+    ward: str,
+    outcome: str,
+    stream: str = "Unknown",
+    catalog_version: str = "ward48-v2",
+    db_path: Path | str = DEFAULT_DB,
+) -> dict:
+    """Record a strictly privacy-safe aggregate lookup outcome (zero raw user queries)."""
+    if outcome not in VALID_TELEMETRY_OUTCOMES:
+        raise ValueError(f"Unsupported telemetry outcome: {outcome}")
+    cleaned_ward = str(ward or "48").strip()[:16] or "48"
+    cleaned_stream = str(stream or "Unknown").strip()[:24] or "Unknown"
+    cleaned_ver = str(catalog_version or "ward48-v2").strip()[:32] or "ward48-v2"
+    now_iso = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    with _connect(db_path) as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO telemetry_events (created_at, ward, outcome, stream, catalog_version)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (now_iso, cleaned_ward, outcome, cleaned_stream, cleaned_ver),
+        )
+        conn.commit()
+        return {"id": cur.lastrowid, "outcome": outcome, "stream": cleaned_stream}
+
+
+def telemetry_summary(db_path: Path | str = DEFAULT_DB) -> dict:
+    """Return aggregate lookup safety and stream telemetry without exposing raw queries."""
+    with _connect(db_path) as conn:
+        rows = conn.execute(
+            "SELECT outcome, stream, catalog_version FROM telemetry_events"
+        ).fetchall()
+    if not rows:
+        return {
+            "total_lookups": 0,
+            "resolved": 0,
+            "unknown_safe": 0,
+            "condition_checks": 0,
+            "other_ward": 0,
+            "safe_unknown_pct": 0,
+            "by_stream": {"Wet": 0, "Dry": 0, "Sanitary": 0, "Special care": 0, "Unknown": 0},
+        }
+    total = len(rows)
+    resolved = sum(1 for r in rows if r["outcome"] == "resolved")
+    unknown_safe = sum(1 for r in rows if r["outcome"] in {"unknown_unlisted", "unknown_contaminated"})
+    condition_checks = sum(1 for r in rows if r["outcome"] == "condition_check")
+    other_ward = sum(1 for r in rows if r["outcome"] == "other_ward")
+    by_stream = {"Wet": 0, "Dry": 0, "Sanitary": 0, "Special care": 0, "Unknown": 0}
+    for r in rows:
+        st_name = r["stream"] if r["stream"] in by_stream else "Unknown"
+        by_stream[st_name] += 1
+    return {
+        "total_lookups": total,
+        "resolved": resolved,
+        "unknown_safe": unknown_safe,
+        "condition_checks": condition_checks,
+        "other_ward": other_ward,
+        "safe_unknown_pct": round(100 * unknown_safe / total) if total else 0,
+        "by_stream": by_stream,
     }

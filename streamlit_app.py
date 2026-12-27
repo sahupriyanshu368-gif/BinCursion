@@ -14,10 +14,13 @@ from bincursion.evaluation import run_ward48_audit
 from bincursion.feedback import (
     feedback_summary,
     load_reports_records,
+    record_lookup_telemetry,
     submit_report,
+    telemetry_summary,
     update_report_status,
     verify_steward_passcode,
 )
+from bincursion.i18n import i18n_payload
 from bincursion.journey import journey_payload
 from bincursion.locality import resolve_locality
 from bincursion.lookup import response
@@ -58,6 +61,11 @@ def sorter_presets_json():
 @cache
 def journey_payload_json():
     return json.dumps(journey_payload(), ensure_ascii=False).replace("</", "<\\/")
+
+
+@cache
+def i18n_payload_json():
+    return json.dumps(i18n_payload(), ensure_ascii=False).replace("</", "<\\/")
 
 
 @cache
@@ -295,9 +303,10 @@ def _build_screen(name, _sig):
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
     css_files.append("footer.css")
     launcher = asset("preview.html")
+    i18n_tag = f'<script type="application/json" id="i18n-data">{i18n_payload_json()}</script>'
     return st.components.v2.component(
         f"bincursion_{name}",
-        html='<div class="shell">' + transition_html(mark) + header.replace("{{context}}", context) + body + footer + launcher + "</div>",
+        html='<div class="shell">' + transition_html(mark) + header.replace("{{context}}", context) + body + footer + launcher + i18n_tag + "</div>",
         css="\n".join(asset(file) for file in css_files),
         js="\n".join(asset(file) for file in js_files),
     )
@@ -400,7 +409,47 @@ def schemes_response(event, *, session=None, db_path=None):
     if authorized:
         active_status = None if status_filter == "all" else status_filter
         result["steward"]["reports"] = load_reports_records(status=active_status, **db_kwargs)
+        result["steward"]["telemetry"] = telemetry_summary(**db_kwargs)
     return result
+
+
+def _record_resident_telemetry(event, reply):
+    if not isinstance(event, dict) or not isinstance(reply, dict):
+        return
+    seq = event.get("seq")
+    if seq is None or st.session_state.get("_last_telemetry_seq") == seq:
+        return
+    st.session_state["_last_telemetry_seq"] = seq
+    if reply.get("rule"):
+        record_lookup_telemetry(
+            ward=event.get("ward", "48"),
+            outcome="resolved",
+            stream=reply["rule"].get("category", "Unknown"),
+            catalog_version=reply.get("version") or "ward48-v2",
+        )
+    elif reply.get("prompt"):
+        record_lookup_telemetry(
+            ward=event.get("ward", "48"),
+            outcome="condition_check",
+            stream="Unknown",
+            catalog_version=reply.get("version") or "ward48-v2",
+        )
+    elif reply.get("status") == "unknown":
+        kind = (reply.get("guidance") or {}).get("kind", "")
+        outcome = "unknown_contaminated" if kind == "contaminated" else "unknown_unlisted"
+        record_lookup_telemetry(
+            ward=event.get("ward", "48"),
+            outcome=outcome,
+            stream="Unknown",
+            catalog_version=reply.get("version") or "ward48-v2",
+        )
+    elif reply.get("status") == "other_ward":
+        record_lookup_telemetry(
+            ward=event.get("ward", "other"),
+            outcome="other_ward",
+            stream="Unknown",
+            catalog_version="ward48-v2",
+        )
 
 
 def update(key):
@@ -411,7 +460,10 @@ def update(key):
 
 @st.fragment
 def resident():
-    screen("guide")(key="resident", data=response(st.session_state.get("resident_event")),
+    event = st.session_state.get("resident_event")
+    reply = response(event)
+    _record_resident_telemetry(event, reply)
+    screen("guide")(key="resident", data=reply,
                     on_event_change=lambda: update("resident"))
 
 

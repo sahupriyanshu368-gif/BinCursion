@@ -10,6 +10,7 @@ def test_quiz_bank_is_grounded_in_verified_ward48_rules_and_unknowns():
     assert streams == set(QUIZ_CHOICES)
     for q in bank:
         assert q.prompt and q.hindi_hint and q.explanation and q.legal_basis
+        assert q.art_key and q.safety_label and q.prep_tip and q.clue_hint and q.wrong_consequence
         if q.expected != "Unknown":
             assert q.rule_id and q.rule_id.startswith("BC-W")
         else:

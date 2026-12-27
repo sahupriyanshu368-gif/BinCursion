@@ -3,11 +3,15 @@
     <div class="qz-inner">
       <div class="qz-head">
         <div>
-          <span class="qz-eyebrow">Interactive Challenge · Ward 48, Bhopal</span>
-          <h1>Test your Ward 48 sorting instincts.</h1>
-          <p>Try 5 real household items, including contaminated traps where guessing wrong ruins a whole dry bin. Every explanation cites official SWM Rules, 2026 or Battery Rules, 2022.</p>
+          <span class="qz-eyebrow" data-i18n="quiz.eyebrow">Interactive Learning Lab · Ward 48, Bhopal</span>
+          <h1 data-i18n="quiz.title">Learn Ward 48 sorting by doing.</h1>
+          <p data-i18n="quiz.subtitle">Pick the right 3D bin for real Bhopal household items, spot contamination traps, and see the exact SWM Rules 2026 or Battery Rules 2022 safety reason.</p>
         </div>
-        <button type="button" class="qz-restart" id="quiz-restart">New 5-item round ↻</button>
+        <div class="qz-mode-group" id="quiz-modes" role="tablist" aria-label="Choose quiz mode">
+          <button type="button" class="qz-mode-btn" role="tab" data-mode="quick" aria-selected="true">Quick Mix · 5</button>
+          <button type="button" class="qz-mode-btn" role="tab" data-mode="hazards" aria-selected="false">Hazard Traps · 6</button>
+          <button type="button" class="qz-mode-btn" role="tab" data-mode="full" aria-selected="false">Full Mastery · 12</button>
+        </div>
       </div>
     </div>
   </section>

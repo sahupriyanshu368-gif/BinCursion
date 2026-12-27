@@ -28,11 +28,14 @@ A verified category and a local collection arrangement answer different question
 
 | Page | What you can do |
 | --- | --- |
-| [Home](http://localhost:3016/) | Look up an item, confirm its condition and read the cited guidance. Choose a category in the Ward 48 breakdown to explore its bin. |
-| [Bin studio](http://localhost:3016/bins?stream=Special%20care) | Rotate the selected bin, adjust the lid angle and filter the catalog by category. |
+| [Home](http://localhost:3016/) | Look up an item in English, Hindi or Hinglish, toggle `EN / हिं` UI mode, confirm conditions and explore the 3D bins. |
+| [Bin studio](http://localhost:3016/bins?stream=Special%20care) | Rotate the selected bin, adjust the lid angle and filter all 169 catalog rules by category. |
+| [Sorter](http://localhost:3016/sorter) | Sort a full multi-item kitchen basket (up to 25 items), flag contamination risks and print a Ward 48 fridge chart. |
+| [Journey](http://localhost:3016/journey) | Trace each bin from kitchen prep to recovery and simulate how mixing mistakes contaminate an entire load. |
+| [Quiz](http://localhost:3016/quiz) | Practice Ward 48 sorting with visual 3D bin cards, material clues, hazard traps and official legal citations. |
 | [Map](http://localhost:3016/map) | Explore Bhopal and check which areas have local guidance. Only Ward 48 has an active catalog. |
 | [Rankings](http://localhost:3016/rankings) | Compare saved cleanliness rankings for 2023, 2024–25 and 2025–26. |
-| [Schemes](http://localhost:3016/schemes) | Read about four initiatives, submit an anonymous resident or worker report, or unlock the restricted steward review queue. |
+| [Schemes](http://localhost:3016/schemes) | Read about four initiatives, submit an anonymous resident or worker report, or unlock the restricted steward review queue and privacy-safe lookup telemetry. |
 | [Articles](http://localhost:3016/articles) | Read six guides, compare 11 platforms and open the [Ward 48 search audit](http://localhost:3016/articles?view=checks). |
 | [Components](http://localhost:3016/component) | Inspect the interface components, type and colours used across the app. |
 
@@ -95,6 +98,8 @@ Run the browser checks with the local app still running. Chromium needs access t
 .\.venv\Scripts\python.exe tests/browser/vehicle_flow.py
 .\.venv\Scripts\python.exe tests/browser/showcase_flow.py
 .\.venv\Scripts\python.exe tests/browser/conditions_flow.py
+.\.venv\Scripts\python.exe tests/browser/sorter_flow.py
+.\.venv\Scripts\python.exe tests/browser/journey_flow.py
 ```
 
 ### What the tests cover
@@ -113,7 +118,7 @@ Run the audit independently from the project root.
 .\.venv\Scripts\python.exe -c "from bincursion.evaluation import run_ward48_audit; print(run_ward48_audit())"
 ```
 
-On 27 December 2026, **286 automated tests** and all five Chromium walkthroughs passed locally. In the separate catalog audit, the expected rule appeared in the suggestions for **169 of 169** catalog descriptions. All **24** additional checks passed, including seven queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
+On 27 December 2026, **329 automated tests** and all six Chromium walkthroughs passed locally. In the separate catalog audit, the expected rule appeared in the suggestions for **169 of 169** catalog descriptions. All **24** additional checks passed, including seven queries that should return no match. These checks measure suggestion coverage on a fixed set. They do not measure first-choice accuracy or confirm local pickup arrangements.
 
 ### Ward 48 scenario evaluation
 
@@ -154,7 +159,7 @@ The 26 December pilot returned the expected category in 16 cases and **Unknown**
 ## Known limitations and next steps
 
 - Coverage is limited to Ward 48. Collection schedules and item-specific handover locations still need local verification.
-- The interface is in English. Hindi and Hinglish support covers selected search terms. Each description represents a specific condition.
+- The interface includes an `EN / हिं` bilingual mode toggle for navigation, hero controls, quiz headings and bin labels, alongside English, Hindi and Hinglish search aliases across the catalog. Each description represents a specific condition.
 - The 224-case evaluation measures exact descriptions. More varied household phrasing and real-world sorting outcomes still need field testing.
 - Residents and sanitation workers can submit anonymous reports on the Schemes page, and stewards can filter and resolve them behind a server-checked passcode. Optional photo identification to suggest an item name for confirmation remains pending.
 - Public deployment and a signed-out mobile check are scheduled for the final phase.

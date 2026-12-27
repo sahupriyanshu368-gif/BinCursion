@@ -5,16 +5,23 @@
       <svg viewBox="0 0 24 24"><path d="M3 7h18M3 16h18"/></svg>
     </button>
     <nav id="links" aria-label="Main">
-      <a href="/" target="_self"><span>Home</span></a>
-      <a href="/bins" target="_self"><span>Bins</span></a>
-      <a href="/sorter" target="_self"><span>Sorter</span></a>
-      <a href="/journey" target="_self"><span>Journey</span></a>
-      <a href="/rankings" target="_self"><span>Rankings</span></a>
-      <a href="/map" target="_self"><span>Map</span></a>
-      <a href="/schemes" target="_self"><span>Schemes</span></a>
-      <a href="/articles" target="_self"><span>Guides</span></a>
-      <a href="/quiz" target="_self"><span>Quiz</span></a>
+      <a href="/" target="_self"><span data-i18n="nav.home">Home</span></a>
+      <a href="/bins" target="_self"><span data-i18n="nav.bins">Bins</span></a>
+      <a href="/sorter" target="_self"><span data-i18n="nav.sorter">Sorter</span></a>
+      <a href="/journey" target="_self"><span data-i18n="nav.journey">Journey</span></a>
+      <a href="/rankings" target="_self"><span data-i18n="nav.rankings">Rankings</span></a>
+      <a href="/map" target="_self"><span data-i18n="nav.map">Map</span></a>
+      <a href="/schemes" target="_self"><span data-i18n="nav.schemes">Schemes</span></a>
+      <a href="/articles" target="_self"><span data-i18n="nav.articles">Guides</span></a>
+      <a href="/quiz" target="_self"><span data-i18n="nav.quiz">Quiz</span></a>
     </nav>
-    {{context}}
+    <div class="nav-right">
+      <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language between English and Hindi" aria-pressed="false" title="Toggle English / हिंदी">
+        <span class="lang-opt" data-lang="en">EN</span>
+        <span class="lang-sep" aria-hidden="true">/</span>
+        <span class="lang-opt" data-lang="hi">हिं</span>
+      </button>
+      {{context}}
+    </div>
   </div>
 </header>
