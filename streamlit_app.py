@@ -21,6 +21,7 @@ from bincursion.feedback import (
 from bincursion.locality import resolve_locality
 from bincursion.lookup import response
 from bincursion.quiz import build_quiz_bank
+from bincursion.sorter import PRESET_BASKETS, sort_basket
 from ui.components import catalog_view
 
 UI = Path(__file__).parent / "ui"
@@ -39,8 +40,18 @@ VALID_STREAMS = {label for label, _, _ in STREAM_META}
 
 
 @cache
-def asset(filename):
+def _read_asset_cached(filename, mtime_ns):
     return (UI / filename).read_text(encoding="utf-8")
+
+
+def asset(filename):
+    path = UI / filename
+    return _read_asset_cached(filename, path.stat().st_mtime_ns)
+
+
+@cache
+def sorter_presets_json():
+    return json.dumps(list(PRESET_BASKETS), ensure_ascii=False).replace("</", "<\\/")
 
 
 @cache
@@ -213,8 +224,17 @@ def transition_html(mark):
     return '<div class="bc-transition" data-phase="idle" aria-hidden="true">' + (tile * 5) + '</div>'
 
 
+def _screen_signature(name):
+    files = ["mark.svg", "navbar.html", "footer.html", "preview.html", "tokens.css", "navbar.css", "transition.css", "footer.css", "motion.js", "transition.js", "navbar.js", name + ".html", name + ".css", name + ".js"]
+    if name in {"guide", "bins"}:
+        files.append("models.js")
+    if name == "guide":
+        files.extend(["ward.html", "lakeside.svg", "vehicle.css", "showcase.css", "sections.css", "vehicle.js", "showcase.js", "sections.js"])
+    return tuple((UI / f).stat().st_mtime_ns for f in files if (UI / f).is_file())
+
+
 @cache
-def screen(name):
+def _build_screen(name, _sig):
     mark = asset("mark.svg")
     body = asset(name + ".html").replace("{{mark}}", mark)
     if name == "components":
@@ -251,6 +271,9 @@ def screen(name):
     elif name == "bins":
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{catalog_json}}", catalog_payload_json())
+    elif name == "sorter":
+        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
+        body = body.replace("{{sorter_presets_json}}", sorter_presets_json())
     elif name in {"rankings", "map", "schemes"}:
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{civic_json}}", civic_payload_json())
@@ -268,6 +291,19 @@ def screen(name):
         css="\n".join(asset(file) for file in css_files),
         js="\n".join(asset(file) for file in js_files),
     )
+
+
+def screen(name):
+    return _build_screen(name, _screen_signature(name))
+
+
+def sorter_response(event):
+    if not isinstance(event, dict) or "text" not in event:
+        return {}
+    return {
+        "seq": event.get("seq"),
+        "result": sort_basket(event.get("text")),
+    }
 
 
 def map_response(event):
@@ -405,6 +441,12 @@ def component_page():
 
 
 @st.fragment
+def sorter_page():
+    screen("sorter")(key="sorter_page", data=sorter_response(st.session_state.get("sorter_page_event")),
+                     on_event_change=lambda: update("sorter_page"))
+
+
+@st.fragment
 def not_found_page():
     screen("not_found")(key="not_found_page")
 
@@ -412,6 +454,7 @@ def not_found_page():
 pages = [
     st.Page(resident, title="BinCursion · Bhopal", default=True),
     st.Page(bins_page, title="3D Bins & Categories · BinCursion", url_path="bins"),
+    st.Page(sorter_page, title="Kitchen Basket Sorter · BinCursion", url_path="sorter"),
     st.Page(rankings_page, title="Swachh Survekshan Rankings · BinCursion", url_path="rankings"),
     st.Page(map_page, title="Bhopal Ward Map · BinCursion", url_path="map"),
     st.Page(schemes_page, title="Government Schemes & Feedback · BinCursion", url_path="schemes"),

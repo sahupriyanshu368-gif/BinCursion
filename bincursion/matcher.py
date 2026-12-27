@@ -43,7 +43,7 @@ ALIASES = {
     "033": "corn husk|bhutta|bhutte ka chilka|makka|भुट्टे का छिलका",
     "034": "capsicum|shimla mirch|शिमला मिर्च के बीज",
     "035": "mushroom stems|khumbi|मशरूम के डंठल",
-    "036": "tea leaves|tea|chai patti|चाय पत्ती",
+    "036": "tea leaves|tea|chai patti|चाय पत्ती|चाय की पत्ती",
     "037": "coffee grounds|coffee powder waste|कॉफी का बचा पाउडर",
     "038": "rice|cooked rice|chawal|चावल",
     "039": "cooked lentils|dal|daal|दाल",

@@ -57,6 +57,11 @@ def test_interactive_hero_splash_and_clean_components_link():
     assert (ROOT / "ui" / "transition.css").exists()
     assert (ROOT / "ui" / "transition.js").exists()
     assert (ROOT / "ui" / "not_found.html").exists()
+    assert (ROOT / "ui" / "sorter.html").exists()
+    assert (ROOT / "ui" / "sorter.css").exists()
+    assert (ROOT / "ui" / "sorter.js").exists()
+    assert 'href="/sorter"' in html
+    assert 'id="hero-replay-van"' in html
 
 
 def test_dedicated_bins_route_files_exist():

@@ -1,0 +1,52 @@
+<div class="sorter-page">
+  <section class="sr-hero">
+    <div class="sr-inner">
+      <span class="sr-eyebrow">Ward 48 · Arera Colony, Bhopal · Batch Segregation</span>
+      <h1>Sort a whole kitchen basket at once.</h1>
+      <p class="sr-sub">Paste up to 25 household items in English, Hindi or Hinglish. BinCursion sorts verified rules into Green, Blue, Red and Black bins, flags contamination risks, and holds ambiguous items safely for verification.</p>
+    </div>
+  </section>
+
+  <section class="sr-work" aria-label="Multi-item basket input">
+    <div class="sr-inner">
+      <div class="sr-presets-head">
+        <span>Quick Bhopal presets</span>
+        <small>Click any basket to test live English &amp; Hindi batch sorting</small>
+      </div>
+      <div class="sr-presets" id="sr-presets" role="group" aria-label="Preset household baskets"></div>
+
+      <form class="sr-form" id="sr-form">
+        <label class="sr-label" for="sr-input">Your household items (comma, new line, or Hindi । separated)</label>
+        <textarea id="sr-input" rows="4" maxlength="2000" placeholder="Example: Banana peel, Pizza box, Grease soaked pizza box, AA battery, Used sanitary pad, केले का छिलका, चाय की पत्ती..."></textarea>
+        <div class="sr-form-foot">
+          <span class="sr-count" id="sr-count">0 / 25 items detected</span>
+          <div class="sr-form-actions">
+            <button type="button" class="sr-ghost" id="sr-clear">Clear</button>
+            <button type="submit" class="sr-primary" id="sr-submit">Sort basket →</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="sr-results-band" id="sr-output" aria-live="polite">
+    <div class="sr-inner">
+      <div class="sr-kpis" id="sr-kpis"></div>
+      <div class="sr-alerts" id="sr-alerts"></div>
+      <div class="sr-toolbar" id="sr-toolbar" hidden>
+        <div>
+          <h2>Sorted Ward 48 kitchen plan</h2>
+          <p>Print this sheet for your fridge or copy the plain-text checklist for family members.</p>
+        </div>
+        <div class="sr-tool-btns">
+          <button type="button" class="sr-ghost" id="sr-copy">Copy checklist</button>
+          <button type="button" class="sr-primary" id="sr-print">Print fridge chart</button>
+        </div>
+      </div>
+      <div class="sr-buckets" id="sr-buckets"></div>
+      <div class="sr-handover" id="sr-handover" hidden></div>
+    </div>
+  </section>
+
+  <script type="application/json" id="sorter-presets-data">{{sorter_presets_json}}</script>
+</div>

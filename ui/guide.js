@@ -21,19 +21,19 @@ function renderPage({ parentElement, data, setStateValue }) {
   }
   const CLOUD_LINES = {
     "Wet": {
-      tag: "wet.ask()",
+      tag: "Wet says!",
       copy: "Aaj itna kachra daala! Banana peels & poha theek, par plastic wrap kyun daala?"
     },
     "Dry": {
-      tag: "dry.reply()",
+      tag: "Dry replies!",
       copy: "Chill Wet! Clean pizza box, paper & dry bottles mere andar bhejo!"
     },
     "Sanitary": {
-      tag: "sanitary.note()",
+      tag: "Sanitary says!",
       copy: "Aur mujhe mat bhoolna! Pads & diapers wrap karke sirf Red bin mein."
     },
     "Special care": {
-      tag: "special.warn()",
+      tag: "Special Care!",
       copy: "Batteries, CFL bulbs & expired meds? Dono se door, seedha Black bin!"
     }
   }
@@ -270,14 +270,26 @@ function renderPage({ parentElement, data, setStateValue }) {
     let autoIndex = -1
     let autoStepTimer = 0
     let typeTimer = 0
+    let isTyping = false
     let tourStep = 0
     let dragging = false
+    let banterPaused = false
+    let forceFullMotion = false
+    let speakStartedAt = 0
     const tourOrder = [0, 1, 2, 3]
+    const cloudCoords = [
+      { x: "14%", y: "92%", side: "left" },
+      { x: "36%", y: "96%", side: "mid-left" },
+      { x: "64%", y: "96%", side: "mid-right" },
+      { x: "86%", y: "92%", side: "right" }
+    ]
 
     const cloud = find("#bin-cloud")
     const cloudTag = cloud?.querySelector(".bin-cloud-tag")
     const cloudText = cloud?.querySelector(".bin-cloud-text")
     const vanIntro = find("#hero-van-intro")
+    const replayBtn = find("#hero-replay-van")
+    const toggleBanterBtn = find("#hero-toggle-banter")
 
     // Individual per-bin circular percentage buffer while WebGL initializes (no static-image flash!)
     const pctNodes = binTiles.map(t => t.querySelector(".bin-pct"))
@@ -308,6 +320,7 @@ function renderPage({ parentElement, data, setStateValue }) {
 
     function stopAutoTour() {
       clearTimeout(autoStepTimer)
+      isTyping = false
       clearCloud()
       if (autoIndex !== -1) {
         swayOffsets.fill(0)
@@ -321,68 +334,64 @@ function renderPage({ parentElement, data, setStateValue }) {
       if (!cloudText || signal?.aborted) return
       cloudText.textContent = text.slice(0, idx)
       if (idx < text.length) {
+        isTyping = true
         typeTimer = setTimeout(() => typeCloudCopy(text, idx + 1), 24)
+      } else {
+        isTyping = false
       }
     }
 
     function runAutoStep() {
-      if (signal?.aborted || reduceMotion || dragging || state.userTouched || stage.dataset.active || opened.size) {
+      if (signal?.aborted || banterPaused || dragging || state.userTouched || stage.dataset.active || opened.size) {
         stopAutoTour()
         return
       }
       const nextIdx = tourOrder[tourStep % tourOrder.length]
       tourStep++
       autoIndex = nextIdx
+      speakStartedAt = performance.now()
+      isTyping = true
       const name = binTiles[nextIdx].dataset.bin
       binTiles.forEach((t, i) => {
         if (i === nextIdx) t.dataset.auto = "true"
         else delete t.dataset.auto
       })
 
-      // Expressive 3D left -> right conversation turn + hop, while neighbor bins turn toward speaker!
+      // Turn adjacent neighbor bins playfully toward the speaker like Cars characters listening!
       swayOffsets.fill(0)
       hopOffsets.fill(0)
-      swayOffsets[nextIdx] = -0.82
-      hopOffsets[nextIdx] = 0.16
-      if (nextIdx + 1 < 4) swayOffsets[nextIdx + 1] = -0.28
-      if (nextIdx - 1 >= 0) swayOffsets[nextIdx - 1] = 0.28
+      if (nextIdx + 1 < 4) swayOffsets[nextIdx + 1] = -0.32
+      if (nextIdx - 1 >= 0) swayOffsets[nextIdx - 1] = 0.32
       state.drawBins?.()
 
       const info = CLOUD_LINES[name]
-      if (cloud && info) {
-        cloud.style.setProperty("--cloud-x", `${nextIdx * 25 + 12.5}%`)
+      const pos = cloudCoords[nextIdx]
+      if (cloud && info && pos) {
+        cloud.style.setProperty("--cloud-x", pos.x)
+        cloud.style.setProperty("--cloud-y", pos.y)
+        cloud.dataset.side = pos.side
         cloud.dataset.stream = name
         if (cloudTag) cloudTag.textContent = info.tag
         if (cloudText) cloudText.textContent = ""
         cloud.dataset.visible = "true"
         clearTimeout(typeTimer)
-        typeTimer = setTimeout(() => typeCloudCopy(info.copy, 1), 120)
+        typeTimer = setTimeout(() => typeCloudCopy(info.copy, 1), 110)
       }
 
-      // Swing cleanly to the right 3D angle mid-sentence, then settle and hand off to the next bin
+      // Hold long enough to enjoy the full talking wiggle + dialogue, then hand off smoothly
       autoStepTimer = setTimeout(() => {
         if (autoIndex !== nextIdx) return
-        swayOffsets[nextIdx] = 0.74
-        hopOffsets[nextIdx] = 0.04
+        swayOffsets.fill(0)
+        isTyping = false
+        clearCloud()
+        autoIndex = -1
         state.drawBins?.()
-        autoStepTimer = setTimeout(() => {
-          if (autoIndex !== nextIdx) return
-          swayOffsets[nextIdx] = -0.18
-          hopOffsets[nextIdx] = 0
-          state.drawBins?.()
-          autoStepTimer = setTimeout(() => {
-            swayOffsets.fill(0)
-            clearCloud()
-            autoIndex = -1
-            state.drawBins?.()
-            autoStepTimer = setTimeout(runAutoStep, 520)
-          }, 1350)
-        }, 1250)
-      }, 1150)
+        autoStepTimer = setTimeout(runAutoStep, 520)
+      }, 3900)
     }
 
     function scheduleAutoTour(delay = 450) {
-      if (reduceMotion || signal?.aborted) return
+      if (banterPaused || signal?.aborted) return
       clearTimeout(autoStepTimer)
       autoStepTimer = setTimeout(runAutoStep, delay)
     }
@@ -425,19 +434,42 @@ function renderPage({ parentElement, data, setStateValue }) {
       })
       return blend => {
         let moving = false
+        const t = (performance.now() - speakStartedAt) / 1000
+        const talkingNow = !stage.dataset.active && !opened.size && autoIndex !== -1 && !banterPaused
         bins.forEach(({root, lid, body}, i) => {
           const name = binTiles[i].dataset.bin
           const chosen = stage.dataset.active === name
           const manuallyOpen = !stage.dataset.active && opened.has(name)
-          const autoOpen = !stage.dataset.active && !opened.size && autoIndex === i
-          const targetLid = chosen ? -1.02 : manuallyOpen ? -0.92 : autoOpen ? -0.88 : 0
-          const targetYaw = angles[i] + swayOffsets[i]
+          const autoOpen = talkingNow && autoIndex === i
+
+          // Pixar Cars-style living character body language while speaking:
+          // continuous left-right 3D rotation, playful tilt rock, talking bounce & chattering lid!
+          let targetLid = chosen ? -1.02 : manuallyOpen ? -0.92 : 0
+          let targetYaw = angles[i] + swayOffsets[i]
+          let targetTilt = 0
+          let talkBounce = 0
+
+          if (autoOpen) {
+            const chatter = isTyping ? Math.sin(t * 15) * 0.16 : Math.sin(t * 4.5) * 0.05
+            targetLid = -0.78 + chatter
+            targetYaw = angles[i] + Math.sin(t * 2.9) * 0.56
+            targetTilt = Math.sin(t * 4.8) * 0.075
+            talkBounce = Math.abs(Math.sin(t * 4.8)) * 0.13
+            moving = true
+          } else if (talkingNow && Math.abs(i - autoIndex) === 1) {
+            // Adjacent bin tilts slightly toward speaker like it's listening!
+            targetTilt = (i < autoIndex ? -1 : 1) * 0.045
+            moving = true
+          }
+
           const s = Math.max(0.01, reveal[i])
           root.scale.setScalar(s)
-          const targetY = -1.58 + (1 - Math.min(1, reveal[i])) * 0.72 + hopOffsets[i]
-          moving = approach(root.position, "y", targetY, blend) || moving
-          moving = approach(body.rotation, "y", targetYaw, blend) || moving
-          moving = approach(lid.rotation, "x", targetLid, blend) || moving
+          const targetY = -1.58 + (1 - Math.min(1, reveal[i])) * 0.72 + hopOffsets[i] + talkBounce
+          const smooth = autoOpen ? Math.min(0.28, blend) : blend
+          moving = approach(root.position, "y", targetY, smooth) || moving
+          moving = approach(body.rotation, "y", targetYaw, smooth) || moving
+          moving = approach(body.rotation, "z", targetTilt, smooth) || moving
+          moving = approach(lid.rotation, "x", targetLid, smooth) || moving
         })
         return moving
       }
@@ -448,21 +480,38 @@ function renderPage({ parentElement, data, setStateValue }) {
         if (!stage.dataset.active) stageNote.textContent = "Select a bin to see what goes inside."
         return
       }
-      if (reduceMotion) {
-        finishIntro()
-        return
+      if (!reduceMotion) {
+        binTiles.forEach(t => {
+          const lbl = t.querySelector("span")
+          if (lbl) lbl.style.opacity = "0"
+        })
       }
-      binTiles.forEach(t => {
-        const lbl = t.querySelector("span")
-        if (lbl) lbl.style.opacity = "0"
-      })
 
       // Bulletproof native Web Animations + rAF Van Drop-Off (zero CDN dependency!)
-      const runVanDropoff = () => {
-        if (signal?.aborted || introDone || state.userTouched || stage.dataset.active) {
+      const runVanDropoff = (manualReplay = false) => {
+        if (signal?.aborted) return
+        if (!manualReplay && (introDone || state.userTouched || stage.dataset.active)) {
           finishIntro()
           if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(350)
           return
+        }
+        if (manualReplay) {
+          stopAutoTour()
+          cancelAnimationFrame(introRaf)
+          introAnims.forEach(a => { try { a.cancel() } catch {} })
+          introAnims = []
+          introDone = false
+          forceFullMotion = true
+          state.userTouched = false
+          opened.clear()
+          stage.dataset.active = ""
+          syncBinAria()
+          for (let i = 0; i < 4; i++) {
+            reveal[i] = 0
+            const lbl = binTiles[i].querySelector("span")
+            if (lbl) lbl.style.opacity = "0"
+          }
+          state.drawBins?.()
         }
         const totalMs = 2150
         if (vanIntro) {
@@ -520,6 +569,32 @@ function renderPage({ parentElement, data, setStateValue }) {
         introRaf = requestAnimationFrame(step)
       }
 
+      if (replayBtn) {
+        replayBtn.onclick = () => runVanDropoff(true)
+      }
+      if (toggleBanterBtn) {
+        toggleBanterBtn.onclick = () => {
+          banterPaused = !banterPaused
+          toggleBanterBtn.setAttribute("aria-pressed", String(!banterPaused))
+          toggleBanterBtn.textContent = banterPaused ? "▶ Play bin chat" : "⏸ Pause bin chat"
+          if (banterPaused) {
+            stopAutoTour()
+          } else {
+            state.userTouched = false
+            opened.clear()
+            syncBinAria()
+            scheduleAutoTour(180)
+          }
+        }
+      }
+
+      if (reduceMotion) {
+        finishIntro()
+        // Even under Windows OS Reduced Motion, play the gentle non-spinning banter cloud automatically!
+        scheduleAutoTour(550)
+        return
+      }
+
       // Wait until the 5-strip transition curtain finishes ("idle") so the van drive-by is 100% visible!
       const curtain = page.closest(".shell")?.querySelector(".bc-transition")
       if (curtain && curtain.dataset.phase !== "idle") {
@@ -529,7 +604,7 @@ function renderPage({ parentElement, data, setStateValue }) {
           launched = true
           obs.disconnect()
           clearTimeout(fallbackTimer)
-          setTimeout(runVanDropoff, 120)
+          setTimeout(() => runVanDropoff(false), 120)
         }
         const obs = new MutationObserver(() => {
           if (curtain.dataset.phase === "idle") goOnce()
@@ -538,7 +613,7 @@ function renderPage({ parentElement, data, setStateValue }) {
         const fallbackTimer = setTimeout(goOnce, 1250)
         signal?.addEventListener("abort", () => { obs.disconnect(); clearTimeout(fallbackTimer) }, { once: true })
       } else {
-        setTimeout(runVanDropoff, 160)
+        setTimeout(() => runVanDropoff(false), 160)
       }
     })
 

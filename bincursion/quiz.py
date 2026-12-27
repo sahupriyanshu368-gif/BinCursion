@@ -95,7 +95,7 @@ _CURATED_BANK: tuple[tuple[str, str, str, str | None, str, str, bool], ...] = (
         "Used wet tea leaves & coffee grounds",
         "इस्तेमाल की हुई चाय पत्ती",
         "Strained morning chai patti without plastic tea bags.",
-        "BC-W053",
+        "BC-W036",
         "Wet",
         "Loose used tea leaves and coffee grounds are biodegradable Wet waste for the Green bin.",
         False,
