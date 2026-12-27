@@ -580,10 +580,10 @@ function initDesignSystem(root) {
         build(stage) {
           stage.innerHTML =
             `<div class="ctrl-bins-row">` +
-            `<div class="ctrl-bin-item"><img src="/app/static/bins/green.webp" alt="Green Wet bin"><span style="color:#15803d">WET</span></div>` +
-            `<div class="ctrl-bin-item"><img src="/app/static/bins/blue.webp" alt="Blue Dry bin"><span style="color:#1d4ed8">DRY</span></div>` +
-            `<div class="ctrl-bin-item"><img src="/app/static/bins/red.webp" alt="Red Sanitary bin"><span style="color:#b91c1c">SANITARY</span></div>` +
-            `<div class="ctrl-bin-item"><img src="/app/static/bins/black.webp" alt="Black Special care bin"><span style="color:#1f2937">SPECIAL</span></div></div>`
+            `<div class="ctrl-bin-item"><img src="/app/static/bins/green.webp" alt="Green Wet bin" loading="lazy" decoding="async"><span style="color:#15803d">WET</span></div>` +
+            `<div class="ctrl-bin-item"><img src="/app/static/bins/blue.webp" alt="Blue Dry bin" loading="lazy" decoding="async"><span style="color:#1d4ed8">DRY</span></div>` +
+            `<div class="ctrl-bin-item"><img src="/app/static/bins/red.webp" alt="Red Sanitary bin" loading="lazy" decoding="async"><span style="color:#b91c1c">SANITARY</span></div>` +
+            `<div class="ctrl-bin-item"><img src="/app/static/bins/black.webp" alt="Black Special care bin" loading="lazy" decoding="async"><span style="color:#1f2937">SPECIAL</span></div></div>`
         }
       }
     ]

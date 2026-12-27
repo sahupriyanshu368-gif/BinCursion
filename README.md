@@ -4,7 +4,7 @@
 
 A clean pizza box and a grease-soaked one look similar. BinCursion asks you to check the condition before choosing a disposal route. The guide can identify a clean, uncoated box as dry waste. For a grease-soaked box, it shows **Unknown** because the current catalog has no verified rule for that condition.
 
-[Run locally](#run-locally) · [Try the guide](#try-the-guide) · [Local testing](#local-testing) · [Sources](#sources)
+[Run locally](#run-locally) · [Deployment](#deployment-and-configuration) · [Try the guide](#try-the-guide) · [Local testing](#local-testing) · [Sources](#sources) · [License](#license)
 
 | Winter Hackathon ’26 | Project details |
 | --- | --- |
@@ -71,6 +71,15 @@ The local lookup uses Streamlit and RapidFuzz, pinned in [requirements.txt](requ
 Reports are saved locally in `data/feedback.db`, a SQLite file excluded from Git. A note can contain up to 240 characters. Avoid personal details. The app suppresses duplicate submissions within the same UTC hour. To enable review on the Schemes page, set a private `BINCURSION_STEWARD_CODE` in the server environment before starting Streamlit. If it is missing or blank, the queue stays locked. Residents can still submit reports.
 
 Open [BinCursion](http://localhost:3016/) in your browser. On macOS or Linux, use `python3` to create the environment and `.venv/bin/python` for the remaining commands. Stop the server with Ctrl+C.
+
+## Deployment and configuration
+
+BinCursion is a Python + Streamlit application backed by local JSON rules and optional SQLite feedback storage.
+
+- **Primary cloud host (Streamlit Community Cloud):** Connect the repository, set main file path to `streamlit_app.py`, and install dependencies from [requirements.txt](requirements.txt). No API keys are required for the core sorting flow.
+- **Environment variables:** See [.env.example](.env.example) for optional runtime settings (`BINCURSION_STEWARD_CODE` to unlock the `/schemes` steward review queue, and optional `BINCURSION_SMTP_*` variables for email notifications). Never commit `.env` or `.streamlit/secrets.toml`.
+- **Privacy & safety guarantees:** Resident lookup is anonymous (no login, no raw search logs, no stored photos, no automatic GPS tracking). Verified disposal categories are always displayed separately from unverified local pickup schedules and handover locations.
+- **Performance:** All raster assets under `static/` are served in compressed WebP format with non-blocking `decoding="async"` and `loading="lazy"` on below-the-fold media, while Three.js (`0.170.0`, MIT) is bundled locally.
 
 ## Try the guide
 
@@ -184,3 +193,7 @@ The yellow two-compartment van takes its proportions and colour from a [Bhopal c
 Team s1mple used OpenAI Codex to help research and structure the catalog, implement Python search and validation, build the Streamlit interface and interactive Three.js models, write tests, run browser checks and prepare this README. Antigravity helped implement the bin studio, illustrated item cutouts, civic pages, feedback tools, component library and visual polish. OpenAI and Gemini image generation (together with local Blender/Three.js studio renders) supplied the home bin scenes, the fictional civic building on the schemes page, the 24 item cutouts in `static/items/`, and the household object cutouts on the daily routine page. The team is responsible for reviewing the submitted work and explaining its behaviour.
 
 The application uses [Streamlit](https://streamlit.io/) and [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz). The local lookup runs against the versioned rules without calling a generative AI service.
+
+## License
+
+Released under the [MIT License](LICENSE). Bundled third-party assets retain their respective licenses (Three.js under [MIT](static/vendor/three-LICENSE.txt), Mukta font under [SIL OFL](static/fonts/Mukta-OFL.txt)).

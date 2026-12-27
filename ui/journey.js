@@ -68,8 +68,8 @@ function renderPage({ parentElement }) {
     Array.from(tabs.children).forEach((btn,n)=>btn.setAttribute("aria-pressed",i===n))
     find(".jn-banner").innerHTML=`<h2>${(hi?namesHi:names)[i]}</h2><small>${hi?"नियम ("+stream.legal_basis+")":stream.legal_basis}</small>`
     const visuals=[
-      `<img src="/app/static/routine/${items[i]}.webp" alt="">`,
-      `<img src="/app/static/bins/${assets[i]}.webp" alt="">`,
+      `<img src="/app/static/routine/${items[i]}.webp" alt="" loading="lazy" decoding="async">`,
+      `<img src="/app/static/bins/${assets[i]}.webp" alt="" loading="lazy" decoding="async">`,
       '<canvas aria-hidden="true"></canvas>',
       destination(i)
     ]
@@ -270,7 +270,7 @@ function renderPage({ parentElement }) {
     find(".jn-prompt").textContent=hi?"डिब्बा चुनें":"Choose a bin"
     tabs.setAttribute("aria-label",hi?"कचरे का प्रकार":"Waste stream")
     tabs.innerHTML=streams.map((s,i)=>`<button type="button" class="jn-tab" data-stream="${s.key}">
-      <img alt="" width="321" height="520" src="/app/static/bins/${assets[i]}.webp">
+      <img alt="" width="321" height="520" src="/app/static/bins/${assets[i]}.webp" loading="lazy" decoding="async">
       <span>${hi?labels[i]:s.stream}</span></button>`).join("")
     list.innerHTML=scenarios.map(sc=>`<button type="button" class="jn-mistake-btn" data-scenario="${sc.id}">${hi?sc.hindi_label:sc.mistake_item}<span aria-hidden="true">↗</span></button>`).join("")
     Array.from(tabs.children).forEach((btn,i)=>btn.onclick=()=>showStream(i))

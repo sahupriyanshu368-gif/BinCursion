@@ -75,7 +75,7 @@ function renderPage({parentElement}) {
     const wrong = answered && !right && c[0]===history[index]
     const state = right ? "right" : wrong ? "wrong" : "idle"
     const verdict = right ? t("Correct answer","सही जवाब") : t("Incorrect choice","गलत चयन")
-    const art = c[2]==="gold" ? '<span class="qz-gold">?</span>' : `<img src="/app/static/bins/${c[2]}.webp" alt="">`
+    const art = c[2]==="gold" ? '<span class="qz-gold">?</span>' : `<img src="/app/static/bins/${c[2]}.webp" alt="" decoding="async">`
     return `<button class="q-choice" data-pick="${c[0]}" data-result="${state}" ${answered?"disabled":""}
       aria-label="${label(c)}${right||wrong?', '+verdict:''}">
       <span class="qz-visual">
@@ -96,7 +96,7 @@ function renderPage({parentElement}) {
       : t("Only the leftover food goes here. Check locally before discarding the stained wrapper.",
           "सिर्फ़ बचा खाना इस डिब्बे में डालें। गंदे पैकेट के लिए स्थानीय सफ़ाईकर्मी से पूछें।")
     return `<div class="qz-example" data-bin="${sample.expected}">
-      <img src="/app/static/bins/${color}.webp" alt="">
+      <img src="/app/static/bins/${color}.webp" alt="" loading="lazy" decoding="async">
       <div><b>${t("Bin example","डिब्बे का उदाहरण")} · ${answer(sample)}</b>
       <strong>${material}</strong><p>${note}</p>
       <a href="${sample.sources[0]}" target="_blank" rel="noopener noreferrer">${sourceName(sample.sources[0])}&nbsp;↗</a></div>
@@ -165,7 +165,7 @@ function renderPage({parentElement}) {
     const stepLabel = t("Question","सवाल")
     app.innerHTML=`<div class="qz-stage">
     <aside class="qz-side">
-      <div class="qz-art"><img src="/app/static/bhopal-van.webp" alt=""></div>
+      <div class="qz-art"><img src="/app/static/bhopal-van.webp" alt="" decoding="async"></div>
       <div class="qz-intro">
         <b>${t("Sorting Quiz","कचरा छँटाई क्विज़")}</b>
         <p>${stepLabel} ${index+1} / ${round.length} <span class="qz-points">${points(score)}</span></p>

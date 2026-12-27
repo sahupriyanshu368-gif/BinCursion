@@ -109,5 +109,5 @@ def test_map_no_street_geographic_halo_transitions_and_routine_redesign():
     routine_html = (ROOT / "ui" / "routine.html").read_text(encoding="utf-8")
     for marker in ('data-role-tab="student"', 'data-role-tab="family"', 'data-cadence="daily"', 'id="rt-hygiene"'):
         assert marker in routine_html
-    for art in ("morning-tiffin.svg", "after-meal.svg", "study-desk.svg", "bin-wash.svg"):
+    for art in ("morning-tiffin.webp", "after-meal.webp", "study-desk.webp", "bin-wash.webp"):
         assert (ROOT / "static" / "routine" / art).is_file()

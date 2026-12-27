@@ -235,10 +235,14 @@ function renderPage({ parentElement, data, setStateValue }) {
     const bin = add(art, "img", "sr-bin-img")
     bin.src = "/app/static/bins/" + BIN_DETAILS[key].image + ".webp"
     bin.alt = ""
+    bin.loading = "lazy"
+    bin.decoding = "async"
     if (sticker) {
       const object = add(art, "img", "sr-sticker")
       object.src = "/app/static/routine/" + BIN_DETAILS[key].sticker + ".webp"
       object.alt = ""
+      object.loading = "lazy"
+      object.decoding = "async"
     }
     return art
   }
