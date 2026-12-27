@@ -391,11 +391,13 @@ function renderPage({ parentElement, data, setStateValue }) {
       parentElement.querySelectorAll(".quick .sticker-lbl").forEach(lbl => {
         if (lbl.dataset[lang]) lbl.textContent = lbl.dataset[lang]
       })
-      motion.hidden = !bcDeviceMotion.matches
-      motion.setAttribute("aria-pressed", String(bcFullMotion))
-      motion.textContent = strings[lang][bcFullMotion ? "hero.motion_on" : "hero.motion_off"] || (bcFullMotion ? "Full motion: ON" : "Full motion: OFF")
+      if (motion) {
+        motion.hidden = !bcDeviceMotion.matches
+        motion.setAttribute("aria-pressed", String(bcFullMotion))
+        motion.textContent = strings[lang][bcFullMotion ? "hero.motion_on" : "hero.motion_off"] || (bcFullMotion ? "Full motion: ON" : "Full motion: OFF")
+      }
       const key = banterPaused ? "hero.banter_off" : "hero.banter_on"
-      toggleBanterBtn.querySelector(".banter-lbl").textContent = strings[lang][key]
+      if (toggleBanterBtn) toggleBanterBtn.querySelector(".banter-lbl").textContent = strings[lang][key]
       if (speaker !== -1) {
         cloudTag.textContent = labels[speaker].textContent
         const lines = state.selected ? CLOUD_LINES : CHAT_LINES
@@ -551,14 +553,16 @@ function renderPage({ parentElement, data, setStateValue }) {
       vanDriveActive = true
       state.drawBins?.()
     }
-    replay.onclick = startDrive
-    motion.onclick = () => {
-      bcSetFullMotion(shellNode, !bcFullMotion)
-      updateCopy()
-      if (bcFullMotion) startDrive()
-      else if (vanDriveActive) {
-        finishIntro()
-        scheduleAutoTour(550)
+    if (replay) replay.onclick = startDrive
+    if (motion) {
+      motion.onclick = () => {
+        bcSetFullMotion(shellNode, !bcFullMotion)
+        updateCopy()
+        if (bcFullMotion) startDrive()
+        else if (vanDriveActive) {
+          finishIntro()
+          scheduleAutoTour(550)
+        }
       }
     }
     bcDeviceMotion.addEventListener("change", updateCopy, {signal})
@@ -747,7 +751,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       }
     }).then(draw => {
       if (signal.aborted) return
-      replay.hidden = !draw || !heroVan3d
+      if (replay) replay.hidden = !draw || !heroVan3d
       if (introDone) return
       if (!draw || !heroVan3d || bcReducedMotion()) {
         finishIntro()
@@ -823,6 +827,11 @@ function renderPage({ parentElement, data, setStateValue }) {
         input.focus()
       }
     }
+    document.addEventListener("pointerdown", event => {
+      if (results.childElementCount && !event.composedPath().includes(find(".search-wrap"))) {
+        clear()
+      }
+    }, { signal })
     find("#search").addEventListener("keydown", event => {
       const options = Array.from(results.querySelectorAll(".option-list button"))
       if (event.key==="Escape") { clear(); input.focus(); return }
@@ -913,8 +922,8 @@ function renderPage({ parentElement, data, setStateValue }) {
 
     const foot = make("div", undefined, "result-foot", card)
     action(t("res.search_again", "Search again"), () => { clear(); search(""); find("#search").scrollIntoView({block:"center"}) }, "reset-btn", foot)
-    const studioLink = make("a", isHi()?"डिब्बा देखें →":`Browse ${data.category} bin in 3D →`, "result-secondary-link", foot)
-    studioLink.href = "/bins?stream=" + encodeURIComponent(data.category)
+    const studioLink = make("a", isHi()?"डिब्बा स्टूडियो में देखें →":`Open ${data.category} bin studio →`, "result-secondary-link", foot)
+    studioLink.href = "/bins?stream=" + encodeURIComponent(data.category) + "&q=" + encodeURIComponent(data.item || "")
     studioLink.target = "_self"
 
     if (!state.translating && (data.category === "Special care" || data.category === "Sanitary")) {

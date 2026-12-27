@@ -73,10 +73,8 @@ def check_guide():
         expect(page.locator(".stream-badge")).to_have_text("Unknown")
         page.goto(BASE + "/bins?stream=Dry")
         page.locator(".studio-viewport.webgl-ready").wait_for()
-        page.locator('[data-lid="72"]').click()
-        expect(page.locator("#lid-deg")).to_have_text("72°")
         page.locator("#bin-3d-canvas").click()
-        expect(page.locator("#lid-deg")).to_have_text("0°")
+        expect(page.locator("#bins-gallery .studio-item").first).to_be_visible()
 
     with guide(mobile=True, still=True) as page:
         expect(page.locator(".bin-tile img").first).to_be_visible()

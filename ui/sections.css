@@ -1,13 +1,14 @@
-/* Section 4 & 5: Home Swachh Survekshan Rankings & Bhopal Coverage Preview */
+/* Section 4 & 5: Home Swachh Survekshan Rankings (/rankings theme) & Bhopal Map (/map clipboard theme) */
 .civic-preview-band {
   width: 100%;
   padding: clamp(56px, 7vw, 88px) 0;
-  background: var(--bg);
-  border-top: 1px solid var(--border-subtle);
+  background: linear-gradient(178deg, #fffaf1 8%, #ffe5c2 100%);
+  border-top: 2px solid var(--ink);
 }
 
 .map-preview-band {
-  background: var(--surface-tint);
+  background: #ffdfb8;
+  border-top: 2px solid var(--ink);
 }
 
 .civic-preview-inner {
@@ -28,22 +29,28 @@
 
 .civic-head h2,
 .map-preview-copy h2 {
-  font-family: var(--font-hero);
-  font-size: clamp(28px, 3.4vw, 42px);
-  font-weight: 800;
-  letter-spacing: -0.035em;
-  line-height: 1.08;
+  font: 400 clamp(34px, 4.4vw, 60px)/1.04 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
   margin: 0 0 10px;
   color: var(--ink);
   text-wrap: balance;
 }
 
+[data-lang="hi"] .civic-head h2 {
+  font-family: var(--font-hero);
+  font-weight: 900;
+  text-transform: none;
+  line-height: 1.22;
+}
+
 .civic-head p,
 .map-preview-copy > p {
   margin: 0;
-  color: var(--muted);
+  color: #4a3b34;
   font-size: 16px;
-  line-height: 1.6;
+  font-weight: 500;
+  line-height: 1.55;
   max-width: 56ch;
 }
 
@@ -59,8 +66,9 @@
   gap: 4px;
   padding: 5px;
   border-radius: var(--radius-pill);
-  background: #ede4d8;
-  border: 1px solid var(--border-subtle);
+  background: #fffef9;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
 }
 
 .page .yr-pill {
@@ -68,33 +76,42 @@
   padding: 6px 14px;
   border-radius: var(--radius-pill);
   font-size: 13.5px;
-  font-weight: 700;
-  color: var(--muted);
+  font-weight: 800;
+  color: var(--ink);
   cursor: pointer;
   transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
 
 .page .yr-pill[aria-selected="true"] {
   background: var(--ink);
-  color: #ffffff;
+  color: #ddf552;
 }
 
 .civic-more {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 0 20px;
+  min-height: 46px;
+  padding: 0 22px;
   border-radius: var(--radius-pill);
   background: var(--red);
   color: #ffffff;
-  font-size: 14px;
-  font-weight: 700;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  font-size: 14.5px;
+  font-weight: 800;
   text-decoration: none;
-  transition: background-color var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
-.civic-more:hover { background: var(--red-deep); }
-.civic-more:active { transform: scale(0.975); }
+.civic-more:hover { background: var(--red-deep); transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+.civic-more:active { transform: translateY(1px); box-shadow: 0 2px 0 var(--ink); }
+
+.home-rank-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(290px, 0.78fr);
+  gap: 24px;
+  align-items: stretch;
+}
 
 .home-rank-grid {
   display: flex;
@@ -102,7 +119,139 @@
   gap: 16px;
 }
 
-/* Home Satellite Cards (matching /rankings 24px rounded card language) */
+/* Cardboard-taped India Cleanliness Heatmap preview card (matching /rankings) */
+.home-india-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 18px 16px;
+  border-radius: 22px;
+  background: linear-gradient(155deg, #c9a271 0%, #b08757 52%, #9a7243 100%);
+  border: 2px solid #603f21;
+  box-shadow: 0 6px 0 #5b3b1e, 0 16px 34px rgba(64, 38, 16, 0.22);
+  text-decoration: none;
+  color: var(--ink);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+.home-india-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 0 #5b3b1e, 0 22px 42px rgba(64, 38, 16, 0.26);
+}
+
+.home-tape {
+  position: absolute;
+  width: 68px;
+  height: 20px;
+  background: rgba(255, 248, 218, 0.84);
+  border: 1px solid rgba(112, 86, 52, 0.3);
+  pointer-events: none;
+}
+.home-tape-tl { top: -8px; left: 22px; transform: rotate(-11deg); }
+.home-tape-tr { top: -8px; right: 22px; transform: rotate(10deg); }
+
+.home-india-stamp {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 12px;
+  background: #ddf552;
+  border: 1.5px solid var(--ink);
+  box-shadow: 2px 3px 0 var(--ink);
+  transform: rotate(-1.5deg);
+  font: 800 11.5px/1.2 var(--font-mono);
+  color: var(--ink);
+}
+
+.home-india-svg {
+  margin: 12px 0;
+  padding: 10px;
+  border-radius: 14px;
+  background: #fffef8;
+  border: 1.5px solid #6b4c2d;
+  flex: 1;
+  display: grid;
+  place-items: center;
+}
+
+.home-india-svg svg {
+  width: 100%;
+  max-height: 310px;
+  height: auto;
+  display: block;
+}
+
+.home-india-svg svg path {
+  fill: #e7ddd0;
+  stroke: #ffffff;
+  stroke-width: 0.9;
+  transition: fill 150ms ease, opacity 150ms ease;
+}
+.home-india-svg svg path[data-band="leading"] { fill: #15803d; }
+.home-india-svg svg path[data-band="strong"] { fill: #eab308; }
+.home-india-svg svg path[data-band="improving"] { fill: #f97316; }
+.home-india-svg svg path[data-band="focus"] { fill: #dc2626; }
+.home-india-svg svg path:hover { opacity: 0.82; }
+
+.home-india-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #fffef8;
+  border: 1.5px solid var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.home-india-cta { color: var(--red-deep); white-space: nowrap; }
+
+.active-loc-card {
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: #fffef9;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px 0 var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.active-loc-badge {
+  align-self: flex-start;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #ddf552;
+  border: 1.5px solid var(--ink);
+  font: 800 12px/1.1 var(--font-mono);
+  color: var(--ink);
+}
+
+.active-loc-card h3 {
+  margin: 0;
+  font: 800 clamp(22px, 2.2vw, 28px)/1.15 var(--font-hero);
+  color: var(--ink);
+}
+
+.active-loc-card p {
+  margin: 0;
+  font-size: 14.5px;
+  color: #4a3b34;
+}
+
+.active-loc-link {
+  margin-top: 6px;
+  align-self: flex-start;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--red-deep);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Home Satellite Cards matching /rankings comic-editorial language */
 .ht-card {
   position: relative;
   isolation: isolate;
@@ -110,14 +259,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(210px, 0.85fr);
   min-height: 138px;
-  background: #ffffff;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+  background: #fffef9;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  box-shadow: 0 5px 0 var(--ink);
   color: var(--ink);
   transition:
     transform var(--dur-base) var(--ease-out),
-    border-color var(--dur-base) var(--ease-out),
     box-shadow var(--dur-base) var(--ease-out);
 }
 
@@ -167,28 +315,29 @@
 .ht-metric-lbl { display: block; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
 .ht-metric-val { display: block; margin-top: 7px; font-family: var(--font-display); font-size: clamp(32px, 3.6vw, 44px); line-height: 0.95; color: #ffffff; text-shadow: 0 4px 14px rgba(0,0,0,0.55); font-variant-numeric: tabular-nums; }
 
-/* Real Interactive Satellite + Terrain Bhopal Map */
+/* Real Interactive Satellite + Terrain Bhopal Map matching /map clipboard theme */
 .map-layer-bar {
   display: inline-flex;
-  gap: 4px;
+  gap: 5px;
   padding: 5px;
   border-radius: var(--radius-pill);
-  background: #e6dccf;
-  border: 1px solid var(--border-subtle);
+  background: #fffef9;
+  border: 2px solid var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
 }
 
 .page .layer-btn {
   min-height: 38px;
-  padding: 6px 14px;
+  padding: 6px 16px;
   border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 13.5px;
+  font-weight: 800;
   color: var(--ink);
   cursor: pointer;
   transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
 
-.page .layer-btn[aria-pressed="true"] { background: var(--ink); color: #ffffff; }
+.page .layer-btn[aria-pressed="true"] { background: #ddf552; color: var(--ink); }
 
 .real-map-grid {
   display: grid;
@@ -205,8 +354,8 @@
 
 .map-chip {
   display: inline-block;
-  font: 700 21px/1.15 var(--font-hand);
-  color: var(--red);
+  font: 700 22px/1.15 var(--font-hand);
+  color: var(--red-deep);
   margin-bottom: 6px;
 }
 
@@ -217,16 +366,16 @@
 }
 
 .map-metric {
-  background: var(--card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 18px;
-  box-shadow: 0 1px 2px rgba(28, 21, 18, 0.03);
-  padding: 16px 14px;
+  background: #fffef9;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 0 3px 0 var(--ink);
+  padding: 14px 12px;
   font-variant-numeric: tabular-nums;
 }
 
 .map-metric strong { display: block; font-family: var(--font-display); font-size: 28px; font-weight: 400; line-height: 1; color: var(--ink); }
-.map-metric span { font-size: 12.5px; font-weight: 600; color: var(--muted); display: block; margin-top: 5px; }
+.map-metric span { font-size: 12.5px; font-weight: 700; color: var(--muted); display: block; margin-top: 5px; }
 
 .ward-fly-list {
   display: flex;
@@ -240,56 +389,62 @@
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  padding: 13px 16px;
-  background: var(--card);
-  border: 1px solid var(--border-subtle);
-  border-radius: 16px;
-  box-shadow: 0 1px 2px rgba(28, 21, 18, 0.03);
+  padding: 12px 15px;
+  background: #fffef9;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  box-shadow: 0 3px 0 var(--ink);
   text-align: left;
   cursor: pointer;
-  transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  transition: background-color var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .page .ward-fly-btn:hover { border-color: var(--border-strong); background: #ffffff; transform: translateY(-1px); }
+  .page .ward-fly-btn:hover { background: #ffffff; transform: translateY(-2px); box-shadow: 0 5px 0 var(--ink); }
 }
 
-.page .ward-fly-btn[aria-pressed="true"] { border-color: var(--red); background: var(--red-soft); }
-.ward-fly-btn strong { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); }
-.ward-fly-btn small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-.ward-fly-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--surface-tint); color: var(--ink); white-space: nowrap; }
-.ward-fly-btn[data-active-pilot="true"] .ward-fly-tag { background: var(--red); color: #ffffff; }
+.page .ward-fly-btn[aria-pressed="true"] { border-color: var(--ink); background: #ddf552; }
+.ward-fly-btn strong { display: block; font-size: 14.5px; font-weight: 800; color: var(--ink); }
+.ward-fly-btn small { display: block; font-size: 12.5px; color: #4a3b34; margin-top: 2px; }
+.ward-fly-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--surface-tint); border: 1px solid rgba(34, 27, 24, 0.2); color: var(--ink); white-space: nowrap; }
+.ward-fly-btn[data-active-pilot="true"] .ward-fly-tag { background: var(--red); border-color: var(--red); color: #ffffff; }
 
-.map-honest { font-size: 13px !important; color: var(--muted); margin: 0; line-height: 1.5; }
+.map-honest { font-size: 13.5px !important; font-weight: 600; color: #4a3b34; margin: 0; line-height: 1.5; }
 
 .real-map-shell {
-  background: var(--dark-studio);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--radius-card-lg);
+  background: linear-gradient(120deg, #b08c62, #79512d);
+  border: 2px solid #603d23;
+  border-radius: 24px;
+  padding: 12px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   min-height: 470px;
-  box-shadow: 0 18px 44px rgba(20, 22, 26, 0.14);
+  box-shadow: 0 14px 32px rgba(82, 42, 24, 0.22), inset 0 -4px #593e2a;
 }
 
 .bhopal-real-map {
   width: 100%;
   flex: 1;
-  min-height: 416px;
-  background: #1a242c;
+  min-height: 400px;
+  border-radius: 12px 12px 0 0;
+  background: #dedcc9;
+  overflow: hidden;
 }
 
 .map-active-bar {
-  padding: 13px 18px;
-  background: var(--dark-studio);
-  color: #f3f4f6;
+  padding: 12px 16px;
+  border-radius: 0 0 12px 12px;
+  background: #fffdf7;
+  color: var(--ink);
   font-family: var(--font-mono);
   font-size: 12.5px;
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  font-weight: 700;
+  border-top: 2px solid rgba(34, 27, 24, 0.14);
 }
 
 @media (max-width: 960px) {
+  .home-rank-split { grid-template-columns: 1fr; }
   .real-map-grid { grid-template-columns: 1fr; }
   .ht-card { grid-template-columns: 1fr; }
   .ht-sat { inset: 0; }

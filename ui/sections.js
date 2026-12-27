@@ -76,6 +76,22 @@ function setupHomeCivic(parentElement) {
   host.addEventListener("bc-lang-change",()=>renderYear(currentYear),{signal:host.listeners.signal})
   renderYear("2025-26")
 
+  /* Paint & wire the cardboard-taped India Cleanliness Heatmap preview on Home */
+  const indiaWrap = page.querySelector("#home-india-svg")
+  const indiaHover = page.querySelector("#home-india-hover")
+  const stateMap = new Map((civic.states || []).map(s => [s.state, s]))
+  if (indiaWrap) {
+    for (const path of indiaWrap.querySelectorAll("path[data-state]")) {
+      const info = stateMap.get(path.dataset.state)
+      if (info?.band) path.dataset.band = info.band
+      path.addEventListener("mouseenter", () => {
+        if (!indiaHover || !info) return
+        const nm = host.dataset.lang === "hi" && info.hi ? info.hi : info.state
+        indiaHover.textContent = `${nm} · ${info.score}`
+      }, { signal: host.listeners.signal })
+    }
+  }
+
   /* Real Interactive Satellite / Terrain / Street Map of Bhopal (Leaflet + Esri World Imagery + OpenTopoMap) */
   const mapEl = page.querySelector("#bhopal-real-map")
   const wardListEl = page.querySelector("#home-ward-list")
@@ -110,6 +126,14 @@ function setupHomeCivic(parentElement) {
     current = ward || null
     for(const button of wardListEl.querySelectorAll(".ward-fly-btn"))
       button.setAttribute("aria-pressed",String(button.dataset.ward===String(current?.ward)))
+    const activeNameEl = page.querySelector("#home-active-name")
+    const activeBadgeEl = page.querySelector("#home-active-badge")
+    const activeDescEl = page.querySelector("#home-active-desc")
+    if (activeNameEl) activeNameEl.textContent = name || "Arera Colony"
+    if (activeBadgeEl) activeBadgeEl.textContent = covered ? (hindi ? "सक्रिय इलाका" : "Verified locality") : (hindi ? "पुष्टि बाकी" : "Check locally")
+    if (activeDescEl) activeDescEl.textContent = covered
+      ? (hindi ? "169 वस्तुओं के नियम उपलब्ध हैं। कचरा उठने का समय स्थानीय स्तर पर पक्का करें।" : "169 verified items covered. Confirm collection timings locally.")
+      : (hindi ? "स्थानीय नियमों की पुष्टि बाकी है। पूरा भोपाल नक्शा खोलकर विवरण देखें।" : "Local guidance pending verification. Open the full Bhopal map for details.")
     if (mapStatusEl) mapStatusEl.textContent = name + " · " + (covered ? (hindi?"169 वस्तुएँ":"169 items") : (hindi?"पुष्टि बाकी":"Unverified"))
     if (mapInstance && area) mapInstance.setView([area.lat,area.lng],13)
   }

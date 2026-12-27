@@ -86,7 +86,7 @@ function setupShowcase(page) {
   const choices = [0, 1, 2].map(() => {
     const button = document.createElement("button")
     button.type = "button"
-    button.innerHTML = '<img alt=""><span></span>'
+    button.innerHTML = '<img alt="" loading="lazy" decoding="async"><span></span>'
     button.onclick = () => choose(button.dataset.scBin)
     find(".sc-choices").append(button)
     return button
@@ -143,16 +143,25 @@ function setupShowcase(page) {
     const factsWrap = find("#sc-facts")
     if (factsWrap) {
       factsWrap.replaceChildren()
-      for (const f of info.facts) {
+      const icons = ["✓", "→", "✕"]
+      info.facts.forEach((f, idx) => {
         const row = document.createElement("div")
         row.className = "sc-fact-row"
+        row.dataset.kind = idx === 2 ? "out" : idx === 1 ? "prep" : "in"
+        const head = document.createElement("div")
+        head.className = "sc-fact-head"
+        const badge = document.createElement("span")
+        badge.className = "sc-fact-badge"
+        badge.setAttribute("aria-hidden", "true")
+        badge.textContent = icons[idx] || "•"
         const k = document.createElement("strong")
         k.textContent = isHindi ? f.kHi : f.kEn
+        head.append(badge, k)
         const v = document.createElement("p")
         v.textContent = isHindi ? f.vHi : f.vEn
-        row.append(k, v)
+        row.append(head, v)
         factsWrap.append(row)
-      }
+      })
     }
   }
 

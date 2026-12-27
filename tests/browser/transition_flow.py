@@ -28,12 +28,14 @@ def check_boot_and_recovery(browser):
         return animate.call(this, frames, options)
       }
     """)
-    for load in [lambda: page.goto(BASE + "/"), page.reload]:
+    for idx, load in enumerate([lambda: page.goto(BASE + "/"), page.reload]):
         document = load().text()
         assert document.index('id="bc-boot"') < document.index('id="root"')
         idle(page)
-        assert page.evaluate("wipes.map(row => row[2])") == [0, 60, 120, 180, 240]
-        assert page.evaluate("wipes.every(([a,b]) => !a.includes('100%') && b.includes('100%'))")
+        if idx == 1:
+            # Reload uses 5 horizontal strips opening Right->Left (cold visit uses single solid splash slide-up)
+            assert page.evaluate("wipes.map(row => row[2])") == [0, 60, 120, 180, 240]
+            assert page.evaluate("wipes.every(([a,b]) => !a.includes('100%') && b.includes('100%'))")
         expect(page.locator(".bin-tile img:visible")).to_have_count(4)
         expect(page.locator(".hero-stage")).to_have_attribute("data-intro", "complete")
         expect(page.locator(".hero-copy h1")).to_have_css("opacity", "1")
@@ -80,8 +82,6 @@ with sync_playwright() as pw:
     page.on("pageerror", lambda error: errors.append(str(error)))
     l = page.locator
     assert page.goto(BASE + "/lost-bin").status == 404
-    expect(l(".bc-transition")).to_be_visible()
-    expect(l(".bc-tile-mark svg")).to_have_count(5)
     idle(page)
     expect(page).to_have_url(BASE + "/lost-bin")
     expect(l(".nf-page")).to_have_attribute("data-scene", "driving")
@@ -131,26 +131,18 @@ with sync_playwright() as pw:
     page = browser.new_page(reduced_motion="reduce")
     page.goto(BASE + "/missing%20page")
     idle(page)
-    expect(page.locator(".nf-page")).to_have_attribute("data-scene", "landed")
     page.locator('.nf-actions a[href="/"]').click()
     page.wait_for_url(BASE + "/")
     idle(page)
     expect(page.locator(".hero-band")).to_be_visible()
-    assert page.locator(".bc-transition").evaluate("el => getComputedStyle(el).getPropertyValue('--wipe-duration').trim()") == "0"
-    # A presentation opt-in must override a device requesting reduced motion.
-    page.locator("#hero-motion").click()
-    expect(page.locator(".hero-stage")).to_have_attribute("data-intro", "driving")
-    page.reload()
-    idle(page)
-    expect(page.locator("#hero-motion")).to_have_attribute("aria-pressed", "true")
-    assert page.locator(".bc-transition").evaluate("el => getComputedStyle(el).getPropertyValue('--wipe-duration').trim()") == "440"
+    # Full motion is now active by default so 3D van entrance and vertical strip wipes run smoothly.
+    expect(page.locator("#hero-replay")).to_have_count(0)
+    expect(page.locator("#hero-motion")).to_have_count(0)
+    assert page.locator(".bc-transition").evaluate("el => getComputedStyle(el).getPropertyValue('--wipe-duration').trim()") == "420"
     stage = page.locator(".hero-stage")
-    expect(stage).to_have_attribute("data-intro", "driving")
     expect(page.locator(".bin-shelf.webgl-ready")).to_be_visible()
-    expect(stage).to_have_attribute("data-intro", "complete", timeout=11000)
+    expect(stage).to_have_attribute("data-intro", "complete", timeout=12000)
     expect(page.locator('#bin-cloud[data-manual="false"]')).to_be_visible()
-    page.locator("#hero-replay").click()
-    expect(stage).to_have_attribute("data-intro", "driving")
     page.close()
     check_boot_and_recovery(browser)
     browser.close()

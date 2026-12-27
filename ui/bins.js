@@ -86,37 +86,43 @@ function renderPage({ parentElement, data }) {
   }
 
   const QUICK_EXAMPLES = [
-    { en: "banana peel", hi: "केले का छिलका" },
-    { en: "orange peel", hi: "संतरे का छिलका" },
-    { en: "chai patti", hi: "चाय पत्ती" },
-    { en: "cardboard", hi: "अख़बार" },
-    { en: "battery", hi: "बैटरी" }
+    { en: "Banana peel", hi: "केले का छिलका", img: "/app/static/items/banana-peel.webp" },
+    { en: "Orange peel", hi: "संतरे का छिलका", img: "/app/static/items/orange-peel.webp" },
+    { en: "Chai patti", hi: "चाय पत्ती", img: "/app/static/items/tea-leaves.webp" },
+    { en: "Cardboard", hi: "अख़बार", img: "/app/static/items/cardboard.webp" },
+    { en: "Battery", hi: "बैटरी", img: "/app/static/items/batteries.webp" }
   ]
 
   function normalizeQuery(text) {
     return (text || "").normalize("NFKC").toLowerCase().replace(/-/g, " ").replace(/\s+/g, " ").trim()
   }
 
-  const urlStream = (() => {
+  const urlParams = (() => {
     try {
-      const p = new URLSearchParams(window.location.search).get("stream") || ""
-      return STREAM_INFO[p] ? p : ""
+      const sp = new URLSearchParams(window.location.search)
+      const s = sp.get("stream") || ""
+      return { stream: STREAM_INFO[s] ? s : "", q: (sp.get("q") || "").slice(0, 60) }
     } catch {
-      return ""
+      return { stream: "", q: "" }
     }
   })()
 
-  const initialStream = data?.stream && STREAM_INFO[data.stream] ? data.stream : urlStream
+  const initialStream = data?.stream && STREAM_INFO[data.stream] ? data.stream : urlParams.stream
+  const initialQuery = (data?.q || urlParams.q || "").trim()
 
   const state = root.binsState ??= {
     stream: initialStream,
     group: "All",
-    query: "",
+    query: initialQuery,
     lidDeg: 22
   }
 
   const switcher = find("#bins-switcher")
   const quickChips = find("#bins-quick-chips")
+  const heroResults = find("#bins-hero-results")
+  const heroCount = find("#bins-hero-count")
+  const heroGallery = find("#bins-hero-gallery")
+  const heroClear = find("#bins-hero-clear")
   const pickPrompt = find("#bins-pick-prompt")
   const studioBand = find("#bins-studio-band")
   const resultsBand = find("#bins-results-band")
@@ -142,6 +148,7 @@ function renderPage({ parentElement, data }) {
 
   let viewer3d = null
   let viewerBooted = false
+  let manualOpen = false
 
   function iconSvg(name) {
     const paths = GROUP_ICONS[name] || GROUP_ICONS.All
@@ -162,8 +169,8 @@ function renderPage({ parentElement, data }) {
   async function ensure3DViewer() {
     if (viewerBooted || !state.stream) return
     viewerBooted = true
-    let angle = -0.35
-    const draw = await modelScene(canvas, 2.65, 4.5, ({ scene, tools, draw }) => {
+    let angle = -0.32
+    const draw = await modelScene(canvas, 2.75, 4.5, ({ scene, tools, draw }) => {
       const bins = new Map()
       viewer3d = { draw }
       return blend => {
@@ -171,22 +178,38 @@ function renderPage({ parentElement, data }) {
         if (!bins.has(active)) bins.set(active, buildBin(tools, scene, active))
         for (const [name, bin] of bins) bin.root.visible = name === active
         const { root: binRoot, body, lid } = bins.get(active)
-        binRoot.position.y = -1.65
-        body.rotation.y = angle
-        return approach(lid.rotation, "x", -state.lidDeg * Math.PI / 180, blend)
+        const t = performance.now() / 1000
+        const alive = !bcReducedMotion()
+        // Playful Home-style living bin motion: gentle bounce, sway, dance spin & lid chatter!
+        const danceCycle = t % 6.5
+        const spinPhase = alive && danceCycle > 4.6 ? Math.min(1, (danceCycle - 4.6) / 1.35) : 0
+        const spinEase = spinPhase < 0.5 ? 2 * spinPhase * spinPhase : 1 - Math.pow(-2 * spinPhase + 2, 2) / 2
+        const lidWave = alive ? (0.32 + 0.34 * Math.abs(Math.sin(t * 2.1))) : 0.38
+        const targetLid = manualOpen ? -1.18 : -lidWave
+        const targetBounce = alive ? Math.abs(Math.sin(t * 2.6)) * 0.085 : 0
+        const targetTilt = alive ? Math.sin(t * 1.9) * 0.045 : 0
+        const targetYaw = angle + (alive ? Math.sin(t * 1.25) * 0.24 + spinEase * Math.PI * 2 : 0)
+
+        binRoot.position.y = -1.62 + targetBounce
+        body.rotation.y = targetYaw
+        body.rotation.z = targetTilt
+        approach(lid.rotation, "x", targetLid, blend)
+        return alive
       }
     })
     if (!draw) {
       hintNode.textContent = hi() ? "3डी उपलब्ध नहीं है। स्थिर चित्र दिखाया गया है।" : "3D unavailable. Showing a still preview."
-      find(".lid-controls").hidden = true
       return
     }
-    hintNode.textContent = hi() ? "घुमाने के लिए खींचें या ढक्कन दबाएँ" : "Drag to rotate or tap the lid"
+    hintNode.textContent = hi() ? "घुमाने के लिए खींचें · ढक्कन खोलने के लिए दबाएँ" : "Drag to rotate · Tap to open lid"
     turnModel(canvas, delta => {
       angle += delta
       draw()
-    }, () => setLidDegrees(state.lidDeg ? 0 : 72))
-    reset3dBtn.onclick = () => { angle = -0.35; draw() }
+    }, () => {
+      manualOpen = !manualOpen
+      setLidDegrees(manualOpen ? 72 : 0)
+    })
+    if (reset3dBtn) reset3dBtn.onclick = () => { angle = -0.32; draw() }
   }
 
   function entryMatches(entry, normQ) {
@@ -216,12 +239,11 @@ function renderPage({ parentElement, data }) {
       const chip = document.createElement("button")
       chip.type = "button"
       chip.className = "bins-qchip"
-      chip.textContent = label
+      chip.innerHTML = `<img class="bins-qchip-ico" src="${pair.img}" alt="" width="30" height="24" loading="lazy" decoding="async"><span class="bins-qchip-lbl">${label}</span>`
       chip.onclick = () => {
         state.query = label
         if (searchInput) searchInput.value = label
         renderAll()
-        resultsBand?.scrollIntoView({ behavior: "smooth", block: "start" })
       }
       quickChips.append(chip)
     }
@@ -257,31 +279,141 @@ function renderPage({ parentElement, data }) {
     }
   }
 
+  function buildItemCard(entry, inStream) {
+    const card = document.createElement("article")
+    card.className = "studio-item"
+    card.dataset.photoSlot = entry.id
+    card.dataset.stream = entry.category
+
+    const meta = STREAM_INFO[entry.category]
+    const visual = document.createElement("div")
+    visual.className = "studio-visual"
+
+    const img = document.createElement("img")
+    img.src = entry.img
+    img.alt = hi() ? entry.hi : entry.item
+    img.width = 400
+    img.height = 300
+    img.loading = "lazy"
+    img.decoding = "async"
+    visual.append(img)
+
+    const sTag = document.createElement("span")
+    sTag.className = "studio-stream-tag"
+    sTag.textContent = hi() ? meta.labelHi : meta.labelEn
+    visual.append(sTag)
+
+    const badge = document.createElement("span")
+    badge.className = "studio-badge"
+    badge.textContent = entry.id
+    visual.append(badge)
+
+    const body = document.createElement("div")
+    body.className = "studio-body"
+    const grp = document.createElement("span")
+    grp.className = "studio-cat"
+    grp.textContent = hi() ? groupsHi[entry.group] : entry.group
+    const title = document.createElement("h3")
+    title.textContent = hi() ? entry.hi : entry.item
+
+    const links = document.createElement("div")
+    links.className = "studio-links"
+
+    if (!inStream) {
+      const openBin = document.createElement("button")
+      openBin.type = "button"
+      openBin.className = "studio-open-bin"
+      openBin.textContent = hi() ? `${meta.shortHi} 3D देखें →` : `Open ${meta.shortEn} 3D →`
+      openBin.onclick = () => selectStream(entry.category, { scroll: true })
+      links.append(openBin)
+    } else {
+      const inspectBtn = document.createElement("button")
+      inspectBtn.type = "button"
+      inspectBtn.className = "studio-open-bin"
+      inspectBtn.textContent = hi() ? "3D डिब्बा खोलें ↑" : "Inspect 3D bin ↑"
+      inspectBtn.onclick = () => {
+        manualOpen = true
+        setLidDegrees(72)
+        studioBand?.scrollIntoView({ behavior: "smooth", block: "start" })
+      }
+      links.append(inspectBtn)
+    }
+
+    if (entry.sources && entry.sources[0]) {
+      const srcLink = document.createElement("a")
+      srcLink.href = entry.sources[0]
+      srcLink.target = "_blank"
+      srcLink.rel = "noopener noreferrer"
+      srcLink.textContent = hi() ? "आधिकारिक स्रोत ↗" : "Official source ↗"
+      links.append(srcLink)
+    }
+
+    body.append(grp, title, links)
+    card.append(visual, body)
+    return card
+  }
+
+  function renderHeroSearch() {
+    const normQ = normalizeQuery(state.query)
+    if (!heroResults || !heroGallery) return
+    if (!normQ) {
+      heroResults.hidden = true
+      heroGallery.replaceChildren()
+      return
+    }
+    heroResults.hidden = false
+    const matches = catalog.filter(entry => entryMatches(entry, normQ))
+    if (heroCount) {
+      heroCount.textContent = hi()
+        ? `"${state.query.trim()}" के लिए ${matches.length} मेल खाते परिणाम`
+        : `Found ${matches.length} matching ${matches.length === 1 ? "item" : "items"} for "${state.query.trim()}"`
+    }
+    heroGallery.replaceChildren()
+    if (!matches.length) {
+      const empty = document.createElement("div")
+      empty.className = "bins-empty"
+      const msg = document.createElement("p")
+      msg.textContent = hi()
+        ? `"${state.query.trim()}" अभी हमारी सूची में नहीं मिला।`
+        : `No verified rule matched "${state.query.trim()}".`
+      const actions = document.createElement("div")
+      actions.className = "bins-empty-actions"
+      const req = document.createElement("a")
+      req.className = "bins-action-link"
+      req.href = "/schemes?issue=missing-item#report"
+      req.target = "_self"
+      req.textContent = hi() ? "नई वस्तु जोड़ने का अनुरोध →" : "Request new item →"
+      actions.append(req)
+      empty.append(msg, actions)
+      heroGallery.append(empty)
+      return
+    }
+    for (const entry of matches.slice(0, 18)) {
+      heroGallery.append(buildItemCard(entry, false))
+    }
+  }
+
   function renderGallery() {
     const normQ = normalizeQuery(state.query)
     const inStream = Boolean(state.stream)
-    const baseItems = inStream
-      ? catalog.filter(entry => entry.category === state.stream && (state.group === "All" || entry.group === state.group))
-      : catalog
+    if (!inStream) {
+      gallery.replaceChildren()
+      return
+    }
+    const baseItems = catalog.filter(entry => entry.category === state.stream && (state.group === "All" || entry.group === state.group))
     const items = normQ ? baseItems.filter(entry => entryMatches(entry, normQ)) : baseItems
 
     if (resetFiltersBtn) {
-      resetFiltersBtn.hidden = !(normQ || (inStream && state.group !== "All"))
+      resetFiltersBtn.hidden = !(normQ || state.group !== "All")
     }
 
     if (countNode) {
-      if (!inStream) {
-        countNode.textContent = hi()
-          ? `"${state.query.trim()}" के लिए ${items.length} मेल खाते परिणाम`
-          : `Showing ${items.length} matching ${items.length === 1 ? "item" : "items"} across all 4 bins`
-      } else {
-        const streamName = hi() ? STREAM_INFO[state.stream].labelHi : STREAM_INFO[state.stream].labelEn
-        countNode.textContent = hi()
-          ? `${streamName}: ${baseItems.length} में से ${items.length} सत्यापित वस्तुएँ`
-          : normQ
-            ? `Showing ${items.length} of ${baseItems.length} verified ${streamName.toLowerCase()} items`
-            : `Showing ${items.length} verified ${streamName.toLowerCase()} ${items.length === 1 ? "item" : "items"}`
-      }
+      const streamName = hi() ? STREAM_INFO[state.stream].labelHi : STREAM_INFO[state.stream].labelEn
+      countNode.textContent = hi()
+        ? `${streamName}: ${baseItems.length} में से ${items.length} सत्यापित वस्तुएँ`
+        : normQ
+          ? `Showing ${items.length} of ${baseItems.length} verified ${streamName.toLowerCase()} items`
+          : `Showing ${items.length} verified ${streamName.toLowerCase()} ${items.length === 1 ? "item" : "items"}`
     }
 
     gallery.replaceChildren()
@@ -291,23 +423,9 @@ function renderPage({ parentElement, data }) {
       const msg = document.createElement("p")
       msg.textContent = hi()
         ? `"${state.query.trim()}" के लिए इस श्रेणी में कोई मेल नहीं मिला।`
-        : `No items match "${state.query.trim()}" in this view.`
+        : `No items match "${state.query.trim()}" in this bin category.`
       const actions = document.createElement("div")
       actions.className = "bins-empty-actions"
-
-      if (inStream && normQ) {
-        const allBtn = document.createElement("button")
-        allBtn.type = "button"
-        allBtn.className = "bins-reset-btn"
-        allBtn.textContent = hi() ? "सभी 4 श्रेणियों में खोजें" : "Search across all 4 bins"
-        allBtn.onclick = () => {
-          state.stream = ""
-          state.group = "All"
-          renderAll()
-        }
-        actions.append(allBtn)
-      }
-
       const clearBtn = document.createElement("button")
       clearBtn.type = "button"
       clearBtn.className = "bins-reset-btn"
@@ -325,73 +443,7 @@ function renderPage({ parentElement, data }) {
     }
 
     for (const entry of items) {
-      const card = document.createElement("article")
-      card.className = "studio-item"
-      card.dataset.photoSlot = entry.id
-      card.dataset.stream = entry.category
-
-      const meta = STREAM_INFO[entry.category]
-      const visual = document.createElement("div")
-      visual.className = "studio-visual"
-
-      const img = document.createElement("img")
-      img.src = entry.img
-      img.alt = hi() ? entry.hi : entry.item
-      img.width = 400
-      img.height = 300
-      img.loading = "lazy"
-      img.decoding = "async"
-      visual.append(img)
-
-      const sTag = document.createElement("span")
-      sTag.className = "studio-stream-tag"
-      sTag.textContent = hi() ? meta.labelHi : meta.labelEn
-      visual.append(sTag)
-
-      const badge = document.createElement("span")
-      badge.className = "studio-badge"
-      badge.textContent = entry.id
-      visual.append(badge)
-
-      const body = document.createElement("div")
-      body.className = "studio-body"
-      const grp = document.createElement("span")
-      grp.className = "studio-cat"
-      grp.textContent = hi() ? groupsHi[entry.group] : entry.group
-      const title = document.createElement("h3")
-      title.textContent = hi() ? entry.hi : entry.item
-
-      const links = document.createElement("div")
-      links.className = "studio-links"
-
-      if (!inStream) {
-        const openBin = document.createElement("button")
-        openBin.type = "button"
-        openBin.className = "studio-open-bin"
-        openBin.textContent = hi() ? `${meta.shortHi} 3D देखें →` : `Open ${meta.shortEn} 3D →`
-        openBin.onclick = () => selectStream(entry.category, { scroll: true })
-        links.append(openBin)
-      } else {
-        const homeLink = document.createElement("a")
-        homeLink.className = "studio-home"
-        homeLink.href = "/"
-        homeLink.target = "_self"
-        homeLink.textContent = hi() ? "होम पेज पर खोजें ↑" : "Search on home ↑"
-        links.append(homeLink)
-      }
-
-      if (entry.sources && entry.sources[0]) {
-        const srcLink = document.createElement("a")
-        srcLink.href = entry.sources[0]
-        srcLink.target = "_blank"
-        srcLink.rel = "noopener noreferrer"
-        srcLink.textContent = hi() ? "आधिकारिक स्रोत ↗" : "Official source ↗"
-        links.append(srcLink)
-      }
-
-      body.append(grp, title, links)
-      card.append(visual, body)
-      gallery.append(card)
+      gallery.append(buildItemCard(entry, true))
     }
 
     if (typeof bcAnimateSwap === "function") {
@@ -416,12 +468,13 @@ function renderPage({ parentElement, data }) {
     syncSwitcherSelection()
 
     const hasStream = Boolean(state.stream && STREAM_INFO[state.stream])
-    const showResults = hasStream || Boolean(normQ)
 
     root.dataset.stream = hasStream ? STREAM_INFO[state.stream].key : "none"
-    if (pickPrompt) pickPrompt.hidden = showResults
+    if (pickPrompt) pickPrompt.hidden = hasStream
     if (studioBand) studioBand.hidden = !hasStream
-    if (resultsBand) resultsBand.hidden = !showResults
+    if (resultsBand) resultsBand.hidden = !hasStream
+
+    renderHeroSearch()
 
     if (hasStream) {
       const meta = STREAM_INFO[state.stream]
@@ -436,9 +489,6 @@ function renderPage({ parentElement, data }) {
       }
       ensure3DViewer()
       viewer3d?.draw()
-    }
-
-    if (showResults) {
       renderSubgroups()
       renderGallery()
     } else {
@@ -470,7 +520,7 @@ function renderPage({ parentElement, data }) {
       btn.setAttribute("aria-selected", "false")
       btn.innerHTML =
         `<span class="bin-switch-check" aria-hidden="true">+</span>` +
-        `<img src="${meta.img}" alt="" width="78" height="126">` +
+        `<img src="${meta.img}" alt="" width="78" height="126" loading="lazy" decoding="async">` +
         `<span class="bin-switch-tape">${meta.labelEn}</span>` +
         `<span class="bin-switch-meta">` +
         `<span class="bin-switch-desc">${meta.descEn}</span>` +
@@ -542,6 +592,16 @@ function renderPage({ parentElement, data }) {
         renderAll()
       }
     }
+    if (heroClear) {
+      heroClear.onclick = () => {
+        state.query = ""
+        if (searchInput) {
+          searchInput.value = ""
+          searchInput.focus()
+        }
+        renderAll()
+      }
+    }
     if (clearCatBtn) {
       clearCatBtn.onclick = () => {
         state.stream = ""
@@ -558,6 +618,7 @@ function renderPage({ parentElement, data }) {
         renderAll()
       }
     }
+    if (searchInput && state.query) searchInput.value = state.query
     host.addEventListener("bc-lang-change", translateStudio, { signal: host.listeners.signal })
     translateStudio()
     if (initialStream && studioBand) {

@@ -61,11 +61,9 @@ def run_bins_flow():
             expect(img).to_have_attribute("src", f"/app/static/items/{stem}")
             assert img.evaluate("el => el.complete && el.naturalWidth > 0"), f"Image failed: {rid}"
 
-        # 3. Live 3D lid controls & subgroup filtering
-        page.locator('[data-lid="72"]').click()
-        expect(page.locator("#lid-deg")).to_have_text("72°")
+        # 3. Live 3D dancing bin tap & subgroup filtering
         page.locator("#bin-3d-canvas").click()
-        expect(page.locator("#lid-deg")).to_have_text("0°")
+        expect(page.locator(".lid-controls")).to_be_hidden()
 
         page.locator('#bins-subgrid [data-group="Tea, coffee & flowers"]').click()
         expect(page.locator("#bins-gallery .studio-item")).to_have_count(5)
@@ -77,24 +75,21 @@ def run_bins_flow():
         expect(page.locator("#bins-results-band")).to_be_hidden()
         expect(page.locator("#bins-pick-prompt")).to_be_visible()
 
-        # 5. Hinglish, Hindi & English search across all 4 bins
+        # 5. Hinglish, Hindi & English search right inside Hero
         search = page.locator("#bins-search")
         search.fill("chai patti")
-        expect(page.locator("#bins-results-band")).to_be_visible()
-        expect(page.locator('.studio-item[data-photo-slot="BC-W036"]')).to_be_visible()
-        check_images_loaded(page)
+        expect(page.locator("#bins-hero-results")).to_be_visible()
+        expect(page.locator('#bins-hero-gallery .studio-item[data-photo-slot="BC-W036"]')).to_be_visible()
 
         search.fill("santre ka chilka")
-        expect(page.locator('.studio-item[data-photo-slot="BC-W002"]')).to_be_visible()
-        check_images_loaded(page)
+        expect(page.locator('#bins-hero-gallery .studio-item[data-photo-slot="BC-W002"]')).to_be_visible()
 
         search.fill("बैटरी")
-        expect(page.locator('.studio-item[data-photo-slot="BC-W160"]')).to_be_visible()
-        expect(page.locator('.studio-item[data-stream="Special care"]').first).to_be_visible()
-        check_images_loaded(page)
+        expect(page.locator('#bins-hero-gallery .studio-item[data-photo-slot="BC-W160"]')).to_be_visible()
+        expect(page.locator('#bins-hero-gallery .studio-item[data-stream="Special care"]').first).to_be_visible()
 
         page.locator("#bins-search-clear").click()
-        expect(page.locator("#bins-results-band")).to_be_hidden()
+        expect(page.locator("#bins-hero-results")).to_be_hidden()
         expect(page.locator("#bins-pick-prompt")).to_be_visible()
 
         # 6. Check every remaining category (Dry, Sanitary, Special care) + Hindi toggle

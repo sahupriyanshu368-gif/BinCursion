@@ -3,10 +3,13 @@
    - Uses GPU-only properties (x, y, scale, opacity, clipPath) and cleans up on unmount.
    - Never leaves content hidden if offline or CDN-blocked. */
 
-// A presentation can opt in on this origin without changing the OS preference.
+// Default to full motion so 3D van entrance and transitions play smoothly out of the box.
 const bcDeviceMotion = matchMedia("(prefers-reduced-motion: reduce)")
-let bcFullMotion = false
-try { bcFullMotion = localStorage.getItem("bc-full-motion") === "1" } catch {}
+let bcFullMotion = true
+try {
+  const saved = localStorage.getItem("bc-full-motion")
+  if (saved === "0") bcFullMotion = false
+} catch {}
 function bcReducedMotion() {
   return bcDeviceMotion.matches && !bcFullMotion
 }
@@ -14,8 +17,7 @@ function bcSetFullMotion(shell, enabled) {
   bcFullMotion = enabled
   shell.classList.toggle("bc-full-motion", enabled)
   try {
-    if (enabled) localStorage.setItem("bc-full-motion", "1")
-    else localStorage.removeItem("bc-full-motion")
+    localStorage.setItem("bc-full-motion", enabled ? "1" : "0")
   } catch {}
 }
 

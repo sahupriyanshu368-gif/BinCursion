@@ -123,17 +123,18 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
-  padding: 4px 10px 4px 16px;
-  border-radius: 14px;
-  background: #fffef9;
+  min-height: 54px;
+  padding: 5px 10px 5px 18px;
+  border-radius: 999px;
+  background: #ffffff;
   border: 2px solid var(--ink);
-  box-shadow: 3px 4px 0 var(--ink);
-  transition: border-color var(--dur-fast) var(--ease-out);
+  box-shadow: 0 4px 0 var(--ink);
+  transition: border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
 
 .bins-filter-box:focus-within {
   border-color: var(--red);
+  box-shadow: 0 4px 0 #76231b, 0 0 0 3px rgba(197, 46, 33, 0.16);
 }
 
 .bins-filter-box svg {
@@ -153,47 +154,119 @@
   border: 0;
   background: none;
   outline: none;
+  box-shadow: none;
   font: 600 16px/1.3 var(--font-ui);
   color: var(--ink);
 }
 
-.bins-search-clear {
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--surface-tint);
-  border: 1.5px solid var(--ink);
-  color: var(--ink);
-  font: 800 13px/1 var(--font-ui);
-  cursor: pointer;
+.bins-filter-box input:focus,
+.bins-filter-box input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: 0;
 }
 
-.bins-search-clear:hover { background: var(--lime); }
+.bins-search-clear {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--lime);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+  color: var(--ink);
+  font: 900 15px/1 var(--font-ui);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 140ms ease, background-color 140ms ease;
+}
 
+.bins-search-clear:hover { background: var(--red); color: #ffffff; transform: rotate(8deg) scale(1.06); }
+.bins-search-clear:active { transform: scale(0.94); }
+
+/* Hero inline search results right below search bar */
+.bins-hero-results {
+  margin-top: 22px;
+  padding: 18px 20px 22px;
+  border-radius: 22px;
+  background: #fffef9;
+  border: 2px solid var(--ink);
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+.bins-hero-res-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed rgba(34, 27, 24, 0.2);
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.bins-hero-gallery {
+  max-height: 540px;
+  overflow-y: auto;
+  padding: 2px 4px 8px 2px;
+}
+
+/* Home-style Jelly Sticker quick lookup chips */
 .bins-quick-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 14px;
 }
 
 .bins-qchip {
-  min-height: 36px;
-  padding: 6px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 4px 12px 4px 6px;
   border-radius: 999px;
-  background: #fffdf7;
-  border: 1.5px solid rgba(34, 27, 24, 0.28);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1.5px solid rgba(34, 27, 24, 0.14);
   color: var(--ink);
   font: 700 13.5px/1.2 var(--font-ui);
   cursor: pointer;
-  transition: background-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+  transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+}
+
+.bins-qchip-ico {
+  width: 30px;
+  height: 24px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter:
+    drop-shadow(1.5px 0 0 #ffffff)
+    drop-shadow(-1.5px 0 0 #ffffff)
+    drop-shadow(0 1.5px 0 #ffffff)
+    drop-shadow(0 -1.5px 0 #ffffff)
+    drop-shadow(0 2px 3px rgba(28, 21, 18, 0.22));
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.bins-qchip-lbl {
+  border-bottom: 1.5px dashed rgba(34, 27, 24, 0.25);
+  padding-bottom: 1px;
 }
 
 .bins-qchip:hover {
-  background: var(--lime);
-  border-color: var(--ink);
+  color: var(--red);
+  background: #ffffff;
+  border-color: var(--red);
+  transform: translateY(-2px);
 }
 
+.bins-qchip:hover .bins-qchip-lbl { border-bottom-color: var(--red); }
+.bins-qchip:hover .bins-qchip-ico { transform: rotate(-8deg) scale(1.16); }
+.bins-qchip:nth-child(even):hover .bins-qchip-ico { transform: rotate(8deg) scale(1.16); }
 .bins-qchip:active { transform: scale(0.97); }
 
 /* 4 Category Choice Cards */

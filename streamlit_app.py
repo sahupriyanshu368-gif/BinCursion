@@ -249,7 +249,7 @@ def hero_stats_html():
         panels.append(
             f'<div class="setup-step" id="setup-{stream.key}"{hidden}>'
             f'<img src="/app/static/home/{stream.key}.webp" width="1152" height="648" '
-            f'alt="{alt}" loading="lazy">'
+            f'alt="{alt}" loading="lazy" decoding="async">'
             f'<h3 data-i18n="{title_k}">{title}</h3><p data-i18n="{body_k}">{action}</p>'
             f'<button type="button" class="setup-jump" data-jump-stream="{stream.label}" data-i18n="{cta_k}">'
             f'Explore the {stream.label.lower()} bin in 3D ↓</button></div>'
@@ -289,10 +289,11 @@ def with_startup_cover(document: bytes, *, home=False) -> bytes:
         f'<style>{asset("transition.css")}</style>'
         f'<div id="bc-boot" aria-hidden="true">{loader_mark(asset("mark.svg"))}'
         '<span class="bc-start-line"></span></div>'
-        '<script>if(document.referrer.startsWith(location.origin+"/"))'
-        'document.getElementById("bc-boot").classList.add("bc-internal");'
-        'try{if(localStorage.getItem("bc-full-motion")==="1")'
-        'document.getElementById("bc-boot").classList.add("bc-full-motion")}catch{}</script>'
+        '<script>(function(){var b=document.getElementById("bc-boot");if(!b)return;'
+        'var done=false;try{done=sessionStorage.getItem("bc-splash-done")==="1"}catch{}'
+        'if(done||document.referrer.startsWith(location.origin+"/")){b.classList.add("bc-internal")}'
+        'else{b.classList.add("bc-first-splash")}'
+        'try{if(localStorage.getItem("bc-full-motion")!=="0")b.classList.add("bc-full-motion")}catch{}})()</script>'
     )
     if home:
         document = document.replace(
@@ -309,7 +310,7 @@ def _screen_signature(name):
     if name in {"journey", "not_found"}:
         files.append("vehicle.js")
     if name == "guide":
-        files.extend(["lakeside.svg", "vehicle.css", "showcase.css", "sections.css", "vehicle.js", "showcase.js", "sections.js"])
+        files.extend(["lakeside.svg", "india_map.svg", "vehicle.css", "showcase.css", "sections.css", "vehicle.js", "showcase.js", "sections.js"])
     if name == "rankings":
         files.append("india_map.svg")
     return tuple((UI / f).stat().st_mtime_ns for f in files if (UI / f).is_file())
@@ -348,6 +349,7 @@ def _build_screen(name, _sig):
         body = (
             body.replace("{{hero_stats}}", hero_stats_html())
             .replace("{{lakeside}}", asset("lakeside.svg"))
+            .replace("{{india_map}}", asset("india_map.svg"))
             .replace("{{catalog_json}}", catalog_payload_json())
             .replace("{{civic_json}}", civic_payload_json())
         )
@@ -546,7 +548,8 @@ def resident():
 def bins_page():
     raw_stream = st.query_params.get("stream", "")
     stream = raw_stream if raw_stream in VALID_STREAMS else ""
-    screen("bins")(key="bins_page", data={"stream": stream})
+    raw_q = (st.query_params.get("q", "") or "")[:60]
+    screen("bins")(key="bins_page", data={"stream": stream, "q": raw_q})
 
 
 @st.fragment

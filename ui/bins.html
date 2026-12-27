@@ -14,20 +14,29 @@
         <div class="bins-filter-box">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input type="search" id="bins-search" maxlength="60" autocomplete="off" placeholder="Try banana peel, chai patti, संतरे का छिलका or battery..." data-i18n-placeholder="bins.search_ph">
-          <button type="button" id="bins-search-clear" class="bins-search-clear" hidden data-i18n="bins.search_clear">Clear</button>
+          <button type="button" id="bins-search-clear" class="bins-search-clear" hidden aria-label="Clear search">✕</button>
         </div>
         <div class="bins-quick-chips" id="bins-quick-chips" aria-label="Quick search examples"></div>
       </div>
 
-      <div class="bins-switcher" id="bins-switcher" role="tablist" aria-label="Choose one of four waste categories"></div>
+      <!-- Hero inline search results appear right here under search without jumping down -->
+      <div class="bins-hero-results" id="bins-hero-results" hidden>
+        <div class="bins-hero-res-head">
+          <span id="bins-hero-count" aria-live="polite"></span>
+          <button type="button" class="bins-reset-btn" id="bins-hero-clear" data-i18n="bins.search_clear">Clear</button>
+        </div>
+        <div class="bins-gallery bins-hero-gallery" id="bins-hero-gallery"></div>
+      </div>
 
       <div class="bins-pick-prompt" id="bins-pick-prompt">
         <div class="bins-pick-copy">
           <strong data-i18n="bins.pick_title">Pick a bin category to open its studio</strong>
-          <p data-i18n="bins.pick_hint">Items stay tucked until you choose a bin above or type a search term, so you only see what belongs in that stream.</p>
+          <p data-i18n="bins.pick_hint">Items stay tucked until you choose a bin below or type a search term, so you only see what belongs in that stream.</p>
           <span class="bins-handover-inline" data-i18n="bins.handover">Confirm collection times and drop-off points locally.</span>
         </div>
       </div>
+
+      <div class="bins-switcher" id="bins-switcher" role="tablist" aria-label="Choose one of four waste categories"></div>
     </div>
   </section>
 
@@ -49,10 +58,10 @@
       <div class="bin-studio-3d">
         <div class="studio-viewport" id="bin-3d-viewport">
           <canvas id="bin-3d-canvas" tabindex="0" role="button" aria-label="Interactive 360-degree 3D household waste bin"></canvas>
-          <img id="bin-3d-fallback" src="/app/static/bins/green.webp" alt="Green bin for wet waste" width="321" height="520">
-          <span class="studio-hint" id="studio-hint">Loading interactive 3D bin...</span>
+          <img id="bin-3d-fallback" src="/app/static/bins/green.webp" alt="Green bin for wet waste" width="321" height="520" loading="lazy" decoding="async">
+          <span class="studio-hint" id="studio-hint">Tap to open lid · Drag to rotate</span>
         </div>
-        <div class="lid-controls">
+        <div class="lid-controls" hidden aria-hidden="true">
           <div class="lid-presets" role="group" aria-label="Lid position presets">
             <button type="button" class="lid-btn" data-lid="0" aria-pressed="false" data-i18n="bins.closed">Closed</button>
             <button type="button" class="lid-btn" data-lid="22" aria-pressed="true" data-i18n="bins.ajar">Ajar</button>
