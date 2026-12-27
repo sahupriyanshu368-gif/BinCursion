@@ -44,6 +44,81 @@ PRESET_BASKETS: tuple[dict[str, str], ...] = (
     },
 )
 
+KITCHEN_CHECKLIST_BULLETS: tuple[dict[str, str], ...] = (
+    {
+        "id": "chk-wet-drain",
+        "stream": "wet",
+        "en": "Drain tea leaves and watery food scraps in a strainer before dropping peels and leftovers into the Green wet bin.",
+        "hi": "चाय की पत्ती और गीले खाने का पानी छन्नी में निथारकर ही फलों के छिलके व बचा खाना हरे डिब्बे में डालें।",
+        "fix_what_en": "Separate liquid before binning wet waste.",
+        "fix_how_en": "Keep a small sink strainer beside your cutting board. Shake off water and peel off any plastic sticker or rubber band.",
+        "fix_bin_en": "Drop directly into the Green Wet Bin (compostable stream).",
+        "fix_what_hi": "गीले कचरे से पानी पहले अलग करें।",
+        "fix_how_hi": "सब्ज़ी काटने की जगह के पास छोटी छन्नी रखें। अतिरिक्त पानी निथारें और प्लास्टिक रैपर या रबर बैंड हटा दें।",
+        "fix_bin_hi": "सीधे हरे गीले डिब्बे में डालें (खाद बनने योग्य)।",
+    },
+    {
+        "id": "chk-dry-prep",
+        "stream": "dry",
+        "en": "Empty, rinse and dry bottles, milk cartons and jars, then flatten clean cardboard boxes before placing in the Blue dry bin.",
+        "hi": "बोतलें, डिब्बे और जार खाली करके धोकर सुखाएँ तथा साफ़ गत्ते को चपटा करके नीले डिब्बे में रखें।",
+        "fix_what_en": "Keep all recyclables clean, dry and flat.",
+        "fix_how_en": "Swish empty milk pouches or juice bottles with a little water, turn upside down to dry, and fold delivery cartons flat.",
+        "fix_bin_en": "Place inside the Blue Dry Bin (recyclable stream).",
+        "fix_what_hi": "सभी सूखे कचरे को साफ़, सूखा और चपटा रखें।",
+        "fix_how_hi": "खाली बोतल या पैकेट को हल्के पानी से धोकर उल्टा सुखा लें और डिलीवरी गत्ते को मोड़कर चपटा कर दें।",
+        "fix_bin_hi": "नीले सूखे डिब्बे में रखें (पुनर्चक्रण योग्य)।",
+    },
+    {
+        "id": "chk-packaging-check",
+        "stream": "unknown",
+        "en": "Inspect food-stained or greasy delivery boxes and multi-layer wrappers separately; never mix oil-soaked paper with clean dry recyclables.",
+        "hi": "तेल लगे पिज़्ज़ा बॉक्स या खाने से सने रैपर अलग जाँचें; चिकनाई लगा कागज़ कभी साफ़ सूखे कचरे में न मिलाएँ।",
+        "fix_what_en": "Stop grease from ruining an entire dry recycling batch.",
+        "fix_how_en": "Tear off the clean top lid of a pizza box for the Blue bin. Keep the oily, cheese-stained bottom piece separate and check local guidance.",
+        "fix_bin_en": "Hold oily/contaminated packaging in Verify First — never toss into clean Dry.",
+        "fix_what_hi": "तेल और चिकनाई को साफ़ सूखे कागज़ में मिलने से रोकें।",
+        "fix_how_hi": "पिज़्ज़ा बॉक्स का साफ़ ऊपरी हिस्सा फाड़कर नीले डिब्बे में डालें और तेल लगा निचला हिस्सा अलग रखें।",
+        "fix_bin_hi": "तेल सने डिब्बे को 'सत्यापित करें' में अलग रखें — साफ़ सूखे डिब्बे में न डालें।",
+    },
+    {
+        "id": "chk-sanitary-wrap",
+        "stream": "sanitary",
+        "en": "Keep spare newspaper near the covered Red bin and wrap every used sanitary pad or diaper securely before disposal.",
+        "hi": "ढक्कन वाले लाल डिब्बे के पास पुराना अखबार रखें और हर इस्तेमाल किए पैड या डायपर को अच्छी तरह लपेटकर डालें।",
+        "fix_what_en": "Protect sanitation workers with secure paper wrapping.",
+        "fix_how_en": "Fold used pads or diapers tight, wrap completely in spare newspaper or its disposal pouch, and mark if needed before closing the lid.",
+        "fix_bin_en": "Place strictly inside the covered Red Sanitary Bin.",
+        "fix_what_hi": "सफ़ाईकर्मियों की सुरक्षा के लिए हमेशा कागज़ में लपेटें।",
+        "fix_how_hi": "इस्तेमाल किए पैड या डायपर को पुराने अखबार या पाउच में अच्छी तरह लपेटकर ढक्कन बंद करें।",
+        "fix_bin_hi": "हमेशा अलग ढक्कन वाले लाल सैनिटरी डिब्बे में डालें।",
+    },
+    {
+        "id": "chk-special-isolate",
+        "stream": "special-care",
+        "en": "Store spent batteries, fused CFL bulbs and expired medicines dry and high out of children's reach in a separate Black special-care box.",
+        "hi": "पुरानी बैटरी, खराब सीएफ़एल (CFL) बल्ब और एक्सपायर्ड दवाइयाँ बच्चों से दूर अलग सूखे काले डिब्बे में रखें।",
+        "fix_what_en": "Isolate domestic toxic items from kitchen bins.",
+        "fix_how_en": "Keep spent cells in a dry lidded box on a high shelf so terminals do not touch. Keep bulbs padded so glass never shatters.",
+        "fix_bin_en": "Store in the Black Special Care box and verify an authorised drop-off point before handover.",
+        "fix_what_hi": "घरेलू खतरनाक कचरे को रसोई के डिब्बों से बिल्कुल अलग रखें।",
+        "fix_how_hi": "पुरानी बैटरी को सूखे बंद डिब्बे में ऊँचे शेल्फ़ पर रखें और बल्ब को टूटने से बचाएँ।",
+        "fix_bin_hi": "काले विशेष देखभाल डिब्बे में रखें और अधिकृत संग्रह केंद्र पक्का करके ही सौंपें।",
+    },
+    {
+        "id": "chk-handover-confirm",
+        "stream": "all",
+        "en": "Hand over segregated Wet and Dry streams separately at collection, inform crew about wrapped sanitary packets, and confirm your locality timings.",
+        "hi": "गाड़ी आने पर गीला और सूखा कचरा अलग-अलग दें, लपेटे गए सैनिटरी पैकेट की जानकारी दें और अपने इलाके का समय पक्का करें।",
+        "fix_what_en": "Keep your home segregation intact at doorstep handover.",
+        "fix_how_en": "Empty Green into the wet hopper and Blue into the dry hopper separately. Hand wrapped sanitary packets separately and hold batteries back for authorised pickup.",
+        "fix_bin_en": "Confirm your locality's pickup timing with your municipal corporation before handover.",
+        "fix_what_hi": "घर की छँटाई को गाड़ी में देते समय भी अलग बनाए रखें।",
+        "fix_how_hi": "हरा कचरा गीले खाने में और नीला सूखे खाने में अलग डालें। सैनिटरी पैकेट बताकर अलग दें और बैटरी अधिकृत संग्रह के लिए रोकें।",
+        "fix_bin_hi": "सुपुर्दगी से पहले अपने नगर निगम से इलाके का सटीक समय पक्का करें।",
+    },
+)
+
 BUCKET_META: tuple[tuple[str, str, str, str], ...] = (
     ("Wet", "wet", "Green bin", "Compostable kitchen & organic waste"),
     ("Dry", "dry", "Blue bin", "Clean, dry paper, plastic, glass & metal"),
@@ -221,6 +296,7 @@ def sort_basket(raw_text: str | None) -> dict:
         "readiness_pct": readiness_pct,
         "buckets": buckets_payload,
         "alerts": alerts,
+        "checklist_bullets": list(KITCHEN_CHECKLIST_BULLETS),
         "handover_note": UNVERIFIED_HANDOVER,
         "bmc_portal_url": BMC_PORTAL_URL,
         "checklist_text": render_fridge_checklist_text(buckets_payload),
@@ -228,22 +304,24 @@ def sort_basket(raw_text: str | None) -> dict:
 
 
 def render_fridge_checklist_text(buckets_payload: list[dict]) -> str:
-    """Create a clean plain-text kitchen fridge segregation checklist."""
+    """Create a clean plain-text Kitchen Garbage Sorting checklist with right-hand tick boxes."""
     lines = [
-        "BINCURSION · WARD 48 (ARERA COLONY, BHOPAL) KITCHEN SEGREGATION SHEET",
+        "KITCHEN GARBAGE SORTING · WARD 48 (ARERA COLONY, BHOPAL)",
         "Official basis: SWM Rules, 2026 & Battery Waste Management Rules, 2022",
         "Local handover note: Ward 48 pickup time & depot remain unverified (confirm with BMC).",
         "",
+        "Daily Kitchen Checklist:",
     ]
+    for bullet in KITCHEN_CHECKLIST_BULLETS:
+        lines.append(f"  • {bullet['en']}   [   ]")
+    lines.append("")
     for bucket in buckets_payload:
         if not bucket["items"]:
             continue
         lines.append(f"[{bucket['name'].upper()} · {bucket['bin_label']}] ({bucket['count']} items)")
         for entry in bucket["items"]:
             code = f" [{entry['rule_id']}]" if entry.get("rule_id") else ""
-            lines.append(f"  - {entry['raw']} -> {entry['matched_item']}{code}")
+            lines.append(f"  • {entry['raw']} -> {entry['matched_item']}{code}   [   ]")
             lines.append(f"    Prep: {entry['note']}")
         lines.append("")
-    if len(lines) == 4:
-        lines.append("Add household items in the sorter to build a custom Ward 48 checklist.")
     return "\n".join(lines).strip()

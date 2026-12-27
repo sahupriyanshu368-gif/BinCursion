@@ -16,20 +16,41 @@ def check_sorter():
 
         page.goto(BASE + "/sorter")
         page.locator(".sr-bucket").first.wait_for(timeout=15000)
+        expect(page.locator("#sr-board-title")).to_have_text("Kitchen Garbage Sorting")
+
+        # 1. Full-bleed 3D Kitchen interaction: select Banana peel -> drop into Green Wet bin
+        page.locator('[data-item-id="banana"]').click()
+        page.locator('[data-bin-zone="wet"]').click()
+        expect(page.locator("#sr-world-counter")).to_contain_text("1 / 7")
+        expect(page.locator("#sr-drop-feedback")).to_be_visible()
+
+        # 2. Checklist: Tick & Cross (Cross expands What / How / Where fix drawer)
+        first_tick = page.locator('.sr-chk-row .sr-chk-btn[data-val="tick"]').first
+        first_tick.click()
+        expect(first_tick).to_have_attribute("aria-pressed", "true")
+        second_cross = page.locator('.sr-chk-row .sr-chk-btn[data-val="cross"]').nth(1)
+        second_cross.click()
+        expect(page.locator(".sr-fix-drawer")).to_be_visible()
+
+        # 3. Click-to-open 4-bin explorer starts closed, opens on click
+        expect(page.locator("#sr-bin-reveal")).to_be_hidden()
+        page.locator('[data-pick-bin="wet"]').click()
+        expect(page.locator("#sr-bin-reveal")).to_be_visible()
+
         expect(page.locator("#sr-toolbar")).to_be_visible()
         expect(page.locator(".sr-handover")).to_contain_text("unverified")
 
-        # Click Delivery & packaging preset (contains condition + unknown traps)
+        # 4. Daily kitchen moments pop-out bins + alerts
         page.locator('[data-preset-id="delivery-night"]').click()
         expect(page.locator('.sr-bucket[data-stream="unknown"]')).to_be_visible()
         expect(page.locator(".sr-alert").first).to_be_visible()
 
-        # Click Cabinet cleanup & hazards preset (Special care + Sanitary + Unknown)
         page.locator('[data-preset-id="home-hazards"]').click()
         expect(page.locator('.sr-bucket[data-stream="special-care"]')).to_be_visible()
         expect(page.locator('.sr-bucket[data-stream="sanitary"]')).to_be_visible()
 
-        # Enter custom mixed English + Hindi basket
+        # 5. Custom English + Hindi basket via collapsible drawer
+        page.locator("#sr-custom-drawer summary").click()
         page.locator("#sr-input").fill("Banana peel, AA battery, केले का छिलका, Pizza box")
         page.locator("#sr-submit").click()
         expect(page.locator('.sr-bucket[data-stream="wet"]')).to_be_visible()

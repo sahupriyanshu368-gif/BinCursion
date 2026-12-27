@@ -73,3 +73,9 @@ def test_all_preset_baskets_parse_and_sort_cleanly():
         res = sort_basket(preset["items"])
         assert res["total_items"] >= 5
         assert res["checklist_text"]
+        assert "KITCHEN GARBAGE SORTING" in res["checklist_text"]
+        assert "[   ]" in res["checklist_text"]
+        assert len(res["checklist_bullets"]) >= 6
+        for bullet in res["checklist_bullets"]:
+            assert "step 1" not in bullet["en"].lower()
+            assert bullet["hi"].strip()

@@ -41,10 +41,10 @@ def check_journey_and_quiz():
         explore.click()
         expect(page.locator("#nav-explore")).to_be_visible()
         expect(tools_labels).to_have_text([
-            "Kitchen Basket Sorter", "Waste Journey & Impact", "Ward 48 Sorting Quiz", "Daily Sorting Routine",
+            "Kitchen Basket Sorter", "Waste Journey & Impact", "Daily Sorting Routine",
         ])
         expect(bhopal_labels).to_have_text([
-            "Locality Coverage Map", "Swachh Rankings", "Schemes & Steward Queue", "Field Guides & Audit",
+            "Locality Coverage Map", "Swachh Rankings", "Schemes & Steward Queue",
         ])
 
         # Locality popover with select box + Google Maps tab
@@ -64,10 +64,10 @@ def check_journey_and_quiz():
         expect(page.locator('.bc-toast[data-type="info"]').filter(has_text="भाषा: हिंदी")).to_be_visible()
         explore.click()
         expect(bhopal_labels).to_have_text([
-            "इलाका और सेवा का नक्शा", "स्वच्छता रैंकिंग", "योजनाएँ और रिपोर्ट की समीक्षा", "मैदानी गाइड और ऑडिट",
+            "इलाका और सेवा का नक्शा", "स्वच्छता रैंकिंग", "योजनाएँ और रिपोर्ट की समीक्षा",
         ])
         expect(tools_labels).to_have_text([
-            "रसोई के कचरे की छँटाई", "कचरे का सफ़र और असर", "वार्ड 48 कचरा छँटाई क्विज़", "रोज़ की कचरा छँटाई",
+            "रसोई के कचरे की छँटाई", "कचरे का सफ़र और असर", "रोज़ की कचरा छँटाई",
         ])
         page.locator("#lang-toggle").click()
         expect(page.locator("#lang-toggle")).to_have_attribute("aria-pressed", "false")

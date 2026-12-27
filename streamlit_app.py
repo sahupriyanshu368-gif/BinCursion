@@ -205,7 +205,7 @@ def transition_html(mark):
 
 def _screen_signature(name):
     files = ["mark.svg", "navbar.html", "ward.html", "footer.html", "preview.html", "tokens.css", "navbar.css", "transition.css", "toast.css", "footer.css", "motion.js", "transition.js", "toast.js", "navbar.js", name + ".html", name + ".css", name + ".js"]
-    if name in {"guide", "bins"}:
+    if name in {"guide", "bins", "sorter"}:
         files.append("models.js")
     if name == "guide":
         files.extend(["lakeside.svg", "vehicle.css", "showcase.css", "sections.css", "vehicle.js", "showcase.js", "sections.js"])
@@ -234,7 +234,7 @@ def _build_screen(name, _sig):
         js_files.append("not_found.js")
     else:
         js_files.append(name + ".js")
-    if name in {"guide", "bins"}:
+    if name in {"guide", "bins", "sorter"}:
         js_files.append("models.js")
     context = asset("ward.html")
     if name == "guide":
