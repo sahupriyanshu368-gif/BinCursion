@@ -5,18 +5,22 @@
 .shell {
   /* Neutral Paper Ramp & Brand Accent */
   --bg: #fcfaf5;
-  --card: #fffdfa;
+  --card: #ffffff;
+  --surface-tint: #f5efe6;
+  --surface-warm: #faf5ee;
   --paper-tile: #f3f0e9;
   --paper-warm: #fff7ef;
   --dark-studio: #14161a;
-  --dark-surface: #1e222a;
-  --ink: #29211e;
-  --muted: #6b5751;
+  --dark-surface: #1c2028;
+  --ink: #221b18;
+  --muted: #66554e;
   --line: #e7dcd4;
-  --dash-line: rgba(41, 33, 30, 0.24);
+  --border-subtle: rgba(34, 27, 24, 0.10);
+  --border-strong: rgba(34, 27, 24, 0.20);
+  --dash-line: rgba(41, 33, 30, 0.20);
   --red: #c52e21;
   --red-deep: #9c2016;
-  --red-soft: #ffebe3;
+  --red-soft: #fff1eb;
 
   /* Official Indian 4-Bin Stream Tokens */
   --stream-wet: #15803d;
@@ -37,11 +41,20 @@
   --font-hand: 'Caveat', cursive;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  /* Radii & Motion Choreography */
+  /* Architectural Layout, Elevation & Nested Radii */
+  --container: min(1220px, calc(100% - 48px));
   --radius-sm: 10px;
+  --radius-ctrl: 12px;
   --radius-md: 16px;
   --radius-lg: 22px;
-  --radius-organic: 12% 8% 13% 9% / 24% 30% 20% 27%;
+  --radius-card: 24px;
+  --radius-card-lg: 28px;
+  --radius-pill: 999px;
+  --radius-organic: 24px;
+  --shadow-card: 0 1px 2px rgba(28, 21, 18, 0.04), 0 12px 32px rgba(28, 21, 18, 0.05);
+  --shadow-card-hover: 0 4px 10px rgba(28, 21, 18, 0.06), 0 18px 40px rgba(28, 21, 18, 0.09);
+
+  /* Motion Choreography */
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);

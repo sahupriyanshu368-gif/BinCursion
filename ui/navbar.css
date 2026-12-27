@@ -29,6 +29,8 @@ a{color:inherit}
 .bar button svg,.dev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .bar .menu{display:none}
 .mode{font:700 21px Caveat,cursive;color:var(--red);border:1px solid #e9cfc6;padding:9px 17px;border-radius:18px 22px 17px 24px;background:#fff7ef;rotate:-1deg}
+.mode.bins-back{font:600 14px var(--font-ui,'DM Sans',sans-serif);color:var(--ink);border:1px solid var(--border-subtle,var(--line));padding:9px 18px;border-radius:999px;background:var(--card,#ffffff);rotate:0deg;text-decoration:none;transition:border-color var(--dur-fast,180ms) var(--ease-out,ease-out),color var(--dur-fast,180ms) var(--ease-out,ease-out),background-color var(--dur-fast,180ms) var(--ease-out,ease-out)}
+.mode.bins-back:hover{border-color:var(--red);color:var(--red);background:var(--red-soft,#fff1eb)}
 .location{position:relative}
 #area{display:flex;align-items:center;gap:11px;text-align:left;min-width:166px;padding:6px 13px 6px 8px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 4px #6e322009;color:var(--ink);font-size:16px;font-weight:700;line-height:1.05;transition:border-color var(--dur-base,280ms) var(--ease-out,ease-out),box-shadow var(--dur-base,280ms) var(--ease-out,ease-out),transform var(--dur-fast,180ms) var(--ease-out,ease-out)}
 #area:active{transform:scale(.975)}

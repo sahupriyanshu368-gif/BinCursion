@@ -39,8 +39,8 @@ button { border: 0; background: none; cursor: pointer; }
   align-items: center;
   gap: 16px;
   background: rgba(252, 250, 245, 0.94);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px dashed var(--dash-line, rgba(41, 33, 30, 0.24));
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-subtle, var(--line));
 }
 
 .ds-topbar-left,
@@ -95,9 +95,9 @@ button { border: 0; background: none; cursor: pointer; }
   letter-spacing: 0.06em;
   color: var(--red, #c52e21);
   background: var(--red-soft, #ffebe3);
-  border: 1px dashed rgba(197, 46, 33, 0.35);
-  padding: 5px 9px;
-  border-radius: 8px;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill, 999px);
+  border: 1px solid rgba(197, 46, 33, 0.22);
   white-space: nowrap;
 }
 
@@ -150,15 +150,15 @@ button { border: 0; background: none; cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
-  padding: 0 14px;
-  border-radius: 12px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill, 999px);
   background: var(--ink, #29211e);
   color: #fcfaf5;
   text-decoration: none;
   font: 600 13.5px var(--font-ui, 'DM Sans', sans-serif);
   white-space: nowrap;
-  transition: background-color var(--dur-fast, 160ms) ease-out, transform var(--dur-fast, 160ms) ease-out;
+  transition: background-color var(--dur-base, 280ms) var(--ease-out), transform var(--dur-fast, 180ms) var(--ease-out);
 }
 
 .ds-back-btn:hover {
@@ -184,7 +184,7 @@ button { border: 0; background: none; cursor: pointer; }
   height: calc(100svh - 64px);
   overflow-y: auto;
   padding: 20px 16px 24px;
-  border-right: 1px dashed var(--dash-line, rgba(41, 33, 30, 0.24));
+  border-right: 1px solid var(--border-subtle, var(--line));
   background: var(--bg, #fcfaf5);
   display: flex;
   flex-direction: column;

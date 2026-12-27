@@ -212,11 +212,11 @@ SURFACE_BACKGROUNDS: tuple[dict[str, str], ...] = (
     },
     {
         "id": "BC-BG-02",
-        "name": "Perforated Dashed Dossier",
-        "selector": ".ticket-card / .dossier-box",
-        "css_note": "#fffdfa surface with 1.5px dashed rgba(41,33,30,0.24) border",
+        "name": "Elevated Rounded Card Surface",
+        "selector": ".sc-dossier / .mp-resolver / .gap-card",
+        "css_note": "#ffffff elevated 24px/28px rounded cards with 1px rgba(34,27,24,0.10) hairline border and soft shadow",
         "used_on": "/rankings, /map, /schemes, /articles",
-        "source_file": "ui/rankings.css",
+        "source_file": "ui/tokens.css",
         "preview_class": "surf-dashed",
     },
     {

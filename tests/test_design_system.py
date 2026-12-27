@@ -36,7 +36,10 @@ def test_design_system_covers_all_four_streams_and_seven_routes():
 
 def test_global_tokens_css_and_component_studio_markup():
     tokens_css = (ROOT / "ui" / "tokens.css").read_text(encoding="utf-8")
-    for token in ("--bg:", "--red:", "--ink:", "--stream-wet:", "--stream-dry:", "--stream-sanitary:", "--stream-special:"):
+    for token in (
+        "--bg:", "--red:", "--ink:", "--stream-wet:", "--stream-dry:",
+        "--stream-sanitary:", "--stream-special:", "--container:", "--radius-card:", "--shadow-card:",
+    ):
         assert token in tokens_css
 
     comp_html = (ROOT / "ui" / "components.html").read_text(encoding="utf-8")

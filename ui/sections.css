@@ -1,47 +1,49 @@
 /* Section 4 & 5: Home Swachh Survekshan Rankings & Bhopal Coverage Preview */
 .civic-preview-band {
   width: 100%;
-  padding: clamp(44px, 6vw, 72px) 24px;
-  background: #fcfaf5;
-  border-top: 1px solid var(--line);
+  padding: clamp(56px, 7vw, 88px) 0;
+  background: var(--bg);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .map-preview-band {
-  background: #f8f3eb;
+  background: var(--surface-tint);
 }
 
 .civic-preview-inner {
-  width: min(1140px, 100%);
+  width: var(--container);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 28px;
 }
 
 .civic-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 16px;
+  gap: 20px;
   flex-wrap: wrap;
 }
 
 .civic-head h2,
 .map-preview-copy h2 {
-  font-family: Fraunces, Georgia, serif;
-  font-size: clamp(26px, 3.2vw, 38px);
-  font-weight: 550;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  margin: 0 0 8px;
+  font-family: var(--font-hero);
+  font-size: clamp(28px, 3.4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  margin: 0 0 10px;
   color: var(--ink);
+  text-wrap: balance;
 }
 
 .civic-head p,
 .map-preview-copy > p {
   margin: 0;
   color: var(--muted);
-  font-size: 15.5px;
+  font-size: 16px;
+  line-height: 1.6;
   max-width: 56ch;
 }
 
@@ -55,68 +57,78 @@
 .yr-pills {
   display: inline-flex;
   gap: 4px;
-  padding: 4px;
-  border-radius: 14px;
-  background: #efe7dc;
-  border: 1px solid var(--line);
+  padding: 5px;
+  border-radius: var(--radius-pill);
+  background: #ede4d8;
+  border: 1px solid var(--border-subtle);
 }
 
 .page .yr-pill {
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 10px;
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
   font-size: 13.5px;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--muted);
   cursor: pointer;
-  transition: background-color 160ms ease-out, color 160ms ease-out;
+  transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
 
 .page .yr-pill[aria-selected="true"] {
-  background: #1f1714;
+  background: var(--ink);
   color: #ffffff;
 }
 
 .civic-more {
   display: inline-flex;
   align-items: center;
-  min-height: 42px;
-  padding: 8px 16px;
-  border-radius: 14px 12px 16px 12px;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: var(--radius-pill);
   background: var(--red);
   color: #ffffff;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
-  transition: background-color 160ms ease-out;
+  transition: background-color var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
-.civic-more:hover { background: #a22418; }
+.civic-more:hover { background: var(--red-deep); }
+.civic-more:active { transform: scale(0.975); }
 
 .home-rank-grid {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
-/* Home Satellite Ticket Cards (matching /rankings ticket layout) */
+/* Home Satellite Cards (matching /rankings 24px rounded card language) */
 .ht-card {
   position: relative;
   isolation: isolate;
   overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(200px, 0.85fr);
-  min-height: 126px;
-  background: #f6f1e7;
-  border: 1.5px dashed #b9ab9a;
-  color: #1c1512;
-  transition: transform 200ms cubic-bezier(0.23, 1, 0.32, 1), border-color 180ms ease-out;
+  grid-template-columns: minmax(0, 1.35fr) minmax(210px, 0.85fr);
+  min-height: 138px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  color: var(--ink);
+  transition:
+    transform var(--dur-base) var(--ease-out),
+    border-color var(--dur-base) var(--ease-out),
+    box-shadow var(--dur-base) var(--ease-out);
 }
 
-.ht-card[data-tone="gold"] { --tint-a: rgba(108, 78, 36, 0.42); --tint-b: rgba(34, 24, 12, 0.86); }
-.ht-card[data-tone="teal"] { --tint-a: rgba(24, 72, 74, 0.46); --tint-b: rgba(11, 33, 38, 0.88); }
-.ht-card[data-tone="crimson"] { --tint-a: rgba(138, 30, 22, 0.48); --tint-b: rgba(44, 11, 9, 0.90); border-color: #c52e21; }
-.ht-card[data-tone="slate"] { --tint-a: rgba(38, 46, 58, 0.48); --tint-b: rgba(15, 19, 26, 0.90); }
+.ht-card[data-tone="gold"] { --tint-a: rgba(96, 68, 28, 0.42); --tint-b: rgba(30, 22, 12, 0.88); }
+.ht-card[data-tone="teal"] { --tint-a: rgba(20, 68, 70, 0.46); --tint-b: rgba(11, 32, 36, 0.90); }
+.ht-card[data-tone="crimson"] {
+  --tint-a: rgba(145, 32, 22, 0.48);
+  --tint-b: rgba(48, 12, 10, 0.92);
+  border-color: rgba(197, 46, 33, 0.45);
+}
+.ht-card[data-tone="slate"] { --tint-a: rgba(36, 44, 56, 0.48); --tint-b: rgba(16, 20, 28, 0.90); }
 
 .ht-sat {
   position: absolute;
@@ -124,66 +136,64 @@
   z-index: -2;
   background-size: cover;
   background-position: center;
-  transition: transform 420ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 520ms var(--ease-out);
 }
 
 .ht-veil {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(90deg, #f6f1e7 0%, #f6f1e7 32%, rgba(246, 241, 231, 0.76) 46%, var(--tint-a) 68%, var(--tint-b) 100%);
+  background: linear-gradient(90deg, #ffffff 0%, #ffffff 34%, rgba(255, 255, 255, 0.82) 48%, var(--tint-a) 70%, var(--tint-b) 100%);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .ht-card:hover { transform: translateY(-2px); border-color: #1c1512; }
-  .ht-card[data-tone="crimson"]:hover { border-color: #c52e21; }
+  .ht-card:hover { transform: translateY(-2px); border-color: var(--border-strong); box-shadow: var(--shadow-card-hover); }
+  .ht-card[data-tone="crimson"]:hover { border-color: var(--red); }
   .ht-card:hover .ht-sat { transform: scale(1.07) translateX(-8px); }
 }
 
-.ht-left { display: flex; flex-direction: column; justify-content: space-between; padding: 13px 18px; }
-.ht-top { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1.5px dashed rgba(41, 33, 30, 0.22); }
-.ht-num { min-width: 38px; height: 34px; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid #29211e; background: rgba(255, 253, 250, 0.9); font-family: 'Anton', 'Archivo', sans-serif; font-size: 20px; color: #1c1512; }
-.ht-card[data-tone="crimson"] .ht-num { background: #c52e21; border-color: #c52e21; color: #ffffff; }
-.ht-state { font-family: 'Anton', 'Archivo', sans-serif; font-size: 22px; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1; }
-.ht-stub { margin-left: auto; padding: 4px 10px; background: #fff8ea; border: 1.5px dashed #b98f4a; font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #29211e; }
-.ht-card[data-tone="crimson"] .ht-stub { background: #c52e21; border-color: #ffd5cc; color: #ffffff; }
-.ht-bot { display: flex; align-items: center; gap: 12px; padding-top: 10px; }
-.ht-code { width: 42px; height: 38px; border: 1.5px dashed #7f7268; background: rgba(255, 253, 250, 0.92); display: inline-flex; align-items: center; justify-content: center; font-family: 'Anton', 'Archivo', sans-serif; font-size: 18px; }
-.ht-city { margin: 0; font-family: 'Anton', 'Archivo', sans-serif; font-size: clamp(22px, 2.6vw, 32px); font-weight: 400; text-transform: uppercase; line-height: 1; color: #1c1512; }
-.ht-tier { display: block; font-size: 12.5px; font-weight: 600; color: #5b4942; margin-top: 2px; }
-.ht-right { display: flex; align-items: center; justify-content: flex-end; gap: 30px; padding: 14px 24px; color: #ffffff; text-align: center; }
-.ht-metric-lbl { display: block; font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
-.ht-metric-val { display: block; font-family: 'Anton', 'Archivo', sans-serif; font-size: clamp(32px, 3.6vw, 44px); line-height: 0.95; color: #ffffff; text-shadow: 0 4px 14px rgba(0,0,0,0.55); }
+.ht-left { display: flex; flex-direction: column; justify-content: space-between; padding: 18px 24px; }
+.ht-top { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--border-subtle); }
+.ht-num { min-width: 40px; height: 36px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; background: var(--surface-tint); font-family: var(--font-display); font-size: 20px; color: var(--ink); }
+.ht-card[data-tone="crimson"] .ht-num { background: var(--red); color: #ffffff; }
+.ht-state { font-size: 14px; font-weight: 700; color: var(--muted); }
+.ht-stub { margin-left: auto; padding: 5px 12px; border-radius: var(--radius-pill); background: var(--surface-tint); border: 1px solid var(--border-subtle); font-size: 11.5px; font-weight: 700; color: var(--ink); }
+.ht-card[data-tone="crimson"] .ht-stub { background: var(--red); border-color: var(--red); color: #ffffff; }
+.ht-bot { display: flex; align-items: center; gap: 14px; padding-top: 12px; }
+.ht-code { width: 42px; height: 40px; border-radius: 12px; border: 1px solid var(--border-subtle); background: var(--surface-warm); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 13.5px; font-weight: 700; }
+.ht-city { margin: 0; font-family: var(--font-hero); font-size: clamp(20px, 2.3vw, 28px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; color: var(--ink); }
+.ht-tier { display: block; font-size: 13.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
+.ht-right { display: flex; align-items: center; justify-content: flex-end; gap: 32px; padding: 16px 28px; color: #ffffff; text-align: center; }
+.ht-metric-lbl { display: block; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
+.ht-metric-val { display: block; font-family: var(--font-display); font-size: clamp(32px, 3.6vw, 44px); line-height: 0.95; color: #ffffff; text-shadow: 0 4px 14px rgba(0,0,0,0.55); font-variant-numeric: tabular-nums; }
 
 /* Real Interactive Satellite + Terrain Bhopal Map */
 .map-layer-bar {
   display: inline-flex;
-  gap: 6px;
+  gap: 4px;
   padding: 5px;
-  border-radius: 12px;
-  background: #eae0d2;
-  border: 1.5px dashed #b9ab9a;
+  border-radius: var(--radius-pill);
+  background: #e6dccf;
+  border: 1px solid var(--border-subtle);
 }
 
 .page .layer-btn {
   min-height: 38px;
   padding: 6px 14px;
-  border-radius: 8px;
-  font-family: 'IBM Plex Mono', Consolas, monospace;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-transform: uppercase;
+  border-radius: var(--radius-pill);
+  font-size: 13px;
+  font-weight: 700;
   color: var(--ink);
   cursor: pointer;
-  transition: background-color 160ms ease-out, color 160ms ease-out;
+  transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out);
 }
 
-.page .layer-btn[aria-pressed="true"] { background: #1c1512; color: #ffffff; }
+.page .layer-btn[aria-pressed="true"] { background: var(--ink); color: #ffffff; }
 
 .real-map-grid {
   display: grid;
   grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.32fr);
-  gap: 20px;
+  gap: 24px;
   align-items: stretch;
 }
 
@@ -195,7 +205,7 @@
 
 .map-chip {
   display: inline-block;
-  font: 700 20px/1.1 'Caveat', cursive;
+  font: 700 21px/1.15 var(--font-hand);
   color: var(--red);
   margin-bottom: 6px;
 }
@@ -203,86 +213,95 @@
 .map-metrics {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
 .map-metric {
   background: var(--card);
-  border: 1.5px dashed #c8bbae;
-  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(28, 21, 18, 0.03);
+  padding: 16px 14px;
   font-variant-numeric: tabular-nums;
 }
 
-.map-metric strong { display: block; font-family: 'Anton', 'Archivo', sans-serif; font-size: 26px; font-weight: 400; line-height: 1; color: #1c1512; }
-.map-metric span { font-size: 12px; color: var(--muted); display: block; margin-top: 4px; }
+.map-metric strong { display: block; font-family: var(--font-display); font-size: 28px; font-weight: 400; line-height: 1; color: var(--ink); }
+.map-metric span { font-size: 12.5px; font-weight: 600; color: var(--muted); display: block; margin-top: 5px; }
 
 .ward-fly-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
 
 .page .ward-fly-btn {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
   width: 100%;
-  padding: 11px 14px;
+  padding: 13px 16px;
   background: var(--card);
-  border: 1.5px dashed #c8bbae;
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgba(28, 21, 18, 0.03);
   text-align: left;
   cursor: pointer;
-  transition: border-color 160ms ease-out, background-color 160ms ease-out, transform 140ms ease-out;
+  transition: border-color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out);
 }
 
-.page .ward-fly-btn:hover { border-color: #1c1512; background: #fff8f2; transform: translateX(3px); }
-.page .ward-fly-btn[aria-pressed="true"] { border-color: #c52e21; background: #fff2eb; }
-.ward-fly-btn strong { display: block; font-size: 14.5px; color: var(--ink); }
-.ward-fly-btn small { display: block; font-size: 12px; color: var(--muted); }
-.ward-fly-tag { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; background: #eee5d8; color: var(--ink); white-space: nowrap; }
-.ward-fly-btn[data-active-pilot="true"] .ward-fly-tag { background: #c52e21; color: #ffffff; }
+@media (hover: hover) and (pointer: fine) {
+  .page .ward-fly-btn:hover { border-color: var(--border-strong); background: #ffffff; transform: translateY(-1px); }
+}
 
-.map-honest { font-size: 12.5px !important; color: var(--muted); margin: 0; }
+.page .ward-fly-btn[aria-pressed="true"] { border-color: var(--red); background: var(--red-soft); }
+.ward-fly-btn strong { display: block; font-size: 14.5px; font-weight: 700; color: var(--ink); }
+.ward-fly-btn small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.ward-fly-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); background: var(--surface-tint); color: var(--ink); white-space: nowrap; }
+.ward-fly-btn[data-active-pilot="true"] .ward-fly-tag { background: var(--red); color: #ffffff; }
+
+.map-honest { font-size: 13px !important; color: var(--muted); margin: 0; line-height: 1.5; }
 
 .real-map-shell {
-  background: #14161a;
-  border: 1.5px solid #2c2a28;
-  border-radius: 20px;
+  background: var(--dark-studio);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-card-lg);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  min-height: 440px;
-  box-shadow: 0 12px 32px rgba(28, 21, 18, 0.12);
+  min-height: 470px;
+  box-shadow: 0 18px 44px rgba(20, 22, 26, 0.14);
 }
 
 .bhopal-real-map {
   width: 100%;
   flex: 1;
-  min-height: 390px;
+  min-height: 416px;
   background: #1a242c;
 }
 
 .map-active-bar {
-  padding: 11px 16px;
-  background: #14161a;
+  padding: 13px 18px;
+  background: var(--dark-studio);
   color: #f3f4f6;
-  font-family: 'IBM Plex Mono', Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 @media (max-width: 960px) {
   .real-map-grid { grid-template-columns: 1fr; }
   .ht-card { grid-template-columns: 1fr; }
   .ht-sat { inset: 0; }
-  .ht-veil { background: linear-gradient(180deg, rgba(246, 241, 231, 0.94) 0%, rgba(246, 241, 231, 0.86) 54%, var(--tint-b) 100%); }
-  .ht-right { justify-content: flex-start; padding: 10px 18px 14px; }
+  .ht-veil { background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.90) 56%, var(--tint-b) 100%); }
+  .ht-right { justify-content: flex-start; padding: 12px 20px 18px; }
 }
 
 @media (max-width: 560px) {
-  .civic-preview-band { padding: 36px 14px; }
-  .map-metrics { grid-template-columns: repeat(3, 1fr); }
-  .real-map-shell { min-height: 340px; }
-  .bhopal-real-map { min-height: 300px; }
+  .civic-preview-inner { width: calc(100% - 28px); }
+  .civic-preview-band { padding: 40px 0; }
+  .map-metrics { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .map-metric { padding: 12px 10px; }
+  .real-map-shell { min-height: 360px; border-radius: 22px; }
+  .bhopal-real-map { min-height: 310px; }
 }

@@ -37,8 +37,14 @@
     <div class="bins-body-inner">
       <div class="bins-subgrid" id="bins-subgrid" role="group" aria-label="Filter by sub-category"></div>
       <div class="bins-toolbar">
-        <span id="bins-count">Showing all verified items</span>
-        <span class="bins-handover">Ward 48 pickup time and local handover points remain unverified.</span>
+        <div class="bins-toolbar-left">
+          <span id="bins-count">Showing all verified items</span>
+          <span class="bins-handover">Ward 48 pickup time and local handover points remain unverified.</span>
+        </div>
+        <label class="bins-filter-box" for="bins-search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input type="search" id="bins-search" maxlength="60" placeholder="Filter by item or rule ID..." aria-label="Filter verified items in this bin">
+        </label>
       </div>
       <div class="bins-gallery" id="bins-gallery" aria-live="polite"></div>
     </div>

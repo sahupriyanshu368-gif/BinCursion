@@ -55,6 +55,7 @@ def test_bins_3d_studio_and_rankings_assets_exist():
     assert 'id="bin-3d-canvas"' in bins_html
     assert 'id="lid-slider"' in bins_html
     assert 'data-lid="72"' in bins_html
+    assert 'id="bins-search"' in bins_html
 
     rk_html = (ROOT / "ui" / "rankings.html").read_text(encoding="utf-8")
     assert 'id="rk-list"' in rk_html

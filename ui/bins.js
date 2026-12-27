@@ -56,6 +56,7 @@ function renderPage({ parentElement, data }) {
   const state = root.binsState ??= {
     stream: data?.stream && STREAM_INFO[data.stream] ? data.stream : "Wet",
     group: "All",
+    query: "",
     lidDeg: 22
   }
 
@@ -65,6 +66,7 @@ function renderPage({ parentElement, data }) {
   const heading = find("#bins-heading")
   const summary = find("#bins-summary")
   const countNode = find("#bins-count")
+  const searchInput = find("#bins-search")
   const canvas = find("#bin-3d-canvas")
   const fallbackImg = find("#bin-3d-fallback")
   const hintNode = find("#studio-hint")
@@ -119,13 +121,30 @@ function renderPage({ parentElement, data }) {
   }
 
   function renderGallery() {
-    const items = catalog.filter(
+    const streamItems = catalog.filter(
       entry => entry.category === state.stream && (state.group === "All" || entry.group === state.group)
     )
+    const q = (state.query || "").trim().toLowerCase()
+    const items = q
+      ? streamItems.filter(entry =>
+          entry.item.toLowerCase().includes(q) ||
+          entry.id.toLowerCase().includes(q) ||
+          entry.group.toLowerCase().includes(q)
+        )
+      : streamItems
     if (countNode) {
-      countNode.textContent = `Showing ${items.length} verified ${state.stream.toLowerCase()} ${items.length === 1 ? "item" : "items"}`
+      countNode.textContent = q
+        ? `Showing ${items.length} of ${streamItems.length} verified ${state.stream.toLowerCase()} items`
+        : `Showing ${items.length} verified ${state.stream.toLowerCase()} ${items.length === 1 ? "item" : "items"}`
     }
     gallery.replaceChildren()
+    if (!items.length) {
+      const empty = document.createElement("div")
+      empty.className = "bins-empty"
+      empty.textContent = `No ${state.stream.toLowerCase()} items match "${state.query.trim()}". Try another bin category or clear the filter.`
+      gallery.append(empty)
+      return
+    }
     for (const entry of items) {
       const card = document.createElement("article")
       card.className = "studio-item"
@@ -232,6 +251,12 @@ function renderPage({ parentElement, data }) {
       btn.onclick = () => setLidDegrees(btn.dataset.lid)
     }
     if (lidSlider) lidSlider.oninput = () => setLidDegrees(lidSlider.value)
+    if (searchInput) {
+      searchInput.oninput = () => {
+        state.query = searchInput.value
+        renderGallery()
+      }
+    }
     renderStream(state.stream)
     init3DViewer()
   }
