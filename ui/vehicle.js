@@ -2,7 +2,11 @@
 // World axes: +X points towards the cab, +Y up, +Z towards the initial loading side.
 function buildBhopalVan({ T, scene, tools }) {
   const { group, box, cylinder, part, shadow, print } = tools
-  const van = group(scene, 0, -2.12)
+  const van = group(scene, 0, -2.18)
+  // Warm Bhopal morning sunlight beam catching the yellow cab and open hoppers.
+  const morningSun = new T.DirectionalLight(0xffe7b8, 1.35)
+  morningSun.position.set(9, 10, 6)
+  scene.add(morningSun)
   const yellow = "#ffbf0b", bumper = "#29333e", trim = "#1c2228", steel = "#87939e"
   const chrome = "#c9d4d9", rubber = "#181b1f"
   const hinges = []
@@ -204,8 +208,47 @@ function buildBhopalVan({ T, scene, tools }) {
     box(hopper,paint,2.65,.17,2.28,0,1.739,0,.036)
     box(hopper,paint,2.646,.112,.22,0,3.994,0,.025)
     const inner = new T.MeshPhongMaterial({color:paint,shininess:2})
-    inner.color.multiplyScalar(.18)
+    inner.color.multiplyScalar(.24)
     box(hopper,inner,2.48,.06,2.53,0,2.074,0)
+    // Realistic segregated interior contents visible when hatches or rear gate open.
+    if (bay === "Wet") {
+      box(hopper, "#2b582e", 2.34, .78, 2.42, 0, 2.52, 0, .06)
+      box(hopper, "#3c763d", 2.02, .42, 1.98, -.04, 2.94, .04, .09)
+      // Organic kitchen scraps: vegetable leaves, banana peels, citrus rinds & tea compost
+      for (const [cx, cy, cz, rx, ry, rz, col] of [
+        [-.62, 3.16, .48, .48, .22, .38, "#4ade80"],
+        [.56, 3.14, -.36, .44, .22, .40, "#16a34a"],
+        [.06, 3.22, .34, .54, .18, .28, "#facc15"],
+        [-.34, 3.18, -.46, .40, .22, .34, "#f97316"],
+        [.66, 3.12, .52, .38, .20, .34, "#84cc16"],
+        [-.74, 3.10, -.16, .42, .20, .36, "#78350f"],
+        [.18, 3.18, -.48, .36, .20, .32, "#ef4444"],
+        [-.12, 3.24, .72, .46, .18, .28, "#eab308"]
+      ]) {
+        const piece = box(hopper, col, rx, ry, rz, cx, cy, cz, .06)
+        piece.rotation.set(cx * .25, cz * .8, cy * .08)
+      }
+    } else {
+      // Clean dry recyclables: flattened cardboard cartons, newspaper stacks, PET bottles & tins
+      box(hopper, "#a87642", 2.28, .64, 2.36, 0, 2.45, 0, .04)
+      box(hopper, "#c9975f", 1.12, .48, 1.02, -.52, 2.92, -.44, .035)
+      box(hopper, "#d8ac74", .92, .36, .84, -.46, 3.24, -.38, .03).rotation.y = .14
+      box(hopper, "#c28c52", .96, .42, .94, .50, 2.94, .48, .035).rotation.y = -.16
+      // Newspaper / clean paper bundle
+      box(hopper, "#f1eadf", .84, .34, .74, .52, 2.92, -.46, .025)
+      box(hopper, "#e0d6c6", .78, .18, .68, .50, 3.14, -.44, .02).rotation.y = .09
+      // Clean blue PET plastic bottles & aluminium cans peeking over the stack
+      for (const [bx, by, bz, col, rot] of [
+        [-.52, 3.06, .58, "#60a5fa", .32],
+        [-.18, 3.14, .72, "#38bdf8", -.42],
+        [.14, 3.16, .18, "#93c5fd", .65],
+        [.68, 3.22, .28, "#cbd5e1", .22],
+        [-.14, 3.22, -.08, "#e2e8f0", -.38]
+      ]) {
+        const bottle = cylinder(hopper, col, .125, .52, bx, by, bz, "x")
+        bottle.rotation.y = rot
+      }
+    }
     for (const side of [1,-1]) {
       const wall = group(hopper,1.286*side)
       wall.rotation.y = Math.PI/2
@@ -271,23 +314,70 @@ async function setupVehicle(page) {
     Rear: "The rear gate opens for unloading. Check with the crew before handing over waste."
   }
   const front = -.395
-  let active = "", activeSide = 1, yaw = front, target = front, draw
-  function select(bay, side = 1, turn = true) {
-    active = bay === active && (side === activeSide || bay === "Rear") ? "" : bay
-    activeSide = side
-    if (turn) {
-      const angle = active === "Rear" ? 1.09 : active === "Cab" ? .23 : front
-      // Take the shortest way back after a long drag.
-      target = yaw + Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw))
+  const openBays = new Set()
+  let yaw = front, target = front, draw
+  function bayKey(bay, side = 1) {
+    return bay === "Rear" ? "Rear:0" : `${bay}:${side}`
+  }
+  function isBayOpen(bay) {
+    const prefix = bay + ":"
+    for (const key of openBays) {
+      if (key.startsWith(prefix)) return true
     }
-    stage.dataset.bay = active
-    stage.dataset.side = active && active !== "Rear" ? String(side) : ""
-    for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.bayBtn === active)
-    detail.textContent = notes[active] || "Keep sanitary waste and special care items separate from both hoppers."
+    return false
+  }
+  function syncVanUi(focusBay = "", focusSide = "") {
+    let shownBay = focusBay
+    let shownSide = focusSide
+    if (!shownBay && openBays.size) {
+      const last = Array.from(openBays).pop()
+      const [b, s] = last.split(":")
+      shownBay = b
+      shownSide = b === "Rear" ? "" : s
+    }
+    stage.dataset.bay = shownBay
+    stage.dataset.side = shownBay && shownBay !== "Rear" ? String(shownSide) : ""
+    for (const button of buttons) {
+      button.setAttribute("aria-pressed", String(isBayOpen(button.dataset.bayBtn)))
+    }
+    if (shownBay && notes[shownBay]) {
+      const extra = openBays.size > 1 ? ` (${openBays.size} hatches open · tap any open hatch to close it.)` : ""
+      detail.textContent = notes[shownBay] + extra
+    } else {
+      detail.textContent = "Keep sanitary waste and special care items separate from both hoppers."
+    }
     draw?.()
   }
-  buttons.forEach(button => { button.onclick = () => select(button.dataset.bayBtn) })
-  section.querySelector("#van-reset").onclick = () => select("")
+  function toggleBay(bay, side = 1, turn = true, fromButton = false) {
+    if (!bay) {
+      openBays.clear()
+      if (turn) target = yaw + Math.atan2(Math.sin(front - yaw), Math.cos(front - yaw))
+      syncVanUi("", "")
+      return
+    }
+    let openedNow = false
+    if (fromButton && isBayOpen(bay)) {
+      const prefix = bay + ":"
+      for (const key of Array.from(openBays)) {
+        if (key.startsWith(prefix)) openBays.delete(key)
+      }
+    } else {
+      const key = bayKey(bay, side)
+      if (openBays.has(key)) {
+        openBays.delete(key)
+      } else {
+        openBays.add(key)
+        openedNow = true
+      }
+    }
+    if (turn && openedNow) {
+      const angle = bay === "Rear" ? 1.09 : bay === "Cab" ? .23 : front
+      target = yaw + Math.atan2(Math.sin(angle - yaw), Math.cos(angle - yaw))
+    }
+    syncVanUi(openedNow ? bay : "", openedNow && bay !== "Rear" ? String(side) : "")
+  }
+  buttons.forEach(button => { button.onclick = () => toggleBay(button.dataset.bayBtn, 1, true, true) })
+  section.querySelector("#van-reset").onclick = () => toggleBay("", 1, true, false)
   for (const button of section.querySelectorAll("[data-turn]")) {
     button.onclick = () => {
       target += Number(button.dataset.turn) * Math.PI/4
@@ -306,9 +396,10 @@ async function setupVehicle(page) {
     // The system Devanagari face remains available when local font loading is blocked.
   }
   if (signal.aborted) return
-  modelScene(canvas,11.7,6.24, context => {
+  modelScene(canvas, 12.5, 6.67, context => {
     const {T, camera} = context
     const {van,hinges} = buildBhopalVan(context)
+    van.scale.setScalar(1)
     draw = context.draw
     const ray = new T.Raycaster()
     const pointer = new T.Vector2()
@@ -322,15 +413,14 @@ async function setupVehicle(page) {
       pointer.set(2*(event.clientX-r.left)/r.width-1,1-2*(event.clientY-r.top)/r.height)
       ray.setFromCamera(pointer,camera)
       const hit = ray.intersectObject(van,true)[0]?.object.userData
-      if (hit?.bay) select(hit.bay,hit.side,false)
+      if (hit?.bay) toggleBay(hit.bay, hit.side, false, false)
     })
     return blend => {
       yaw += (target-yaw)*blend
       van.rotation.y = yaw
-      van.scale.setScalar(1-.155*Math.sin(yaw)**2)
       let moving = Math.abs(yaw-target) > .001
       for (const {root,axis,closed,open,bay,side} of hinges) {
-        const isOpen = bay === active && (!side || side === activeSide)
+        const isOpen = openBays.has(bayKey(bay, side))
         moving = approach(root.rotation,axis,isOpen ? open : closed,blend) || moving
       }
       return moving

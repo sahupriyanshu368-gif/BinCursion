@@ -24,12 +24,18 @@ def check_vehicle():
         canvas.click(position=dry)
         expect(stage).to_have_attribute("data-bay", "")
 
-        for bay in ("Wet", "Cab", "Rear"):
+        for idx, bay in enumerate(("Wet", "Cab", "Rear"), start=1):
             button = page.locator(f'[data-bay-btn="{bay}"]')
             button.press("Enter")
             expect(stage).to_have_attribute("data-bay", bay)
             expect(button).to_have_attribute("aria-pressed", "true")
-            expect(page.locator('.van-controls [aria-pressed="true"]')).to_have_count(1)
+            expect(page.locator('.van-controls [aria-pressed="true"]')).to_have_count(idx)
+
+        # Tapping an already-open hatch closes only that hatch while keeping others open.
+        rear_btn = page.locator('[data-bay-btn="Rear"]')
+        rear_btn.press("Enter")
+        expect(rear_btn).to_have_attribute("aria-pressed", "false")
+        expect(page.locator('.van-controls [aria-pressed="true"]')).to_have_count(2)
 
         page.locator("#van-reset").click()
         page.mouse.move(box["x"] + 150, box["y"] + 180)

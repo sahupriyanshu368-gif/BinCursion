@@ -2,16 +2,17 @@
   <section class="hero-band">
     <div class="hero-inner">
       <div class="hero-copy">
+        <div class="hero-eyebrow"><span class="live-dot" aria-hidden="true"></span>Ward 48 · Arera Colony, Bhopal</div>
         <h1>Know your bin.<br>Sort at <span class="stroke-word">source.</span></h1>
         <p id="intro" aria-live="polite">Search 169 verified Ward 48 items in English, Hindi or Hinglish to see where each one goes.</p>
         <div id="search">
           <form role="search">
             <span class="lens" aria-hidden="true"></span>
-            <input type="search" maxlength="100" placeholder="Search an item, like kela" aria-label="Search for an item" autocomplete="off">
+            <input type="search" maxlength="100" placeholder="Search kela, pizza box, बैटरी..." aria-label="Search for an item" autocomplete="off">
             <button class="go" aria-label="Search">Search</button>
           </form>
-          <div id="results" aria-live="polite"></div>
           <aside aria-label="Quick lookups"><div class="quick"></div></aside>
+          <div id="results" aria-live="polite"></div>
           <div class="hero-action-row">
             <a class="explore-link" href="/bins" target="_self">Explore 3D bins <span aria-hidden="true">↗</span></a>
             <button type="button" class="other-ward" id="other">I live in another ward</button>
@@ -22,7 +23,55 @@
         </div>
       </div>
       <div class="hero-stage" data-active="" role="group" aria-label="Four household waste bins">
+        <div class="hero-van-intro" id="hero-van-intro" aria-hidden="true">
+          <svg viewBox="0 0 260 112" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="132" cy="100" rx="108" ry="8" fill="rgba(28,21,18,0.14)"/>
+            <!-- Rear Dry Hopper (Blue) -->
+            <rect x="150" y="28" width="90" height="48" rx="8" fill="#1769da" stroke="#16212b" stroke-width="2.5"/>
+            <path d="M150 42h90" stroke="#0f4fa8" stroke-width="2"/>
+            <rect x="160" y="34" width="70" height="6" rx="3" fill="#60a5fa" opacity="0.65"/>
+            <!-- Mid Wet Hopper (Green) -->
+            <rect x="92" y="28" width="58" height="48" rx="7" fill="#15803d" stroke="#16212b" stroke-width="2.5"/>
+            <path d="M92 42h58" stroke="#116430" stroke-width="2"/>
+            <rect x="100" y="34" width="42" height="6" rx="3" fill="#86efac" opacity="0.65"/>
+            <!-- Chassis -->
+            <rect x="24" y="72" width="220" height="12" rx="4" fill="#29333e"/>
+            <!-- Yellow Cab facing LEFT -->
+            <path d="M92 30H54c-7 0-12 4-16 10L24 58v20h68V30Z" fill="#ffbf0b" stroke="#16212b" stroke-width="2.5" stroke-linejoin="round"/>
+            <!-- Windshield -->
+            <path d="M62 37H53l-14 19h23V37Z" fill="#233747" stroke="#16212b" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M51 40l-8 13" stroke="#bae6fd" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+            <!-- Roof Loudspeaker -->
+            <path d="M68 29v-7h10v7Z" fill="#29333e"/>
+            <path d="M68 23l-14-4v10l14-4Z" fill="#f5eee0" stroke="#16212b" stroke-width="2"/>
+            <!-- Headlight -->
+            <rect x="20" y="61" width="7" height="9" rx="2" fill="#fffbeb" stroke="#16212b" stroke-width="1.8"/>
+            <!-- Wheels -->
+            <g>
+              <circle cx="62" cy="84" r="16" fill="#181b1f" stroke="#29333e" stroke-width="2"/>
+              <circle cx="62" cy="84" r="7.5" fill="#cbd5e1"/>
+              <circle cx="62" cy="84" r="3" fill="#29333e"/>
+            </g>
+            <g>
+              <circle cx="198" cy="84" r="16" fill="#181b1f" stroke="#29333e" stroke-width="2"/>
+              <circle cx="198" cy="84" r="7.5" fill="#cbd5e1"/>
+              <circle cx="198" cy="84" r="3" fill="#29333e"/>
+            </g>
+            <!-- Soft trailing motion puffs -->
+            <circle cx="250" cy="82" r="5" fill="#d9cbb8" opacity="0.8"/>
+            <circle cx="256" cy="76" r="3.5" fill="#e8dccb" opacity="0.7"/>
+          </svg>
+        </div>
         <div class="bin-shelf">
+          <div class="bin-cloud" id="bin-cloud" data-stream="" data-visible="false" aria-hidden="true">
+            <div class="bin-cloud-bubble">
+              <span class="bin-cloud-tag"></span>
+              <div class="bin-cloud-line"><span class="bin-cloud-text"></span><span class="bin-cloud-caret"></span></div>
+            </div>
+            <span class="cloud-dot d1"></span>
+            <span class="cloud-dot d2"></span>
+            <span class="cloud-dot d3"></span>
+          </div>
           <canvas aria-hidden="true"></canvas>
           <button type="button" class="bin-tile" data-bin="Wet" aria-label="Wet bin" aria-pressed="false">
             <span>Wet<svg viewBox="0 0 56 48" aria-hidden="true"><path d="M6 3 Q10 31 48 39 M35 28 Q41 35 49 39 L34 43"/></svg></span>
@@ -41,7 +90,7 @@
             <img src="/app/static/bins/black.webp" alt="" width="321" height="520">
           </button>
         </div>
-        <p id="stage-note" aria-live="polite">Tap a bin to move its lid. Drag to rotate.</p>
+        <p id="stage-note" aria-live="polite">Tap any bin to open its lid. Drag to rotate.</p>
       </div>
     </div>
   </section>

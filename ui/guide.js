@@ -10,28 +10,81 @@ function renderPage({ parentElement, data, setStateValue }) {
   const binTiles = Array.from(parentElement.querySelectorAll(".bin-tile"))
   const state = page.guideState ??= { seq: 0, query: "", ward: "48" }
 
-  const DEFAULT_NOTE = "Tap a bin to move its lid. Drag to rotate."
+  const DEFAULT_NOTE = "Tap any bin to open its lid. Drag to rotate."
   const introCopy = state.introCopy ??= intro.textContent
   const STREAM_INFO = {
     "Wet": "Wet: food scraps, fruit peels and tea leaves.",
     "Dry": "Dry: clean paper, cardboard and dry packaging.",
-    "Special care": "Special care: keep batteries separate for an authorised collector.",
-    "Sanitary": "Sanitary: wrap used pads securely and keep separate.",
+    "Special care": "Special care: keep batteries, bulbs and expired medicines separate.",
+    "Sanitary": "Sanitary: wrap used pads and diapers securely before disposing.",
     "Unknown": "No bin highlighted. Verify before disposing."
   }
+  const CLOUD_LINES = {
+    "Wet": { tag: "WET · GREEN BIN", copy: "Fruit peels, leftover sabzi, tea leaves & flowers." },
+    "Dry": { tag: "DRY · BLUE BIN", copy: "Clean paper, cardboard boxes, dry bottles & tins." },
+    "Sanitary": { tag: "SANITARY · RED BIN", copy: "Wrap used pads, diapers & bandages securely." },
+    "Special care": { tag: "SPECIAL CARE · BLACK BIN", copy: "Keep batteries, bulbs & expired medicines apart." }
+  }
+  const QUICK_STICKERS = [
+    {
+      name: "Banana peel",
+      svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 5c1 5-1 10-7 16-3 3-4 4-3 5 3 2 9-1 13-6 2 3 5 5 8 4 1-1-1-4-3-6-3-3-4-8-4-13Z" fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 6c0 6-3 12-9 17" fill="none" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round"/><path d="M15 5h4v3h-4Z" fill="#713f12"/></svg>'
+    },
+    {
+      name: "Pizza box",
+      svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13l12-6 12 6-12 6Z" fill="#e6b67d" stroke="#7c4a1d" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 13v7l12 6 12-6v-7" fill="#d49b5c" stroke="#7c4a1d" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 19v7" stroke="#7c4a1d" stroke-width="1.6"/><path d="M11 12.5l5-2.6 5 2.6-5 2.4Z" fill="#ef4444"/><circle cx="15.5" cy="12.3" r="1.2" fill="#fde047"/><circle cx="18" cy="12.8" r="1" fill="#fde047"/></svg>'
+    },
+    {
+      name: "Sanitary pad",
+      svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="7" y="6" width="18" height="20" rx="5" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.7"/><path d="M16 11v10M11 16h10" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/><path d="M7 12l-2 2v4l2 2M25 12l2 2v4l-2 2" fill="#fecaca" stroke="#b91c1c" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+    },
+    {
+      name: "Battery",
+      svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="12" y="4" width="8" height="3.5" rx="1.2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/><rect x="8.5" y="7.5" width="15" height="20" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.7"/><rect x="10.5" y="10" width="11" height="5" rx="1" fill="#f59e0b"/><path d="M17.5 16.5l-3.5 5h2.7l-1.2 4 4-5.5h-2.8Z" fill="#fde047"/></svg>'
+    },
+    {
+      name: "खिचड़ी",
+      svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 16h22c0 6.5-4.5 11-11 11S5 22.5 5 16Z" fill="#15803d" stroke="#14532d" stroke-width="1.7"/><path d="M7 16c2-3.5 5.5-5 9-5s7 1.5 9 5Z" fill="#fde047" stroke="#a16207" stroke-width="1.5"/><path d="M12 8.5c0-1.6 1.2-2.2 1.2-3.5M16.5 8c0-1.6 1.2-2.2 1.2-3.5M20.5 8.5c0-1.6 1.2-2.2 1.2-3.5" fill="none" stroke="#9a5b13" stroke-width="1.6" stroke-linecap="round"/></svg>'
+    },
+    {
+      name: "Thermometer",
+      svg: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 5a2 2 0 0 1 4 0v13.2a4.5 4.5 0 1 1-4 0Z" fill="#f8fafc" stroke="#1e293b" stroke-width="1.7"/><circle cx="16" cy="22.5" r="2.7" fill="#dc2626"/><path d="M16 11v11" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round"/><path d="M19.5 9h3M19.5 12.5h2.2M19.5 16h3" stroke="#475569" stroke-width="1.5" stroke-linecap="round"/></svg>'
+    }
+  ]
   const STREAM_KEYS = {
     "Wet": "wet",
     "Dry": "dry",
     "Special care": "special-care",
     "Sanitary": "sanitary"
   }
+  const UNKNOWN_TAGS = {
+    ewaste: "Possible e-waste",
+    automotive: "Outside household scope",
+    hazard: "Safety caution",
+    construction: "Separate municipal route",
+    condition: "Contaminated or mixed",
+    general: "Needs confirmation"
+  }
+
+  function syncBinAria() {
+    const opened = state.opened
+    const active = stage?.dataset.active || ""
+    for (const tile of binTiles) {
+      const name = tile.dataset.bin
+      const pressed = active ? active === name : Boolean(opened?.has(name))
+      tile.setAttribute("aria-pressed", pressed ? "true" : "false")
+    }
+  }
 
   function setActiveBin(category, noteText) {
     if (stage) stage.dataset.active = category || ""
-    for (const tile of binTiles) {
-      const selected = Boolean(category) && tile.dataset.bin === category
-      tile.setAttribute("aria-pressed", selected ? "true" : "false")
+    if (category) {
+      state.stopAutoTour?.()
+      state.finishIntro?.()
+    } else if (state.opened) {
+      state.opened.clear()
     }
+    syncBinAria()
     state.drawBins?.()
     if (stageNote) {
       if (noteText) stageNote.textContent = noteText
@@ -39,6 +92,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       else stageNote.textContent = find(".bin-shelf").classList.contains("model-unavailable")
         ? "Select a bin to see what goes inside." : DEFAULT_NOTE
     }
+    if (!category && !state.userTouched) state.scheduleAutoTour?.(900)
   }
 
   function clear() {
@@ -102,24 +156,58 @@ function renderPage({ parentElement, data, setStateValue }) {
     else input.focus()
   }
 
-  function unknown(reason) {
+  function appendHandoverBox(parent, noteText, portalUrl) {
+    const handover = make("div", undefined, "handover-note", parent)
+    make("strong", "Local handover", undefined, handover)
+    handover.append(noteText || "Ward 48 handover point and pickup time are unverified.")
+    if (portalUrl) {
+      const link = make("a", "Check BMC Citizen Portal ↗", undefined, handover)
+      link.href = portalUrl
+      link.target = "_blank"
+      link.rel = "noopener noreferrer"
+    }
+    return handover
+  }
+
+  function unknown(reason, guidance) {
     setActiveBin("Unknown")
     const card = make("div", undefined, "result-card")
     card.dataset.stream = "unknown"
+
     const row = make("div", undefined, "stream-row", card)
-    make("span", "Unknown", "stream-badge", row)
-    make("p", "Rule could not be verified", "result-item", card)
-    make("p", reason || "Try a more specific item name or check with your local waste collector before disposing.", "guidance-note", card)
-    const handover = make("div", undefined, "handover-note", card)
-    make("strong", "Local handover", undefined, handover)
-    handover.append("Ward 48 handover point and pickup time are unverified.")
-    action("Search again", () => { clear(); search("") }, "reset-btn", card)
+    const badges = make("div", undefined, "stream-badges", row)
+    make("span", "Unknown", "stream-badge", badges)
+    const kindLabel = UNKNOWN_TAGS[guidance?.kind] || "Needs confirmation"
+    make("span", kindLabel, "bin-pill", badges)
+
+    make("p", guidance?.headline || "Rule could not be verified", "result-item", card)
+    make(
+      "p",
+      guidance?.explanation || reason || "Try a more specific item name or check with your local waste collector before disposing.",
+      "guidance-note",
+      card
+    )
+    if (guidance?.safety_note) {
+      make("p", guidance.safety_note, "avoid-note", card)
+    }
+
+    appendHandoverBox(card, guidance?.handover_note, guidance?.bmc_portal_url)
+
+    const foot = make("div", undefined, "result-foot", card)
+    action("Search again", () => { clear(); search("") }, "reset-btn", foot)
+    const flagLink = make("a", "Flag missing item →", "result-secondary-link", foot)
+    flagLink.href = "/schemes"
+    flagLink.target = "_self"
+
     if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.44 })
   }
 
   function askCondition(prompt) {
     setActiveBin("")
     const card = make("div", undefined, "clarify-card condition-check")
+    const header = make("div", undefined, "stage-header", card)
+    make("span", "Condition check · Verify before sorting", "stage-pill", header)
+    action("Clear", () => { clear(); search("") }, "stage-clear", header)
     make("h2", prompt.question, undefined, card)
     const choices = make("div", undefined, "clarify-actions", card)
     for (const [answer, label] of [["yes", prompt.yes], ["no", prompt.no], ["unsure", "I’m not sure"]]) {
@@ -133,6 +221,9 @@ function renderPage({ parentElement, data, setStateValue }) {
   function clarify(match) {
     clear()
     const card = make("div", undefined, "clarify-card")
+    const header = make("div", undefined, "stage-header", card)
+    make("span", "Step 2 of 2 · Confirm item", "stage-pill", header)
+    action("Clear", () => { clear(); search("") }, "stage-clear", header)
     make("h2", "Does this describe your item?", undefined, card)
     make("p", match.item, undefined, card)
     const actions = make("div", undefined, "clarify-actions", card)
@@ -146,45 +237,267 @@ function renderPage({ parentElement, data, setStateValue }) {
     setupSections(parentElement)
     setupHomeCivic(parentElement)
     activateWard48()
+
+    const signal = page.closest(".shell")?.listeners?.signal
+    const reduceMotion = typeof bcReducedMotion === "function" && bcReducedMotion()
     const angles = [-.33, -.2, .22, .34]
-    const closed = new Set()
+    const swayOffsets = [0, 0, 0, 0]
+    const reveal = reduceMotion ? [1, 1, 1, 1] : [0, 0, 0, 0]
+    const opened = new Set()
+    state.opened = opened
+    state.userTouched = false
+
+    let autoIndex = -1
+    let autoStepTimer = 0
+    let typeTimer = 0
+    let tourStep = 0
+    let stageHovered = false
+    const tourOrder = [0, 2, 1, 3]
+
+    const cloud = find("#bin-cloud")
+    const cloudTag = cloud?.querySelector(".bin-cloud-tag")
+    const cloudText = cloud?.querySelector(".bin-cloud-text")
+    const vanIntro = find("#hero-van-intro")
+
+    function clearCloud() {
+      clearTimeout(typeTimer)
+      if (cloud) cloud.dataset.visible = "false"
+      binTiles.forEach(t => delete t.dataset.auto)
+    }
+
+    function stopAutoTour() {
+      clearTimeout(autoStepTimer)
+      clearCloud()
+      if (autoIndex !== -1) {
+        swayOffsets[autoIndex] = 0
+        autoIndex = -1
+        state.drawBins?.()
+      }
+    }
+
+    function typeCloudCopy(text, idx = 0) {
+      if (!cloudText || signal?.aborted) return
+      cloudText.textContent = text.slice(0, idx)
+      if (idx < text.length) {
+        typeTimer = setTimeout(() => typeCloudCopy(text, idx + 1), 28)
+      }
+    }
+
+    function runAutoStep() {
+      if (signal?.aborted || reduceMotion || stageHovered || state.userTouched || stage.dataset.active || opened.size) {
+        stopAutoTour()
+        return
+      }
+      const nextIdx = tourOrder[tourStep % tourOrder.length]
+      tourStep++
+      autoIndex = nextIdx
+      const name = binTiles[nextIdx].dataset.bin
+      binTiles.forEach((t, i) => {
+        if (i === nextIdx) t.dataset.auto = "true"
+        else delete t.dataset.auto
+      })
+      swayOffsets[nextIdx] = nextIdx < 2 ? 0.28 : -0.28
+      state.drawBins?.()
+
+      const info = CLOUD_LINES[name]
+      if (cloud && info) {
+        cloud.style.setProperty("--cloud-x", `${nextIdx * 25 + 12.5}%`)
+        cloud.dataset.stream = name
+        if (cloudTag) cloudTag.textContent = info.tag
+        if (cloudText) cloudText.textContent = ""
+        cloud.dataset.visible = "true"
+        clearTimeout(typeTimer)
+        typeTimer = setTimeout(() => typeCloudCopy(info.copy, 1), 160)
+      }
+
+      // Gently return sway halfway through hold, then close and move to next bin
+      autoStepTimer = setTimeout(() => {
+        if (autoIndex !== nextIdx) return
+        swayOffsets[nextIdx] = 0
+        state.drawBins?.()
+        autoStepTimer = setTimeout(() => {
+          clearCloud()
+          autoIndex = -1
+          state.drawBins?.()
+          autoStepTimer = setTimeout(runAutoStep, 780)
+        }, 1650)
+      }, 1550)
+    }
+
+    function scheduleAutoTour(delay = 850) {
+      if (reduceMotion || signal?.aborted) return
+      clearTimeout(autoStepTimer)
+      autoStepTimer = setTimeout(runAutoStep, delay)
+    }
+
+    let introTl = null
+    function finishIntro() {
+      if (introTl) {
+        introTl.kill()
+        introTl = null
+      }
+      for (let i = 0; i < 4; i++) {
+        reveal[i] = 1
+        const label = binTiles[i].querySelector("span")
+        if (label) label.style.opacity = ""
+      }
+      if (vanIntro) {
+        vanIntro.style.opacity = "0"
+        vanIntro.style.display = "none"
+      }
+      state.drawBins?.()
+    }
+
+    state.stopAutoTour = stopAutoTour
+    state.scheduleAutoTour = scheduleAutoTour
+    state.finishIntro = finishIntro
+
+    stage?.addEventListener("pointerenter", () => {
+      stageHovered = true
+      stopAutoTour()
+    }, { signal })
+    stage?.addEventListener("pointerleave", () => {
+      stageHovered = false
+      if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(1100)
+    }, { signal })
+
     modelScene(find(".bin-shelf canvas"), 8.8, 4.2, ({scene, tools, draw}) => {
       state.drawBins = draw
       const bins = binTiles.map((tile, i) => {
         const bin = buildBin(tools, scene, tile.dataset.bin)
         bin.root.position.set((i - 1.5)*2.2, -1.65, 0)
-        bin.lid.rotation.x = -.34
+        bin.lid.rotation.x = 0
+        if (!reduceMotion) {
+          bin.root.scale.setScalar(0.01)
+        }
         return bin
       })
       return blend => {
         let moving = false
-        bins.forEach(({lid, body}, i) => {
+        bins.forEach(({root, lid, body}, i) => {
           const name = binTiles[i].dataset.bin
           const chosen = stage.dataset.active === name
-          const open = stage.dataset.active ? chosen : !closed.has(name)
-          body.rotation.y = angles[i]
-          moving = approach(lid.rotation,"x",open ? (chosen ? -1.02 : -.34) : 0,blend) || moving
+          const manuallyOpen = !stage.dataset.active && opened.has(name)
+          const autoOpen = !stage.dataset.active && !opened.size && autoIndex === i
+          const targetLid = chosen ? -1.02 : manuallyOpen ? -0.92 : autoOpen ? -0.76 : 0
+          const targetYaw = angles[i] + swayOffsets[i]
+          const s = Math.max(0.01, reveal[i])
+          root.scale.setScalar(s)
+          root.position.y = -1.65 + (1 - Math.min(1, reveal[i])) * 0.65
+          moving = approach(body.rotation, "y", targetYaw, blend) || moving
+          moving = approach(lid.rotation, "x", targetLid, blend) || moving
         })
         return moving
       }
     }).then(draw => {
-      if (!draw && !stage.dataset.active) stageNote.textContent = "Select a bin to see what goes inside."
+      if (!draw) {
+        finishIntro()
+        if (!stage.dataset.active) stageNote.textContent = "Select a bin to see what goes inside."
+        return
+      }
+      if (reduceMotion || typeof loadGsapRuntime !== "function") {
+        finishIntro()
+        return
+      }
+      // Hide floating handwritten labels slightly until the van drops each bin
+      binTiles.forEach(t => {
+        const lbl = t.querySelector("span")
+        if (lbl) lbl.style.opacity = "0"
+      })
+      loadGsapRuntime().then(({ gsap }) => {
+        if (!gsap || signal?.aborted || state.userTouched || stage.dataset.active) {
+          finishIntro()
+          return
+        }
+        if (vanIntro) vanIntro.style.display = "flex"
+        const proxies = reveal.map(v => ({ v }))
+        introTl = gsap.timeline({
+          delay: 0.34,
+          onComplete: () => {
+            finishIntro()
+            if (!state.userTouched && !stage.dataset.active && !opened.size) scheduleAutoTour(650)
+          }
+        })
+        if (vanIntro) {
+          introTl.fromTo(
+            vanIntro,
+            { xPercent: 108, opacity: 0 },
+            { xPercent: 90, opacity: 1, duration: 0.22, ease: "power2.out" },
+            0
+          )
+          introTl.to(
+            vanIntro,
+            { xPercent: -118, duration: 1.75, ease: "power1.inOut" },
+            0.16
+          )
+          introTl.to(vanIntro, { opacity: 0, duration: 0.24, ease: "power2.in" }, 1.68)
+        }
+        // Drop bins sequentially from right to left as the van passes: 3 -> 2 -> 1 -> 0
+        const dropTimes = [1.46, 1.12, 0.78, 0.44]
+        ;[3, 2, 1, 0].forEach(idx => {
+          const at = dropTimes[idx]
+          const lbl = binTiles[idx].querySelector("span")
+          introTl.to(proxies[idx], {
+            v: 1,
+            duration: 0.48,
+            ease: "back.out(1.45)",
+            onUpdate: () => {
+              reveal[idx] = proxies[idx].v
+              state.drawBins?.()
+            }
+          }, at)
+          if (lbl) {
+            introTl.to(lbl, { opacity: 1, duration: 0.32, ease: "power2.out" }, at + 0.08)
+          }
+        })
+      })
     })
+
     binTiles.forEach((tile, i) => {
       const name = tile.dataset.bin
       turnModel(tile, delta => {
+        finishIntro()
+        stopAutoTour()
+        state.userTouched = true
         angles[i] += delta
         state.drawBins?.()
       }, () => {
-        if (stage.dataset.active === name) {
-          closed.add(name)
-          setActiveBin("")
+        finishIntro()
+        stopAutoTour()
+        state.userTouched = true
+        if (stage.dataset.active) {
+          const wasActive = stage.dataset.active === name
+          stage.dataset.active = ""
+          opened.clear()
+          if (!wasActive) opened.add(name)
+        } else if (opened.has(name)) {
+          opened.delete(name)
         } else {
-          closed.delete(name)
-          setActiveBin(name)
+          opened.add(name)
+        }
+        syncBinAria()
+        state.drawBins?.()
+        if (stageNote) {
+          if (opened.has(name)) {
+            const extra = opened.size > 1 ? ` (${opened.size} lids open)` : ""
+            stageNote.textContent = `${STREAM_INFO[name]}${extra}`
+          } else if (opened.size) {
+            const last = Array.from(opened).pop()
+            stageNote.textContent = STREAM_INFO[last]
+          } else {
+            stageNote.textContent = DEFAULT_NOTE
+            state.userTouched = false
+            scheduleAutoTour(1600)
+          }
         }
       })
     })
+
+    signal?.addEventListener("abort", () => {
+      stopAutoTour()
+      introTl?.kill()
+    }, { once: true })
+
     const ward48Btn = find("#ward-48")
     if (ward48Btn) {
       ward48Btn.onclick = () => {
@@ -219,18 +532,19 @@ function renderPage({ parentElement, data, setStateValue }) {
       event.preventDefault()
       if (input.value.trim().length < 2) {
         clear()
-        make("p", "Enter at least two characters to search.", "result-heading")
+        const panel = make("div", undefined, "stage-panel")
+        make("p", "Enter at least two characters to search.", "result-heading", panel)
         input.focus()
         return
       }
       search(input.value)
     }
     const quick = find(".quick")
-    for (const name of ["Banana peel", "Pizza box", "Sanitary pad", "Battery"]) {
+    for (const item of QUICK_STICKERS) {
       const button = document.createElement("button")
       button.type = "button"
-      button.textContent = name
-      button.onclick = () => { search(name); input.focus() }
+      button.innerHTML = `<span class="sticker-ico" aria-hidden="true">${item.svg}</span><span class="sticker-lbl">${item.name}</span>`
+      button.onclick = () => { search(item.name); input.focus() }
       quick.append(button)
     }
   }
@@ -238,24 +552,36 @@ function renderPage({ parentElement, data, setStateValue }) {
   if (data?.seq !== state.seq || data.coverage !== "confirmed") return
   results.replaceChildren()
   if (data.category) {
+    const g = data.guidance || {}
     setActiveBin(data.category)
     const card = make("div", undefined, "result-card")
     card.dataset.stream = STREAM_KEYS[data.category] || "unknown"
+
     const row = make("div", undefined, "stream-row", card)
-    make("span", data.category, "stream-badge", row)
+    const badges = make("div", undefined, "stream-badges", row)
+    make("span", data.category, "stream-badge", badges)
+    if (g.bin_label) make("span", g.bin_label, "bin-pill", badges)
+    if (data.id || g.rule_id) make("span", data.id || g.rule_id, "rule-code", row)
+
     make("p", data.item, "result-item", card)
-    if (data.category === "Special care") {
-      make("p", "Keep separate from regular waste. Hand over to an authorised collector.", "guidance-note", card)
-    } else if (data.category === "Sanitary") {
-      make("p", "Wrap securely and keep separate from wet and dry waste.", "guidance-note", card)
+    if (g.legal_basis) make("p", g.legal_basis, "legal-basis", card)
+
+    const grid = make("div", undefined, "answer-grid", card)
+
+    const prepBox = make("div", undefined, "prep-box", grid)
+    make("h3", "How to prepare", undefined, prepBox)
+    if (Array.isArray(g.prep_steps) && g.prep_steps.length) {
+      const ul = make("ul", undefined, "prep-list", prepBox)
+      for (const step of g.prep_steps) make("li", step, undefined, ul)
     } else if (STREAM_INFO[data.category]) {
-      make("p", STREAM_INFO[data.category], "guidance-note", card)
+      make("p", STREAM_INFO[data.category], "guidance-note", prepBox)
     }
-    const handover = make("div", undefined, "handover-note", card)
-    make("strong", "Local handover", undefined, handover)
-    handover.append("Ward 48 handover point and pickup time are unverified.")
+    if (g.do_not) make("p", g.do_not, "avoid-note", prepBox)
+
+    const metaCol = make("div", undefined, "meta-col", grid)
+    appendHandoverBox(metaCol, g.handover_note, g.bmc_portal_url)
     if (Array.isArray(data.sources) && data.sources.length) {
-      const links = make("div", undefined, "source-links", card)
+      const links = make("div", undefined, "source-links", metaCol)
       data.sources.forEach((url, index) => {
         const link = make("a", index ? "Battery rules ↗" : "Official source ↗", undefined, links)
         link.href = url
@@ -263,18 +589,29 @@ function renderPage({ parentElement, data, setStateValue }) {
         link.rel = "noopener noreferrer"
       })
     }
-    action("Search again", () => { clear(); search("") }, "reset-btn", card)
+
+    const foot = make("div", undefined, "result-foot", card)
+    action("Search again", () => { clear(); search("") }, "reset-btn", foot)
+    const studioLink = make("a", `Browse ${data.category} bin in 3D →`, "result-secondary-link", foot)
+    studioLink.href = "/bins?stream=" + encodeURIComponent(data.category)
+    studioLink.target = "_self"
+
     if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.44 })
   } else if (state.query.trim()) {
     if (data.prompt) askCondition(data.prompt)
-    else if (!data.matches.length) unknown(data.reason)
+    else if (!data.matches.length) unknown(data.reason, data.guidance)
     else {
       setActiveBin("")
-      make("h2", "Choose your item", "result-heading")
-      const list = make("div", undefined, "option-list")
+      const panel = make("div", undefined, "stage-panel")
+      const header = make("div", undefined, "stage-header", panel)
+      make("span", "Step 1 of 2 · Choose match", "stage-pill", header)
+      action("Clear", () => { clear(); search("") }, "stage-clear", header)
+      make("h2", "Choose your item", "result-heading", panel)
+      const list = make("div", undefined, "option-list", panel)
       for (const match of data.matches) action(match.item, () => clarify(match), "option", list)
       if (typeof bcAnimateSwap === "function") {
-        bcAnimateSwap(list.querySelectorAll(".option"), { y: 10, duration: 0.36, stagger: 0.05 })
+        bcAnimateSwap(panel, { y: 12, duration: 0.36 })
+        bcAnimateSwap(list.querySelectorAll(".option"), { y: 8, duration: 0.34, stagger: 0.05 })
       }
     }
   } else {

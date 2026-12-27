@@ -1,4 +1,5 @@
 import json
+import math
 import os
 from collections import Counter
 from dataclasses import asdict
@@ -100,29 +101,186 @@ def design_system_payload_json():
     return json.dumps(design_system_payload(), ensure_ascii=False).replace("</", "<\\/")
 
 
+STREAM_IMAGES = {
+    "Wet": "/app/static/bins/green.webp",
+    "Dry": "/app/static/bins/blue.webp",
+    "Sanitary": "/app/static/bins/red.webp",
+    "Special care": "/app/static/bins/black.webp",
+}
+
+STREAM_STICKERS = {
+    "Wet": (
+        '<svg viewBox="0 0 32 32" aria-hidden="true">'
+        '<path d="M16 5c1 5-1 10-7 16-3 3-4 4-3 5 3 2 9-1 13-6 2 3 5 5 8 4 1-1-1-4-3-6-3-3-4-8-4-13Z" '
+        'fill="#facc15" stroke="#854d0e" stroke-width="1.8" stroke-linejoin="round"/>'
+        '<path d="M15 5h4v3h-4Z" fill="#713f12"/></svg>'
+    ),
+    "Dry": (
+        '<svg viewBox="0 0 32 32" aria-hidden="true">'
+        '<path d="M5 12l11-5 11 5-11 5Z" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.7" stroke-linejoin="round"/>'
+        '<path d="M5 12v9l11 5 11-5v-9" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.7" stroke-linejoin="round"/>'
+        '<path d="M16 17v9" stroke="#1d4ed8" stroke-width="1.6"/></svg>'
+    ),
+    "Sanitary": (
+        '<svg viewBox="0 0 32 32" aria-hidden="true">'
+        '<rect x="7" y="6" width="18" height="20" rx="5" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.7"/>'
+        '<path d="M16 11v10M11 16h10" stroke="#dc2626" stroke-width="2.4" stroke-linecap="round"/></svg>'
+    ),
+    "Special care": (
+        '<svg viewBox="0 0 32 32" aria-hidden="true">'
+        '<rect x="12" y="4" width="8" height="3.5" rx="1.2" fill="#64748b" stroke="#1e293b" stroke-width="1.5"/>'
+        '<rect x="8.5" y="7.5" width="15" height="20" rx="3" fill="#334155" stroke="#0f172a" stroke-width="1.7"/>'
+        '<path d="M17.5 13l-3.5 5h2.7l-1.2 4 4-5.5h-2.8Z" fill="#fde047"/></svg>'
+    ),
+}
+
+
+def _coverage_radar_svg(sub_counts):
+    axes = (
+        ("Peels & tea", sub_counts[("Wet", "Fruit & vegetable peels")] + sub_counts[("Wet", "Tea, coffee & flowers")], "#15803d"),
+        ("Cooked food", sub_counts[("Wet", "Cooked leftovers & kitchen")], "#15803d"),
+        ("Paper & boxes", sub_counts[("Dry", "Paper & cardboard")], "#1d4ed8"),
+        ("Plastics", sub_counts[("Dry", "Plastics & packaging")], "#1d4ed8"),
+        ("Glass & metal", sub_counts[("Dry", "Glass & metal")], "#1d4ed8"),
+        ("Sanitary", sub_counts[("Sanitary", "Menstrual & hygiene")] + sub_counts[("Sanitary", "Diapers")], "#b91c1c"),
+        ("Batteries & bulbs", sub_counts[("Special care", "Batteries")] + sub_counts[("Special care", "Bulbs & tubes")], "#1f2937"),
+        ("Med & hazards", sub_counts[("Special care", "Medicines & household hazards")], "#1f2937"),
+    )
+    max_val = max((val for _, val, _ in axes), default=1)
+    scale_max = max(30, math.ceil(max_val / 10) * 10)
+    cx, cy, radius = 244.0, 158.0, 92.0
+    n = len(axes)
+
+    rings = []
+    for frac in (0.25, 0.5, 0.75, 1.0):
+        pts = []
+        for i in range(n):
+            ang = -math.pi / 2 + i * (2 * math.pi / n)
+            pts.append(f"{cx + radius * frac * math.cos(ang):.1f},{cy + radius * frac * math.sin(ang):.1f}")
+        rings.append(f'<polygon points="{" ".join(pts)}" class="radar-ring"/>')
+
+    spokes = []
+    poly_pts = []
+    dots = []
+    labels = []
+    for i, (label, val, color) in enumerate(axes):
+        ang = -math.pi / 2 + i * (2 * math.pi / n)
+        cos_a, sin_a = math.cos(ang), math.sin(ang)
+        x_end, y_end = cx + radius * cos_a, cy + radius * sin_a
+        spokes.append(f'<line x1="{cx:.1f}" y1="{cy:.1f}" x2="{x_end:.1f}" y2="{y_end:.1f}" class="radar-spoke"/>')
+
+        r_val = radius * max(0.12, val / scale_max)
+        px, py = cx + r_val * cos_a, cy + r_val * sin_a
+        poly_pts.append(f"{px:.1f},{py:.1f}")
+        dots.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="4.8" fill="{color}" stroke="#ffffff" stroke-width="2"/>')
+
+        lx = cx + (radius + 20) * cos_a
+        ly = cy + (radius + 18) * sin_a
+        anchor = "middle" if abs(cos_a) < 0.25 else ("start" if cos_a > 0 else "end")
+        dy = "-4" if sin_a < -0.5 else ("11" if sin_a > 0.5 else "3")
+        labels.append(
+            f'<text x="{lx:.1f}" y="{ly:.1f}" dy="{dy}" text-anchor="{anchor}" class="radar-lbl">'
+            f'{label} <tspan class="radar-val">({val})</tspan></text>'
+        )
+
+    return (
+        '<svg class="coverage-radar-svg" viewBox="0 0 488 318" role="img" '
+        'aria-label="Radar chart of Ward 48 verified rules across 8 household waste groups">'
+        + "".join(rings)
+        + "".join(spokes)
+        + f'<polygon points="{" ".join(poly_pts)}" class="radar-area"/>'
+        + "".join(dots)
+        + "".join(labels)
+        + "</svg>"
+    )
+
+
 def hero_stats_html():
     catalog = catalog_for("48")
     rules = catalog.rules if catalog else ()
     total = len(rules)
     counts = Counter(rule.category for rule in rules)
+    sub_counts = Counter((rule.category, item_subgroup(rule.category, rule.item)) for rule in rules)
+    stream_keys = {label: key for label, key, _ in STREAM_META}
+
     rows = []
     for label, key, detail in STREAM_META:
         count = counts[label]
         pct = round(100 * count / total) if total else 0
+        sub_pills = [
+            f'<span class="cov-sub-pill">{sub} ({cnt})</span>'
+            for (cat, sub), cnt in sub_counts.most_common()
+            if cat == label
+        ][:2]
         rows.append(
             f'<button type="button" class="coverage-row" data-stream="{key}" data-jump-stream="{label}">'
-            f'<span class="coverage-name">{label}</span><span class="coverage-detail">{detail}</span>'
+            f'<span class="cov-visual" aria-hidden="true">'
+            f'<img class="cov-bin-img" src="{STREAM_IMAGES[label]}" alt="" width="321" height="520" loading="lazy">'
+            f'<span class="cov-sticker">{STREAM_STICKERS[label]}</span>'
+            f'</span>'
+            f'<span class="cov-body">'
+            f'<span class="cov-top">'
+            f'<span class="coverage-name">{label}</span>'
+            f'<span class="cov-nums"><b>{count} items</b><span class="coverage-share">{pct}%</span></span>'
+            f'</span>'
+            f'<span class="coverage-detail">{detail}</span>'
             f'<span class="coverage-meter" aria-hidden="true"><i style="width:{pct}%"></i></span>'
-            f'<b>{count} items</b><span class="coverage-share">{pct}%</span>'
-            '<span class="coverage-link" aria-hidden="true">↘</span></button>'
+            f'<span class="cov-foot">'
+            f'<span class="cov-sub-row">{"".join(sub_pills)}</span>'
+            f'<span class="coverage-link" aria-hidden="true">Explore ↘</span>'
+            f'</span>'
+            f'</span>'
+            f'</button>'
         )
+
+    ordered_subs = []
+    max_sub = max(sub_counts.values(), default=1)
+    for label, key, _ in STREAM_META:
+        group_items = [
+            (sub, cnt)
+            for (cat, sub), cnt in sub_counts.items()
+            if cat == label
+        ]
+        group_items.sort(key=lambda pair: (-pair[1], pair[0]))
+        for sub, cnt in group_items:
+            ratio = cnt / max_sub if max_sub else 0
+            heat = 4 if ratio >= 0.72 else (3 if ratio >= 0.45 else (2 if ratio >= 0.22 else 1))
+            sub_pct = round(100 * cnt / total) if total else 0
+            ordered_subs.append(
+                f'<div class="heat-cell" data-stream="{key}" data-heat="{heat}">'
+                f'<span class="heat-stream">{label}</span>'
+                f'<strong class="heat-title">{sub}</strong>'
+                f'<span class="heat-meta"><b>{cnt}</b> rules · {sub_pct}%</span>'
+                f'</div>'
+            )
+
+    radar_svg = _coverage_radar_svg(sub_counts)
+
     return (
-        '<div class="coverage-head"><div><h2>Ward 48 catalog coverage</h2>'
-        '<p>Choose a bin to see which items belong in it.</p></div>'
-        f'<div class="coverage-total"><strong>{total}</strong> verified items</div></div>'
+        '<div class="coverage-head"><div>'
+        '<span class="coverage-eyebrow">Ward 48 · Rule Distribution</span>'
+        '<h2>Ward 48 catalog coverage</h2>'
+        '<p>Click any bin card to inspect its 3D model, or review how all 169 verified rules span household waste subgroups.</p></div>'
+        f'<div class="coverage-total"><strong>{total}</strong><span>verified<br>items</span></div></div>'
         f'<div class="coverage-list">{"".join(rows)}</div>'
-        '<p class="coverage-note">Percentages show each category’s share of the catalog. '
-        'They don’t measure how much waste Ward 48 produces.</p>'
+        '<div class="coverage-viz-grid">'
+        '<article class="viz-card radar-card">'
+        '<div class="viz-head"><div><h3>Subgroup balance radar</h3>'
+        '<p>Verified rules across 8 core household clusters.</p></div>'
+        '<span class="viz-tag">8 clusters</span></div>'
+        f'{radar_svg}'
+        '</article>'
+        '<article class="viz-card heatmap-card">'
+        '<div class="viz-head"><div><h3>Category × subgroup density heatmap</h3>'
+        '<p>Deeper tint indicates more verified rules in that subgroup.</p></div>'
+        '<div class="heat-legend" aria-hidden="true"><span>Low</span>'
+        '<i data-heat="1"></i><i data-heat="2"></i><i data-heat="3"></i><i data-heat="4"></i>'
+        '<span>High</span></div></div>'
+        f'<div class="heatmap-grid">{"".join(ordered_subs)}</div>'
+        '</article>'
+        '</div>'
+        '<p class="coverage-note">Charts reflect verified rule coverage in Ward 48’s catalog (169 rules). '
+        'They do not measure household waste weight or municipal tonnage.</p>'
     )
 
 

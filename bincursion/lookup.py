@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from .catalog import catalog_for
+from .guidance import guidance_for_rule, guidance_for_unknown
 from .locality import confirm_ward
 from .matcher import normalize, suggest
 
@@ -64,6 +65,7 @@ def response(event):
     coverage = confirm_ward(ward)
     result = {"seq": event.get("seq"), "coverage": coverage}
     if coverage != "confirmed":
+        result["stage"] = "out_of_coverage"
         return result
     catalog = catalog_for(ward)
     query = event.get("query", "")
@@ -72,12 +74,18 @@ def response(event):
     if condition:
         matches = [rule for rule in catalog.rules if rule.id == condition.rule_id]
         if not matches:
-            return dict(result, matches=[])
+            return dict(result, stage="unknown", matches=[], guidance=guidance_for_unknown(query))
         answer = event.get("answer")
         if answer in ("no", "unsure"):
-            return dict(result, matches=[], reason=condition.unresolved)
+            return dict(
+                result,
+                stage="unknown",
+                matches=[],
+                reason=condition.unresolved,
+                guidance=guidance_for_unknown(query, condition.unresolved),
+            )
         if answer != "yes" or event.get("confirmed") is not True or event.get("id") != condition.rule_id:
-            return dict(result, prompt={
+            return dict(result, stage="condition", prompt={
                 "question": condition.question,
                 "yes": condition.yes,
                 "no": condition.no,
@@ -87,7 +95,20 @@ def response(event):
         matches = suggest(ward, query)
     selected = next((rule for rule in matches if rule.id == event.get("id")), None)
     if selected and event.get("confirmed") is True:
-        result.update(item=selected.item, category=selected.category, sources=selected.sources)
+        result.update(
+            stage="resolved",
+            id=selected.id,
+            item=selected.item,
+            category=selected.category,
+            sources=selected.sources,
+            guidance=guidance_for_rule(selected),
+        )
     else:
         result["matches"] = [{"id": rule.id, "item": rule.item} for rule in matches]
+        if isinstance(query, str) and query.strip():
+            result["stage"] = "suggestions" if matches else "unknown"
+            if not matches:
+                result["guidance"] = guidance_for_unknown(query)
+        else:
+            result["stage"] = "idle"
     return result

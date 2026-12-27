@@ -35,6 +35,7 @@ function setupShowcase(page) {
     const index = streams.indexOf(name)
     if (index < 0) return
     clearTimeout(settleTimer)
+    measure()
     // Direct choices travel straight to their destination, skipping unrelated bins.
     jump = Math.abs(selected - index) > 1 ? {from:selected, to:index, amount:0} : null
     progress = index

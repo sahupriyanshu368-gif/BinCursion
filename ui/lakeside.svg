@@ -1,79 +1,126 @@
-<svg class="van-lake" viewBox="0 0 1440 340" preserveAspectRatio="xMidYMax slice"
+<svg class="van-lake" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice"
      xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
   <defs>
+    <radialGradient id="sun-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe7a8" stop-opacity="0.95"/>
+      <stop offset="48%" stop-color="#f8d48c" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f8d48c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun-beam" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4cc" stop-opacity="0.52"/>
+      <stop offset="65%" stop-color="#fde4a6" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#f8efe1" stop-opacity="0"/>
+    </linearGradient>
     <linearGradient id="lake-water" x1="0" x2="0" y1="0" y2="1">
-      <stop stop-color="#b2d5d2"/>
-      <stop offset="1" stop-color="#dce8dd"/>
+      <stop offset="0%" stop-color="#d2e2dc"/>
+      <stop offset="52%" stop-color="#e5ebe3"/>
+      <stop offset="100%" stop-color="#f5eee2"/>
     </linearGradient>
     <linearGradient id="lake-bank" x1="0" x2="0" y1="0" y2="1">
-      <stop stop-color="#b3bc9e"/>
-      <stop offset="1" stop-color="#f8f4eb" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#e4d8c5" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#f5eee2" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="hill-far" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#e9dfd0"/>
+      <stop offset="100%" stop-color="#f4ece0"/>
+    </linearGradient>
+    <linearGradient id="hill-mid" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0%" stop-color="#d8d6c4"/>
+      <stop offset="100%" stop-color="#ebe4d6"/>
     </linearGradient>
     <g id="lake-dome">
-      <path d="M-19 0v-9c-4-16 9-19 19-28 10 9 23 12 19 28v9Z" fill="#eee4d4"/>
-      <path d="M0-37q20 24 6 37h13v-9C23-25 10-28 0-37Z" fill="#d3c9ba"/>
-      <path d="M0-36v-9M-19-5h38" stroke="#ac9586" stroke-width="2"/>
+      <path d="M-19 0v-9c-4-16 9-19 19-28 10 9 23 12 19 28v9Z" fill="#f4ebdd"/>
+      <path d="M0-37q20 24 6 37h13v-9C23-25 10-28 0-37Z" fill="#dfd2be"/>
+      <path d="M0-36v-9M-19-5h38" stroke="#ba9d88" stroke-width="2"/>
     </g>
     <g id="lake-minaret">
-      <path d="M-8 0l3-76H5L8 0Z" fill="#ba8876"/>
-      <path d="M0-76h5L8 0H0Z" fill="#9d7467"/>
-      <path d="M-9-23H9M-8-48H8M-7-69H7" stroke="#e3c0a4" stroke-width="4"/>
-      <path d="M-6-78q-1-8 6-12 7 4 6 12Z" fill="#987868"/>
-      <path d="M0-89v-7" stroke="#846f62" stroke-width="1.5"/>
+      <path d="M-7 0l2.5-72H4.5L7 0Z" fill="#cf9c86"/>
+      <path d="M0-72h4.5L7 0H0Z" fill="#b88773"/>
+      <path d="M-8-22H8M-7-46H7M-6-66H6" stroke="#ebd1b8" stroke-width="3.5"/>
+      <path d="M-5.5-74q-1-7.5 5.5-11 6.5 3.5 5.5 11Z" fill="#aa806e"/>
+      <path d="M0-85v-6" stroke="#8f7264" stroke-width="1.5"/>
     </g>
     <g id="lake-tree">
-      <path d="M-2 0v-15l-6-6m8 12 8-9" fill="none" stroke="#656b51" stroke-width="2"/>
-      <path d="M-18-24q0-10 8-10 3-11 12-8 8-4 13 9 11 7 2 15-3 8-13 3-6 7-16 1-8 0-6-10Z" fill="currentColor"/>
+      <path d="M-2 0v-14l-5-5m7 10 7-8" fill="none" stroke="#837f69" stroke-width="1.8"/>
+      <path d="M-16-22q0-9 7-9 3-10 11-7 7-4 12 8 9 6 2 14-3 7-12 3-5 6-14 1-7 0-6-10Z" fill="currentColor"/>
     </g>
     <g id="lake-boat">
-      <path d="M0 0h40l-6 5H9Z" fill="#8c6254"/>
-      <path d="M19-3v-39" stroke="#6e766c" stroke-width="1.8"/>
-      <path d="M16-39v35H0Z" fill="#fffaf0"/>
-      <path d="M22-33v30h14Z" fill="#e6a566"/>
-      <path d="M4 9h34m-29 4h17" stroke="#90b4ad" stroke-width="1.5"/>
+      <path d="M0 0h38l-6 5H8Z" fill="#9a7262"/>
+      <path d="M18-3v-36" stroke="#808378" stroke-width="1.6"/>
+      <path d="M15-36v32H1Z" fill="#fffaf0"/>
+      <path d="M21-31v28h13Z" fill="#e7ac6d"/>
+      <path d="M4 9h32m-26 4h16" stroke="#a6c0b8" stroke-width="1.4"/>
     </g>
   </defs>
-  <circle cx="1218" cy="92" r="49" fill="#f7d8a0"/>
-  <g stroke="#8f9c93" stroke-width="2" fill="none" stroke-linecap="round">
-    <path d="M241 73q7-1 11 5 3-7 12-8M273 59q6 0 8 4 2-6 8-6M1086 87q6 0 9 4 3-6 10-7"/>
+
+  <!-- Warm morning sun and soft halo -->
+  <circle cx="1188" cy="76" r="142" fill="url(#sun-glow)"/>
+  <circle cx="1188" cy="76" r="38" fill="#fce19b"/>
+
+  <!-- Diagonal sunlight rays sweeping gently across Bhopal's Upper Lake -->
+  <g class="sun-rays">
+    <polygon points="1160,16 1235,58 760,360 590,360" fill="url(#sun-beam)"/>
+    <polygon points="1070,0 1138,24 530,360 405,360" fill="url(#sun-beam)" opacity="0.72"/>
+    <polygon points="1245,68 1315,104 1030,360 890,360" fill="url(#sun-beam)" opacity="0.64"/>
   </g>
-  <path d="M0 135Q84 77 192 127T417 100L770 143Q974 77 1096 126T1333 92Q1408 63 1440 76V236H0Z" fill="#d2dfd6"/>
-  <path d="M0 173q173-52 279-20t210-8l423 25q128-77 243-26t285-31V224H0Z" fill="#b5cabe"/>
-  <g fill="#d7bf9e">
-    <path d="M0 175h40v-13h36v24h68v-10h99v-17h41v-14h37v27h59v44H0Z"/>
-    <path d="M1089 205v-54h58v14h46v-18h48v17h125v-24h27v27h47v48Z"/>
+
+  <!-- Subtle morning birds -->
+  <g stroke="#9b8e80" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0.65">
+    <path d="M254 78q6-1 10 5 3-6 11-7M284 66q5 0 7 4 2-5 7-5M1046 92q5 0 8 4 3-5 9-6"/>
   </g>
-  <g transform="translate(156 197)">
-    <use href="#lake-minaret" x="-71"/>
-    <use href="#lake-minaret" x="71"/>
-    <use href="#lake-dome" transform="translate(-42 -31) scale(.83)"/>
-    <use href="#lake-dome" transform="translate(42 -31) scale(.83)"/>
-    <use href="#lake-dome" transform="translate(0 -40) scale(1.18)"/>
-    <path d="M-65 0v-34h43v-10h44v10h43V0Z" fill="#cc9885"/>
-    <path d="M-11 0v-21q0-9 11-14 11 5 11 14V0M-49 0v-14q0-6 7-10 7 4 7 10V0M35 0v-14q0-6 7-10 7 4 7 10V0" fill="#9a7465"/>
+
+  <!-- Soft layered Vindhya hills behind Bhojtal -->
+  <path d="M0 158Q110 104 236 146T496 126L812 160Q996 108 1132 146T1360 116Q1416 98 1440 108V248H0Z" fill="url(#hill-far)"/>
+  <path d="M0 190q178-44 294-16t218-6l418 22q126-62 246-18t264-24V242H0Z" fill="url(#hill-mid)"/>
+
+  <!-- Warm terracotta old-Bhopal skyline silhouettes -->
+  <g fill="#e4d0b6">
+    <path d="M0 198h42v-12h36v22h68v-10h98v-16h40v-14h36v26h58v40H0Z"/>
+    <path d="M1094 222v-48h56v12h46v-16h48v16h122v-22h28v24h46v44Z"/>
   </g>
-  <g transform="translate(1276 196)">
-    <path d="M-101 0v-22h56v-21h41v-13h37v20h49v12h31V0Z" fill="#ecd2ad"/>
-    <path d="M-101-22h56v-21h41v-13h37v20h49v12h31" fill="none" stroke="#ae7961" stroke-width="5"/>
-    <path d="M-32-32h19v9h-19Zm39-13h14v9H7Zm17 22h44v9H24Z" fill="#a98e77"/>
+
+  <!-- Taj-ul-Masajid iconic skyline (left shore) -->
+  <g transform="translate(164 218)">
+    <use href="#lake-minaret" x="-68"/>
+    <use href="#lake-minaret" x="68"/>
+    <use href="#lake-dome" transform="translate(-40 -29) scale(.8)"/>
+    <use href="#lake-dome" transform="translate(40 -29) scale(.8)"/>
+    <use href="#lake-dome" transform="translate(0 -38) scale(1.12)"/>
+    <path d="M-62 0v-32h40v-10h44v10h40V0Z" fill="#d8ab96"/>
+    <path d="M-10 0v-20q0-8 10-13 10 5 10 13V0M-46 0v-13q0-6 6.5-9.5 6.5 3.5 6.5 9.5V0M33 0v-13q0-6 6.5-9.5 6.5 3.5 6.5 9.5V0" fill="#aa8473"/>
   </g>
-  <g color="#86a38d">
-    <use href="#lake-tree" x="34" y="202"/>
-    <use href="#lake-tree" transform="translate(65 210) scale(1.64)"/>
-    <use href="#lake-tree" x="236" y="206"/>
-    <use href="#lake-tree" x="269" y="201"/>
-    <use href="#lake-tree" transform="translate(310 204) scale(1.52)"/>
-    <use href="#lake-tree" transform="translate(1154 204) scale(1.7)"/>
-    <use href="#lake-tree" x="1184" y="201"/>
-    <use href="#lake-tree" x="1358" y="202"/>
-    <use href="#lake-tree" transform="translate(1412 202) scale(1.9)"/>
+
+  <!-- Lakeside pavilion (right shore) -->
+  <g transform="translate(1272 216)">
+    <path d="M-98 0v-20h54v-20h40v-12h36v18h48v12h30V0Z" fill="#efe0c8"/>
+    <path d="M-98-20h54v-20h40v-12h36v18h48v12h30" fill="none" stroke="#c3957d" stroke-width="4.5"/>
+    <path d="M-30-30h18v8h-18Zm38-12h14v8H8Zm16 20h42v8H24Z" fill="#baa28e"/>
   </g>
-  <path d="M0 200q70-19 124-7t98-1q70-14 149 9l641-8q107-22 176 1t162-8q29-5 90 4v33H0Z" fill="#829e89"/>
-  <path d="M0 211h1440v83H0z" fill="url(#lake-water)"/>
-  <g stroke="#eef4e9" stroke-width="2" stroke-linecap="round">
-    <path d="M26 231h73m22-7h215M10 265h165m123-8h91M1120 232h132m26 13h155m-346 17h131m35 13h76"/>
+
+  <!-- Soft sage-olive shoreline trees -->
+  <g color="#9ab099">
+    <use href="#lake-tree" x="42" y="222"/>
+    <use href="#lake-tree" transform="translate(72 228) scale(1.48)"/>
+    <use href="#lake-tree" x="242" y="224"/>
+    <use href="#lake-tree" x="278" y="220"/>
+    <use href="#lake-tree" transform="translate(316 223) scale(1.38)"/>
+    <use href="#lake-tree" transform="translate(1152 222) scale(1.52)"/>
+    <use href="#lake-tree" x="1188" y="220"/>
+    <use href="#lake-tree" x="1352" y="221"/>
+    <use href="#lake-tree" transform="translate(1404 222) scale(1.65)"/>
   </g>
-  <use href="#lake-boat" x="238" y="248"/>
-  <use href="#lake-boat" transform="translate(1194 255) scale(1.16)"/>
-  <path d="M0 275q230 7 395-5h713q209 12 332 2v68H0Z" fill="url(#lake-bank)"/>
+
+  <!-- Green embankment & Upper Lake (Bhojtal) water -->
+  <path d="M0 220q72-16 128-6t102-1q72-12 152 8l632-7q108-18 178 1t160-7q30-4 88 4v28H0Z" fill="#9fb29c"/>
+  <path d="M0 230h1440v84H0Z" fill="url(#lake-water)"/>
+
+  <!-- Warm sunlit water shimmer ripples -->
+  <g stroke="#fff8e8" stroke-width="2" stroke-linecap="round" opacity="0.82">
+    <path d="M36 249h74m24-6h208M18 279h160m124-7h92M1070 248h154m26 12h158m-334 15h142m36 12h82"/>
+  </g>
+  <use href="#lake-boat" x="244" y="264"/>
+  <use href="#lake-boat" transform="translate(1184 270) scale(1.12)"/>
+
+  <!-- Soft warm promenade fading seamlessly under the van wheels -->
+  <path d="M0 294q236 6 402-4h706q210 10 332 2v68H0Z" fill="url(#lake-bank)"/>
 </svg>

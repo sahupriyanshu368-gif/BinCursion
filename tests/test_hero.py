@@ -31,6 +31,9 @@ def test_static_fallbacks_for_all_four_bins():
 def test_interactive_hero_splash_and_clean_components_link():
     html = (ROOT / "ui" / "guide.html").read_text(encoding="utf-8")
     for marker in (
+        'class="hero-eyebrow"',
+        'id="hero-van-intro"',
+        'id="bin-cloud"',
         'class="bin-shelf"',
         'class="stroke-word"',
         'role="search"',
@@ -65,6 +68,12 @@ def test_dedicated_bins_route_files_exist():
 def test_hero_stats_and_catalog_payload_reflect_all_169_rules():
     stats = hero_stats_html()
     assert "<strong>169</strong>" in stats
+    assert 'class="coverage-radar-svg"' in stats
+    assert 'class="heatmap-grid"' in stats
+    assert "/app/static/bins/green.webp" in stats
+    assert "/app/static/bins/blue.webp" in stats
+    assert "/app/static/bins/red.webp" in stats
+    assert "/app/static/bins/black.webp" in stats
     items = json.loads(catalog_payload_json())
     for stream in ("Wet", "Dry", "Sanitary", "Special care"):
         count = sum(item["category"] == stream for item in items)
