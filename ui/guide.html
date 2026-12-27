@@ -77,9 +77,16 @@
     </div>
   </section>
 
-  <section class="van-band" id="collection-van" aria-labelledby="van-heading">
-    <h2 class="scene-heading" id="van-heading" data-i18n="home.van_title">Inside Bhopal’s collection van</h2>
-    <p class="van-instructions" data-i18n="home.van_sub">Drag to turn the van. Tap a hatch or door to open and close it.</p>
+  <section class="van-band" id="collection-van" data-van-mode="current" aria-labelledby="van-heading">
+    <div class="van-head-wrap">
+      <span class="van-model-flag" id="van-model-flag" data-i18n="home.van_flag_current">Current Model · 2-Stream Van (Wet + Dry only)</span>
+      <h2 class="scene-heading" id="van-heading" data-i18n="home.van_title">Inside Bhopal’s collection van</h2>
+      <p class="van-instructions" data-i18n="home.van_sub">Compare today’s 2-compartment municipal tipper with our proposed 4-stream collection van. Drag to turn and tap any hatch or door.</p>
+      <div class="van-mode-switch" role="tablist" aria-label="Choose collection van model">
+        <button type="button" class="van-mode-btn" role="tab" data-van-tab="current" aria-selected="true" data-i18n="home.van_tab_current">Current Model (2-Stream)</button>
+        <button type="button" class="van-mode-btn" role="tab" data-van-tab="proposed" aria-selected="false" data-i18n="home.van_tab_proposed">Proposed BinCursion Model (4-Stream)</button>
+      </div>
+    </div>
     <div class="van-stage" data-bay="">
       {{lakeside}}
       <div class="van-loader" aria-hidden="true">
@@ -87,11 +94,13 @@
         <span class="van-pct">Loading 3D van · 0%</span>
       </div>
       <img class="van-still" src="/app/static/bhopal-van.webp" alt="Yellow collection van with blue dry and green wet waste hoppers" loading="lazy">
-      <canvas role="img" aria-label="Yellow mini tipper with a green wet waste hopper by the cab and a blue dry waste hopper at the rear"></canvas>
+      <canvas role="img" aria-label="Interactive 3D municipal waste collection van comparing current 2-stream and proposed 4-stream compartments"></canvas>
     </div>
     <div class="van-controls" role="group" aria-label="Explore the collection van">
-      <button type="button" data-bay-btn="Dry" aria-pressed="false" data-i18n="home.van_dry">Dry waste</button>
       <button type="button" data-bay-btn="Wet" aria-pressed="false" data-i18n="home.van_wet">Wet waste</button>
+      <button type="button" data-bay-btn="Dry" aria-pressed="false" data-i18n="home.van_dry">Dry waste</button>
+      <button type="button" data-bay-btn="Sanitary" aria-pressed="false" hidden data-i18n="home.van_sanitary">Sanitary bay</button>
+      <button type="button" data-bay-btn="Hazard" aria-pressed="false" hidden data-i18n="home.van_hazard">Safety hazard bay</button>
       <button type="button" data-bay-btn="Cab" aria-pressed="false" data-i18n="home.van_cab">Cab door</button>
       <button type="button" data-bay-btn="Rear" aria-pressed="false" data-i18n="home.van_rear">Rear gate</button>
       <div class="van-view" role="group" aria-label="View angle">
@@ -104,8 +113,9 @@
         </button>
       </div>
     </div>
-    <p id="van-detail" aria-live="polite" data-i18n="home.van_detail">Keep sanitary waste and special care items separate from both hoppers.</p>
-    <p class="van-caution">Modelled on a van in <a href="https://www.bhaskar.com/local/mp/bhopal/news/now-two-answers-will-have-to-be-given-while-giving-garbage-you-will-also-be-able-to-see-the-live-location-of-the-vehicle-129628377.html" target="_blank" rel="noopener noreferrer">Dainik Bhaskar’s photo&nbsp;↗</a>. Confirm the collection vehicle and time locally.</p>
+    <p id="van-detail" aria-live="polite" data-i18n="home.van_detail">Current model only separates Wet and Dry waste. Switch to the Proposed 4-Stream Model to see dedicated Sanitary and Safety Hazard bays.</p>
+    <div class="van-compare-card" id="van-compare-card" aria-live="polite"></div>
+    <p class="van-caution">Current van modelled on a photo in <a href="https://www.bhaskar.com/local/mp/bhopal/news/now-two-answers-will-have-to-be-given-while-giving-garbage-you-will-also-be-able-to-see-the-live-location-of-the-vehicle-129628377.html" target="_blank" rel="noopener noreferrer">Dainik Bhaskar&nbsp;↗</a>. Proposed 4-stream retrofit is a BinCursion concept aligned with SWM Rules 2026.</p>
   </section>
 
   <section class="showcase-band" id="bin-showcase" data-stream="wet" aria-labelledby="sc-heading">
@@ -114,10 +124,9 @@
         <h2 id="sc-heading" data-i18n="home.sc_title">Explore each bin up close</h2>
         <h3 id="sc-title" aria-live="polite">Wet waste</h3>
         <p id="sc-copy"></p>
-        <div id="sc-graph" aria-label="Items by group"></div>
-        <div id="sc-chips" aria-label="Look up an example"></div>
+        <div id="sc-facts" class="sc-facts" aria-label="Waste stream sorting guidelines"></div>
         <div class="sc-actions">
-          <a id="sc-open-cat" href="/bins?stream=Wet" target="_self">Browse wet waste</a>
+          <a id="sc-open-cat" href="/bins?stream=Wet" target="_self">Explore wet bin in 3D</a>
           <a id="sc-source" target="_blank" rel="noopener noreferrer">Official rules ↗</a>
         </div>
       </div>

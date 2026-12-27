@@ -1,6 +1,7 @@
 .van-band {
   position: relative;
   min-height: var(--screen);
+  scroll-margin-top: 84px;
   padding: clamp(36px, 4.5vh, 72px) var(--gutter);
   background:
     radial-gradient(ellipse 64% 48% at 82% 16%, rgba(255, 224, 152, 0.42), transparent 64%),
@@ -24,7 +25,58 @@
   z-index: 0;
 }
 .van-band > * { position: relative; z-index: 1; }
-.van-instructions { color: var(--muted); margin: 14px 0 0; }
+.van-head-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 780px;
+}
+.van-model-flag {
+  display: inline-block;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: #fff3c4;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ink);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.van-band[data-van-mode="proposed"] .van-model-flag {
+  background: #ddf552;
+  color: var(--ink);
+}
+.van-mode-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 4px 0 rgba(34, 27, 24, 0.16);
+}
+.page .van-mode-btn {
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease, transform 140ms ease;
+}
+.page .van-mode-btn:hover { background: rgba(34, 27, 24, 0.06); }
+.page .van-mode-btn[aria-selected="true"] {
+  background: var(--ink);
+  color: #ddf552;
+}
+.van-instructions { color: var(--muted); margin: 2px 0 0; max-width: 60ch; }
 .van-stage {
   position: relative;
   width: min(100%, 96svh, 1320px);
@@ -128,12 +180,31 @@
 .page .van-controls button:active { transform: scale(0.97); }
 .van-controls [data-bay-btn="Wet"] { --chip: var(--wet); }
 .van-controls [data-bay-btn="Dry"] { --chip: var(--dry); }
-.van-controls :is([data-bay-btn="Dry"],[data-bay-btn="Wet"])::before {
+.van-controls [data-bay-btn="Sanitary"] { --chip: #c52e21; }
+.van-controls [data-bay-btn="Hazard"] { --chip: #232832; }
+.van-controls [data-bay-btn][hidden] { display: none; }
+.van-controls :is([data-bay-btn="Dry"],[data-bay-btn="Wet"],[data-bay-btn="Sanitary"],[data-bay-btn="Hazard"])::before {
   content: "";
   width: 11px;
   height: 11px;
   border-radius: 50%;
   background: var(--chip);
+}
+.van-compare-card {
+  max-width: 72ch;
+  margin: 4px auto 12px;
+  padding: 14px 20px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 5px 0 rgba(34, 27, 24, 0.14);
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.van-band[data-van-mode="proposed"] .van-compare-card {
+  background: #f0fdf4;
+  border-color: #10573f;
 }
 .van-view { display: flex; align-items: center; }
 .page .van-view button { background: transparent; border: 1px solid transparent; box-shadow: none; min-width: 44px; padding: 8px; }

@@ -36,19 +36,36 @@
   letter-spacing: -.05em;
   color: var(--paint);
 }
-#sc-copy { margin: 0; font-size: clamp(17px,1.4vw,22px); max-width: 45ch; }
-#sc-graph { display: grid; gap: 16px; margin-block: clamp(24px,4vh,48px) 16px; }
-#sc-graph div { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; }
-#sc-graph b { font-size: 14px; font-variant-numeric: tabular-nums; }
-#sc-graph i {
-  display: block;
-  grid-column: 1/-1;
-  height: 6px;
-  border-radius: 8px;
-  background: linear-gradient(to right,var(--paint) var(--share),#29211e18 var(--share));
+#sc-copy { margin: 0; font-size: clamp(16.5px, 1.32vw, 20px); max-width: 48ch; }
+.sc-facts {
+  display: grid;
+  gap: 12px;
+  margin-block: clamp(18px, 3vh, 32px) 18px;
 }
-.sc-actions, #sc-chips { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; }
-#sc-chips button, #sc-source {
+.sc-fact-row {
+  background: rgba(255, 255, 255, 0.78);
+  border: 1.5px solid rgba(34, 27, 24, 0.14);
+  border-left: 4px solid var(--paint);
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+.sc-fact-row strong {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--paint);
+  margin-bottom: 3px;
+}
+.sc-fact-row p {
+  margin: 0;
+  font-size: 14.8px;
+  line-height: 1.48;
+  color: var(--ink);
+}
+.sc-actions { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; }
+#sc-source {
   min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -112,15 +129,13 @@
   .sc-choices span { font-size: 13px; white-space: nowrap; }
   .sc-hint { margin-top: 18px; font-size: 13px; }
   #sc-heading { font-size: 22px; }
-  #sc-chips button:nth-child(n+2) { display: none; }
-  #sc-graph b { font-size: 13px; }
   .sc-choices { min-height: 44px; }
-  #sc-title { font-size: 36px; margin: 4px 0 8px; }
+  #sc-title { font-size: 34px; margin: 4px 0 8px; }
   #sc-copy { font-size: 15px; }
-  #sc-graph { gap: 8px; margin-block: 12px 4px; }
-  #sc-graph div { gap: 2px; font-size: 14px; }
-  #sc-graph i { height: 4px; }
+  .sc-facts { gap: 8px; margin-block: 12px 10px; }
+  .sc-fact-row { padding: 9px 12px; }
+  .sc-fact-row p { font-size: 13.5px; }
   .sc-actions { margin-top: 4px; gap: 8px; }
-  #sc-open-cat, #sc-source, #sc-chips button { font-size: 14px; }
+  #sc-open-cat, #sc-source { font-size: 14px; }
   #sc-open-cat { padding: 12px; }
 }

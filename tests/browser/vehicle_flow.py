@@ -45,6 +45,21 @@ def check_vehicle():
         expect(stage).to_have_attribute("data-bay", "")
         expect(page.locator('.van-controls [aria-pressed="true"]')).to_have_count(0)
 
+        # Switch to Proposed 4-Stream BinCursion Model and open Sanitary & Safety Hazard bays
+        expect(page.locator("#van-model-flag")).to_contain_text("Current Model")
+        page.locator('[data-van-tab="proposed"]').click()
+        expect(page.locator("#collection-van")).to_have_attribute("data-van-mode", "proposed")
+        expect(page.locator("#van-model-flag")).to_contain_text("Proposed")
+        for bay in ("Sanitary", "Hazard"):
+            btn = page.locator(f'[data-bay-btn="{bay}"]')
+            expect(btn).to_be_visible()
+            btn.click()
+            expect(stage).to_have_attribute("data-bay", bay)
+            expect(btn).to_have_attribute("aria-pressed", "true")
+        expect(page.locator("#van-detail")).to_contain_text("batteries")
+        page.locator('[data-van-tab="current"]').click()
+        expect(page.locator('[data-bay-btn="Sanitary"]')).to_be_hidden()
+
     with guide(mobile=True) as page:
         stage = open_van(page)
         for _ in range(4):
