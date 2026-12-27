@@ -1,7 +1,6 @@
 """Interactive 'What Happens Next' Bhopal material journey and contamination impact simulator.
 
-All lifecycle stages and contamination risks are grounded strictly in SWM Rules,
-2026 (pp. 81-83) and Battery Waste Management Rules, 2022 (Rule 5, p. 30).
+The handover checks are a proposed training exercise, not a municipal audit.
 Exact Ward 48 municipal pickup timings and transfer-station routes remain
 explicitly marked unverified.
 """
@@ -238,8 +237,126 @@ CONTAMINATION_SCENARIOS: tuple[ContaminationScenario, ...] = (
 )
 
 
+@dataclass(frozen=True)
+class HandoverCheck:
+    key: str
+    question: tuple[str, str]
+    problem: tuple[str, str]
+    action: tuple[str, str]
+    stream: str = "Unknown"
+    reason: str = "recurring_missort"
+
+
+@dataclass(frozen=True)
+class HandoverStage:
+    key: str
+    title: tuple[str, str]
+    owner: tuple[str, str]
+    checks: tuple[HandoverCheck, ...]
+
+
+HANDOVER_STAGES = (
+    HandoverStage("collection", ("Collection", "संग्रह"), ("Collection crew", "संग्रह टीम"), (
+        HandoverCheck(
+            "separate-bays",
+            ("Do wet scraps and dry items go into separate compartments?",
+             "क्या गीला और सूखा कचरा गाड़ी के अलग खानों में जाता है?"),
+            ("Wet and dry waste share one compartment.", "गीला और सूखा कचरा एक ही खाने में जा रहा है।"),
+            ("Pause loading. Match each bin to its labelled compartment. Flag any mixed load for separate inspection.",
+             "कचरा डालना रोकें। डिब्बे का लेबल गाड़ी के खाने से मिलाएँ। मिले हुए कचरे की अलग जाँच करवाएँ।"),
+        ),
+        HandoverCheck(
+            "dry-capacity",
+            ("Is there room in the dry compartment?", "क्या सूखे कचरे के खाने में जगह है?"),
+            ("The dry compartment is full.", "सूखे कचरे का खाना भर गया है।"),
+            ("Keep dry items out of the wet bay. Ask dispatch for another vehicle or a return trip before collecting more.",
+             "सूखा कचरा गीले खाने में न डालें। आगे के संग्रह के लिए दूसरी गाड़ी या एक और फेरा माँगें।"),
+            "Dry",
+        ),
+        HandoverCheck(
+            "special-storage",
+            ("Are sanitary and special care items kept apart in dedicated containers?",
+             "क्या सैनिटरी और विशेष देखभाल वाले कचरे के लिए अलग-अलग डिब्बे हैं?"),
+            ("Dedicated containers are missing or shared.", "अलग डिब्बे नहीं हैं या एक ही डिब्बे का इस्तेमाल हो रहा है।"),
+            ("Check the proposed four-stream van for a closed sanitary bin and a separate secure special care container. If either is missing, confirm a separate collection with the supervisor.",
+             "प्रस्तावित चार खानों वाली गाड़ी में सैनिटरी कचरे का ढक्कन वाला डिब्बा और विशेष कचरे का अलग सुरक्षित डिब्बा देखें। कमी हो तो पर्यवेक्षक से अलग संग्रह की पुष्टि करें।"),
+            reason="hazard_concern",
+        ),
+    )),
+    HandoverStage("transfer", ("Transfer", "स्थानांतरण"), ("Transfer station supervisor", "ट्रांसफ़र स्टेशन प्रभारी"), (
+        HandoverCheck(
+            "unloading",
+            ("Do vans unload into separate, marked bays?", "क्या गाड़ियाँ हर तरह का कचरा अलग चिह्नित जगह पर उतारती हैं?"),
+            ("Separate loads land in one pile.", "अलग लाया गया कचरा एक ही ढेर पर उतर रहा है।"),
+            ("Stop unloading into the shared pile. Assign a marked bay to each stream and set aside mixed loads for review.",
+             "एक ही ढेर पर कचरा उतारना रोकें। हर तरह के कचरे की जगह अलग चिह्नित करें। मिले हुए कचरे को जाँच के लिए अलग रखें।"),
+        ),
+        HandoverCheck(
+            "truck-match",
+            ("Does the receiving truck compartment match the unloading bay?",
+             "क्या बड़े ट्रक का खाना उसी तरह के कचरे के लिए है जो वहाँ उतरा है?"),
+            ("The truck compartment does not match the load.", "ट्रक का खाना इस कचरे के लिए नहीं है।"),
+            ("Hold the transfer. Have both crews check the bay label, truck ID and compartment together before tipping.",
+             "लोडिंग रोकें। कचरा डालने से पहले दोनों टीमें जगह का लेबल, ट्रक नंबर और खाना साथ में जाँचें।"),
+        ),
+    )),
+    HandoverStage("transport", ("Transport", "परिवहन"), ("Driver and loading crew", "चालक और लोडिंग टीम"), (
+        HandoverCheck(
+            "cover",
+            ("Is the truck covered and free of visible leaks?", "क्या ट्रक ढका है और कहीं से रिसाव नहीं दिख रहा?"),
+            ("The truck is open or leaking.", "ट्रक खुला है या उसमें रिसाव है।"),
+            ("Hold departure. Secure the cover and ask the supervisor to repair or replace a leaking vehicle.",
+             "गाड़ी रोकें और ढक्कन ठीक से बंद करवाएँ। रिसाव हो तो प्रभारी से गाड़ी की मरम्मत या दूसरी गाड़ी माँगें।"),
+            reason="hazard_concern",
+        ),
+        HandoverCheck(
+            "liquid",
+            ("Is the dry load free of liquids before compaction?", "क्या दबाने से पहले सूखा कचरा पूरी तरह सूखा है?"),
+            ("Liquid could soak paper and soil plastic under pressure.", "दबाने पर तरल काग़ज़ भिगो सकता है और प्लास्टिक गंदा कर सकता है।"),
+            ("Pause compaction. Flag leaking milk or juice packs for the trained crew. Recheck the affected load before it joins clean recyclables.",
+             "कचरा दबाना रोकें। दूध या जूस के रिसते पैकेट की सूचना प्रशिक्षित टीम को दें। प्रभावित कचरे को साफ़ सामान में मिलाने से पहले फिर जाँचें।"),
+            "Dry",
+        ),
+    )),
+    HandoverStage("sorting", ("MRF sorting", "एमआरएफ़ में छँटाई"), ("Material recovery facility (MRF) lead", "सामग्री पुनर्प्राप्ति केंद्र (एमआरएफ़) प्रभारी"), (
+        HandoverCheck(
+            "reject-audit",
+            ("Does a trained sorter check rejects for recyclable plastic before disposal?",
+             "क्या प्रशिक्षित कर्मचारी लैंडफिल भेजने से पहले बचे कचरे में रीसायकल योग्य प्लास्टिक ढूँढते हैं?"),
+            ("Recyclable plastic may go to landfill.", "रीसायकल योग्य प्लास्टिक लैंडफिल जा सकता है।"),
+            ("Hold the rejects for a second sorting pass. Route accepted plastics to recycling and use missed items to train the team.",
+             "बचे कचरे की दोबारा छँटाई करवाएँ। स्वीकार्य प्लास्टिक रीसायक्लिंग के लिए भेजें और छूटी हुई चीज़ों से टीम को प्रशिक्षण दें।"),
+            "Dry",
+        ),
+        HandoverCheck(
+            "electronics",
+            ("Is e-waste kept out of the landfill load for separate handover?",
+             "क्या ई-कचरा लैंडफिल वाले कचरे से अलग रखा गया है?"),
+            ("Electronics are in the landfill load.", "लैंडफिल वाले कचरे में इलेक्ट्रॉनिक सामान है।"),
+            ("Stop dispatch. Ask trained staff to isolate the electronics and record handover to a registered e-waste recycler.",
+             "लोड भेजना रोकें। प्रशिक्षित टीम से ई-कचरा अलग करवाएँ और पंजीकृत ई-कचरा रीसायक्लर को सौंपने का रिकॉर्ड रखें।"),
+            "Special care", "hazard_concern",
+        ),
+    )),
+)
+
+
+def handover_draft(key: str | None) -> dict | None:
+    """Only known exercise IDs can prefill an editable, unsubmitted report."""
+    for stage in HANDOVER_STAGES:
+        for check in stage.checks:
+            if check.key == key:
+                return {
+                    "stream": check.stream,
+                    "reason": check.reason,
+                    "note": [f"{name} · {issue}" for name, issue in zip(stage.title, check.problem)],
+                }
+    return None
+
+
 def journey_payload() -> dict:
     return {
+        "handovers": [asdict(stage) for stage in HANDOVER_STAGES],
         "streams": [asdict(STREAM_JOURNEYS[name]) for name in ("Wet", "Dry", "Sanitary", "Special care")],
         "scenarios": [asdict(s) for s in CONTAMINATION_SCENARIOS],
         "handover_note": UNVERIFIED_HANDOVER,

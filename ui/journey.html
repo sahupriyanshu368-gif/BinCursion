@@ -5,6 +5,7 @@
         <h1 data-i18n="journey.title">Where does your waste go?</h1>
         <p data-i18n="journey.sub">Pick a bin to follow one item from home to its next stop.</p>
         <button class="jn-go" type="button"></button>
+        <button class="jn-check-link" type="button" aria-controls="chain"></button>
       </div>
       <div class="jn-van" aria-hidden="true">
         <svg viewBox="0 0 600 330" class="jn-sky">
@@ -44,6 +45,33 @@
     </div>
     <div id="jn-stage-view" class="jn-steps"></div>
     <p class="jn-handover-line"></p>
+  </section>
+  <section class="jn-chain" id="chain" aria-labelledby="jn-chain-title" tabindex="-1">
+    <div class="jn-inner">
+      <div class="jn-chain-intro">
+        <h2 id="jn-chain-title"></h2>
+        <p class="jn-chain-hint"></p>
+        <button class="jn-reference" type="button" aria-controls="jn-check-panel"></button>
+      </div>
+      <div class="jn-chain-meter">
+        <strong role="status"></strong>
+        <progress></progress>
+      </div>
+      <div class="jn-stops" role="group"></div>
+      <div class="jn-inspection" id="jn-check-panel">
+        <h3 tabindex="-1"></h3>
+        <div class="jn-questions"></div>
+        <div class="jn-chain-actions">
+          <button type="button" class="jn-reset"></button>
+          <button type="button" class="jn-next"></button>
+        </div>
+      </div>
+      <div class="jn-chain-notes">
+        <span></span>
+        <a href="https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=108" rel="noopener noreferrer" target="_blank"></a>
+        <a href="https://eprewaste.cpcb.gov.in/assets/PDF/faqewaste.pdf#page=2" rel="noopener noreferrer" target="_blank"></a>
+      </div>
+    </div>
   </section>
   <section class="jn-sim" id="contamination-sim" aria-labelledby="sim-heading">
     <div class="jn-inner">

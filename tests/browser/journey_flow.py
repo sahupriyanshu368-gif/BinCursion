@@ -7,6 +7,61 @@ from playwright.sync_api import expect, sync_playwright
 BASE = "http://localhost:" + getenv("BINCURSION_TEST_PORT", "3016")
 
 
+def check_handovers(page):
+    page.locator(".jn-check-link").click()
+    expect(page.locator("#jn-chain-title")).to_be_in_viewport()
+    expect(page.locator(".jn-stops button")).to_have_count(4)
+    status = page.locator(".jn-chain-meter strong")
+    expect(status).to_have_text("0 passed · 0 flagged · 9 to verify")
+    capacity = page.locator('[name="dry-capacity"][value="no"]')
+    capacity.press("Space")
+    expect(page.locator("#fix-dry-capacity")).to_contain_text("return trip")
+    page.locator('[name="special-storage"][value="unsure"]').check()
+    expect(page.locator("#fix-special-storage a")).to_be_hidden()
+    expect(status).to_have_text("0 passed · 1 flagged · 8 to verify")
+    page.locator(".jn-reference").click()
+    expect(page.locator(".jn-result p")).to_have_count(9)
+    expect(page.locator(".jn-result").last).to_contain_text("second sorting pass")
+    page.locator(".jn-next").click()
+    expect(capacity).to_be_checked()
+    page.locator("#lang-toggle").click()
+    expect(capacity).to_be_checked()
+    expect(page.locator("#fix-dry-capacity")).to_contain_text("दूसरी गाड़ी")
+    page.locator("#lang-toggle").click()
+    page.locator(".jn-next").click()
+    page.locator('[name="truck-match"][value="no"]').check()
+    expect(page.locator("#fix-truck-match")).to_contain_text("truck ID")
+    page.locator(".jn-next").click()
+    page.locator('[name="liquid"][value="no"]').check()
+    expect(page.locator("#fix-liquid")).to_contain_text("Pause compaction")
+    page.locator(".jn-next").click()
+    page.locator('[name="electronics"][value="no"]').check()
+    with page.expect_popup() as opened:
+        page.locator("#fix-electronics a").click()
+    draft = opened.value
+    expect(draft.locator("#fb-stream")).to_have_value("Special care", timeout=15000)
+    expect(draft.locator("#fb-reason")).to_have_value("hazard_concern")
+    expect(draft.locator("#fb-note")).to_have_value("MRF sorting · Electronics are in the landfill load.")
+    expect(draft.locator("#fb-status")).to_be_empty()
+    draft.locator("#fb-note").fill("Edited draft")
+    draft.locator("#lang-toggle").click()
+    expect(draft.locator("#fb-note")).to_have_value("Edited draft")
+    draft.locator("#lang-toggle").click()
+    draft.close()
+    page.locator(".jn-next").click()
+    expect(status).to_have_text("0 passed · 4 flagged · 5 to verify")
+    expect(page.locator(".jn-result")).to_have_count(4)
+    expect(page.locator(".jn-result").last).to_contain_text("registered e-waste recycler")
+    page.locator(".jn-reset").click()
+    expect(page.locator(".jn-choices :checked")).to_have_count(0)
+    for _ in range(4):
+        for yes in page.locator('.jn-choices [value="yes"]').all():
+            yes.check()
+        page.locator(".jn-next").click()
+    expect(status).to_have_text("9 passed · 0 flagged · 0 to verify")
+    expect(page.locator(".jn-inspection h3")).to_have_text("All practice checks passed")
+
+
 def check_journey_and_quiz():
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--enable-unsafe-swiftshader"])
@@ -32,6 +87,7 @@ def check_journey_and_quiz():
         expect(page.locator(".jn-impact-card")).to_contain_text("Grease ruins paper")
         expect(page.locator(".jn-impact-tier")).to_have_count(3)
         expect(page.locator(".jn-handover-line")).to_contain_text("unverified")
+        check_handovers(page)
 
         # 2. Dedicated visual /quiz page (3D bin cards, item spotlight, clue & safety drawer)
         page.goto(BASE + "/quiz")
@@ -101,8 +157,12 @@ def check_journey_and_quiz():
         expect(page.locator(".routine-stop").last).to_contain_text("अगली सुबह")
 
         # Mobile zero-overflow check on /journey
-        page.goto(BASE + "/journey")
         page.set_viewport_size({"width": 390, "height": 844})
+        page.goto(BASE + "/journey#chain")
+        expect(page.locator("#jn-chain-title")).to_be_in_viewport(timeout=15000)
+        page.locator('[data-stop="2"]').click()
+        page.locator('[name="cover"][value="no"]').check()
+        expect(page.locator("#fix-cover")).to_contain_text("रिसाव")
         assert page.locator(".stMain").evaluate("el => el.scrollWidth <= el.clientWidth")
 
         assert not errors, errors

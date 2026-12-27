@@ -23,7 +23,7 @@ from bincursion.feedback import (
     verify_steward_passcode,
 )
 from bincursion.i18n import i18n_payload
-from bincursion.journey import journey_payload
+from bincursion.journey import handover_draft, journey_payload
 from bincursion.locality import resolve_locality
 from bincursion.lookup import response
 from bincursion.quiz import build_quiz_bank
@@ -449,7 +449,9 @@ def map_page():
 
 @st.fragment
 def schemes_page():
-    screen("schemes")(key="schemes_page", data=schemes_response(st.session_state.get("schemes_page_event")),
+    data = schemes_response(st.session_state.get("schemes_page_event"))
+    data["handover_draft"] = handover_draft(st.query_params.get("issue"))
+    screen("schemes")(key="schemes_page", data=data,
                       on_event_change=lambda: update("schemes_page"))
 
 

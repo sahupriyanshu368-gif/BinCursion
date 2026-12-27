@@ -346,6 +346,8 @@ function renderPage({ parentElement, data, setStateValue }) {
   }
 
   function translateControls() {
+    const note = find("#fb-note")
+    if (state.draft && !state.draftEdited) note.value = state.draft.note[hi() ? 1 : 0]
     Array.from(tabsWrap.children).forEach((btn,i) => {
       btn.textContent = hi() ? SCHEME_HINDI[schemes[i].id].code : schemes[i].code
     })
@@ -408,6 +410,12 @@ function renderPage({ parentElement, data, setStateValue }) {
     if (location.hash) requestAnimationFrame(() => jump(location.hash,false))
 
     if (form) {
+      if (data?.handover_draft && !find("#fb-note").value) {
+        state.draft = data.handover_draft
+        find("#fb-stream").value = state.draft.stream
+        find("#fb-reason").value = state.draft.reason
+        find("#fb-note").oninput = () => { state.draftEdited = true }
+      }
       form.onsubmit = event => {
         event.preventDefault()
         sendEvent({
@@ -483,6 +491,7 @@ function renderPage({ parentElement, data, setStateValue }) {
 
   if (data && data.seq === state.seq && data.submitted && statusNode) {
     const rec = data.submitted
+    state.draft = null
     const msg = rec.duplicate
       ? (hi() ? `रिपोर्ट #${rec.id} पहले ही दर्ज हो चुकी है।` : `Report #${rec.id} was already logged this hour.`)
       : (hi() ? `गुमनाम रिपोर्ट #${rec.id} दर्ज हुई।` : `Anonymous report #${rec.id} is ready for review.`)

@@ -5,7 +5,7 @@ function renderPage({ parentElement }) {
   page.journeyReady = true
   const shell = page.closest(".shell")
   const {signal} = shell.listeners
-  const {streams,scenarios,bmc_portal_url} = JSON.parse(find("#journey-data").textContent)
+  const {streams,scenarios,handovers,bmc_portal_url} = JSON.parse(find("#journey-data").textContent)
   const tabs = find(".jn-tabs"), list = find("#jn-mistake-list")
   const hero = find(".jn-hero"), van = find(".jn-van")
   const reduced = matchMedia("(prefers-reduced-motion: reduce)")
@@ -109,8 +109,163 @@ function renderPage({ parentElement }) {
       <div class="jn-fix"><strong>${hi?"क्या करें":"How to prevent it"}</strong><p>${fix}</p></div>
       <small>${hi?"नियम ("+sc.legal_basis+")":sc.legal_basis}</small></article>`
   }
+  // Exercise answers stay in this page. Only a deliberate report link opens a draft.
+  const chain = find("#chain")
+  const stops = find(".jn-stops")
+  const questions = find(".jn-questions")
+  const owner = find(".jn-inspection h3")
+  const checks = handovers.flatMap(stage => stage.checks)
+  const answers = new Map()
+  const local = pair => pair[hi ? 1 : 0]
+  const reference = find(".jn-reference")
+  let activeStage = 0
+  let lastStage = 0
+
+  function openChecks(animate){
+    chain.focus({preventScroll:true})
+    chain.scrollIntoView({block:"start",behavior:animate && !reduced.matches ? "smooth" : "instant"})
+  }
+
+  function updateChecks(){
+    const failed = checks.filter(c => answers.get(c.key)==="no").length
+    const passed = checks.filter(c => answers.get(c.key)==="yes").length
+    const pending = checks.length - passed - failed
+    const status = find(".jn-chain-meter strong")
+    status.textContent = hi
+      ? `${passed} सही · ${failed} समस्याएँ · ${pending} जाँच बाकी`
+      : `${passed} passed · ${failed} flagged · ${pending} to verify`
+    const meter = find(".jn-chain-meter progress")
+    meter.max = checks.length
+    meter.value = passed
+    meter.setAttribute("aria-label",hi?"सही पाए गए जवाब":"Checks passed")
+
+    handovers.forEach((stage,i)=>{
+      const button = stops.children[i]
+      const issues = stage.checks.filter(c => answers.get(c.key)==="no").length
+      const ok = stage.checks.every(c => answers.get(c.key)==="yes")
+      const unknown = stage.checks.some(c => answers.get(c.key)==="unsure")
+      button.dataset.state = issues ? "hold" : ok ? "ok" : "pending"
+      button.setAttribute("aria-pressed",i===activeStage)
+      button.querySelector("small").textContent = issues ? (hi?"सुधार करें":"Fix needed")
+        : ok ? (hi?"✓ सही":"✓ Passed") : unknown ? (hi?"पुष्टि करें":"Verify")
+        : (hi?"जाँच बाकी":"Pending")
+    })
+    const stage = handovers[activeStage]
+    if(!stage) return
+    for(const check of stage.checks){
+      const detail = find(`#fix-${check.key}`)
+      const answer = answers.get(check.key)
+      detail.hidden = !answer || answer==="yes"
+      detail.dataset.answer = answer || ""
+      detail.querySelector("strong").textContent = answer==="no" ? local(check.problem)
+        : (hi?"पहले टीम से पूछें। समस्या मिले तो ये कदम उठाएँ।":"Check with the team first. If the check fails, follow these steps.")
+      detail.querySelector("a").hidden = answer!=="no"
+    }
+  }
+
+  function showChecks(index, focus=false){
+    activeStage = index
+    const stage = handovers[index]
+    const next = find(".jn-next")
+    const allFixes = index==="reference"
+    reference.textContent = allFixes ? (hi?"जाँच पर लौटें":"Back to checks")
+      : (hi?`सभी ${checks.length} हल देखें ↓`:`View all ${checks.length} fixes ↓`)
+    find(".jn-reset").hidden = allFixes
+    if(stage){
+      lastStage = index
+      owner.textContent = local(stage.owner)
+      const choices = [["yes",hi?"हाँ":"Yes"],["no",hi?"नहीं":"No"],["unsure",hi?"पता नहीं":"Unsure"]]
+      questions.innerHTML = stage.checks.map(check => `
+        <div class="jn-question">
+          <fieldset>
+            <legend>${local(check.question)}</legend>
+            <div class="jn-choices">${choices.map(([value,label])=>`
+              <label><input type="radio" name="${check.key}" value="${value}"
+                aria-controls="fix-${check.key}" ${answers.get(check.key)===value?"checked":""}>
+                <span>${label}</span></label>`).join("")}
+            </div>
+          </fieldset>
+          <div class="jn-correction" id="fix-${check.key}" hidden>
+            <strong></strong>
+            <p>${local(check.action)}</p>
+            <a href="/schemes?issue=${check.key}#report" target="_blank" rel="noopener noreferrer">
+              ${hi?"यह देखा है? रिपोर्ट का मसौदा खोलें":"Saw this happen? Open a report draft"} ↗
+            </a>
+          </div>
+        </div>`).join("")
+      next.textContent = index===handovers.length-1 ? (hi?"नतीजे देखें →":"Review all stages →")
+        : (hi?"अगला चरण →":"Next stage →")
+    }else{
+      const complete = checks.every(c => answers.get(c.key)==="yes")
+      owner.textContent = allFixes ? (hi?"हर चरण की समस्या और हल":"Fixes at each stage")
+        : complete ? (hi?"अभ्यास की सभी जाँच पूरी हुईं":"All practice checks passed")
+        : (hi?"कहाँ ध्यान देना है?":"What still needs attention?")
+      questions.innerHTML = handovers.map((item,i)=>{
+        const remaining = item.checks.filter(c => allFixes || answers.get(c.key)!=="yes")
+        return `<div class="jn-result">
+          <button type="button" data-review="${i}">${local(item.title)} · ${local(item.owner)} ↗</button>
+          ${remaining.length ? remaining.map(c=>allFixes || answers.get(c.key)==="no"
+            ? `<p><b>${local(c.problem)}</b> ${local(c.action)}</p>`
+            : `<p>${hi?"पुष्टि करें":"Verify"} · ${local(c.question)}</p>`).join("")
+            : `<p>✓ ${hi?"सभी जाँच सही":"All checks passed"}</p>`}
+        </div>`
+      }).join("")
+      next.textContent = hi?"जाँच पर लौटें":"Back to checks"
+    }
+    updateChecks()
+    if(focus){
+      owner.focus({preventScroll:true})
+      owner.scrollIntoView({block:"start",behavior:"instant"})
+    }
+  }
+
+  reference.onclick = () => showChecks(activeStage==="reference" ? lastStage : "reference",true)
+  stops.onclick = event => {
+    const button = event.target.closest("[data-stop]")
+    if(button) showChecks(Number(button.dataset.stop),innerWidth<=760)
+  }
+  questions.onchange = event => {
+    answers.set(event.target.name,event.target.value)
+    updateChecks()
+  }
+  questions.onclick = event => {
+    const button = event.target.closest("[data-review]")
+    if(button) showChecks(Number(button.dataset.review),true)
+  }
+  find(".jn-next").onclick = () => {
+    if(activeStage==="reference") return showChecks(lastStage,true)
+    const firstOpen = handovers.findIndex(stage=>stage.checks.some(c=>answers.get(c.key)!=="yes"))
+    showChecks(activeStage<handovers.length ? activeStage+1 : Math.max(firstOpen,0),true)
+  }
+  find(".jn-reset").onclick = () => {
+    answers.clear()
+    showChecks(0)
+    openChecks(false)
+  }
+
+  function translateChecks(){
+    find(".jn-check-link").textContent = hi?"चारों चरण जाँचें ↓":"Check all four stages ↓"
+    find("#jn-chain-title").textContent = hi?"कचरा कहाँ मिल जाता है?":"Where can waste get mixed?"
+    find(".jn-chain-hint").textContent = hi
+      ? "हर चरण पर जाँच करें। ‘नहीं’ चुनकर समस्या और उसका हल देखें।"
+      : "Choose No at any handover to see the problem and the fix."
+    stops.setAttribute("aria-label",hi?"संग्रह से छँटाई तक":"Collection to sorting")
+    stops.innerHTML = handovers.map((stage,i)=>`
+      <button type="button" data-stop="${i}"><b aria-hidden="true">0${i+1}</b>
+        <span>${local(stage.title)}<small></small></span></button>`).join("")
+    find(".jn-reset").textContent = hi?"फिर से शुरू करें":"Start over"
+    find(".jn-chain-notes span").textContent = hi
+      ? "यह अभ्यास है। जवाब यहाँ सेव नहीं होते। स्थानीय गाड़ियों और रास्तों की पुष्टि नहीं हुई है।"
+      : "Practice only. Answers stay on this page. Local vehicles and routes are unverified."
+    const sources = chain.querySelectorAll(".jn-chain-notes a")
+    sources[0].textContent = hi?"ठोस कचरा नियम, पृ. 108 ↗":"Solid waste rules, p. 108 ↗"
+    sources[1].textContent = hi?"सीपीसीबी ई-कचरा मार्गदर्शिका ↗":"CPCB e-waste guide ↗"
+    showChecks(activeStage)
+  }
+
   function translate(){
     hi=shell.dataset.lang==="hi"
+    translateChecks()
     find(".jn-go").textContent=hi?"गाड़ी के साथ चलें ↓":"Follow the van ↓"
     find(".jn-prompt").textContent=hi?"डिब्बा चुनें":"Choose a bin"
     tabs.setAttribute("aria-label",hi?"कचरे का प्रकार":"Waste stream")
@@ -125,6 +280,8 @@ function renderPage({ parentElement }) {
     scrollScene()
   }
   translate()
+  find(".jn-check-link").onclick=()=>openChecks(true)
+  if(location.hash==="#chain") requestAnimationFrame(()=>openChecks(false))
   find(".jn-go").onclick=()=>{
     tabs.scrollIntoView({block:"start",behavior:reduced.matches?"instant":"smooth"})
     tabs.children[current].focus({preventScroll:true})
