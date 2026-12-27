@@ -370,27 +370,6 @@ function renderPage({ parentElement, data, setStateValue }) {
     }, { signal })
     updateCopy()
 
-    // Individual per-bin circular percentage buffer while WebGL initializes (no static-image flash!)
-    const pctNodes = binTiles.map(t => t.querySelector(".bin-pct"))
-    const ringNodes = binTiles.map(t => t.querySelector(".ring-fg"))
-    const pctVals = [8, 4, 2, 0]
-    const loaderInterval = setInterval(() => {
-      if (signal?.aborted) { clearInterval(loaderInterval); return }
-      const shelf = find(".bin-shelf")
-      if (!shelf || shelf.classList.contains("webgl-ready") || shelf.classList.contains("model-unavailable")) {
-        pctNodes.forEach(n => { if (n) n.textContent = "100%" })
-        ringNodes.forEach(r => { if (r) r.style.strokeDashoffset = "0" })
-        clearInterval(loaderInterval)
-        return
-      }
-      pctVals.forEach((v, idx) => {
-        const cap = 92 - idx * 2
-        if (v < cap) pctVals[idx] = Math.min(cap, v + 5 + idx)
-        if (pctNodes[idx]) pctNodes[idx].textContent = pctVals[idx] + "%"
-        if (ringNodes[idx]) ringNodes[idx].style.strokeDashoffset = String(88 * (1 - pctVals[idx] / 100))
-      })
-    }, 85)
-
     function stopAutoTour() {
       clearTimeout(autoStepTimer)
       cloud.dataset.visible = "false"
@@ -473,7 +452,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     state.finishIntro = finishIntro
 
     const canvasEl = find(".bin-shelf canvas")
-    modelScene(canvasEl, 0, 4.55, ({T, scene, camera, tools, draw}) => {
+    shellNode.heroReady = modelScene(canvasEl, 0, 4.55, ({T, scene, camera, tools, draw}) => {
       state.drawBins = draw
       const binWorldX = binTiles.map(() => 0)
       const bins = binTiles.map((tile, i) => {
@@ -655,44 +634,30 @@ function renderPage({ parentElement, data, setStateValue }) {
         return moving
       }
     }).then(draw => {
-      clearInterval(loaderInterval)
       if (signal.aborted || introDone) return
-      if (!draw || !heroVan3d) {
+      if (!draw || !heroVan3d || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         finishIntro()
-        if (!draw && !stage.dataset.active) stageNote.textContent = "Select a bin to see what goes inside."
-        scheduleAutoTour(550)
+        if (!draw && !stage.dataset.active) stageNote.textContent = strings[lang]["hero.stage_note"]
+        if (!draw) scheduleAutoTour(550)
         return
       }
       labels.forEach(label => { label.parentElement.style.opacity = "0" })
-
-      const start3dVanDrive = () => {
+      shellNode.revealed.then(() => {
         if (signal.aborted || introDone) return
         vanStartAt = performance.now()
         stage.dataset.intro = "driving"
         vanDriveActive = true
         state.drawBins?.()
-      }
+      })
+    })
 
-      // Start after the entry curtain clears the hero.
-      const curtain = page.closest(".shell")?.querySelector(".bc-transition")
-      if (curtain && curtain.dataset.phase !== "idle") {
-        let launched = false
-        const goOnce = () => {
-          if (launched) return
-          launched = true
-          obs.disconnect()
-          clearTimeout(fallbackTimer)
-          setTimeout(start3dVanDrive, 120)
-        }
-        const obs = new MutationObserver(() => {
-          if (curtain.dataset.phase === "idle") goOnce()
-        })
-        obs.observe(curtain, { attributes: true, attributeFilter: ["data-phase"] })
-        const fallbackTimer = setTimeout(goOnce, 1250)
-        signal?.addEventListener("abort", () => { obs.disconnect(); clearTimeout(fallbackTimer) }, { once: true })
-      } else {
-        setTimeout(start3dVanDrive, 160)
-      }
+    // A stalled Three.js import must leave usable bins, never a frozen progress
+    // indicator. A late renderer can take over without replaying the entrance.
+    shellNode.revealed.then(() => {
+      if (signal.aborted || introDone || heroVan3d) return
+      canvasEl.parentElement.classList.add("model-unavailable")
+      finishIntro()
+      scheduleAutoTour(550)
     })
 
     binTiles.forEach((tile, i) => {
@@ -721,7 +686,6 @@ function renderPage({ parentElement, data, setStateValue }) {
     })
 
     signal?.addEventListener("abort", () => {
-      clearInterval(loaderInterval)
       stopAutoTour()
       finishIntro()
     }, { once: true })

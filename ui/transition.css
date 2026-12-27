@@ -1,86 +1,76 @@
-/* 5-Strip Tiles Page Transition & First-Load Splash (GSAP timeline + CSS fallback) */
-.bc-transition {
-  --t-bg: #f3f0e9;
+/* The initial document and the Streamlit shadow root use identical geometry.
+   Each row clips a slice of one viewport-aligned wordmark. */
+#bc-boot, .bc-transition {
   position: fixed;
   inset: 0;
   z-index: 10000;
-  pointer-events: none;
-  visibility: hidden;
   overflow: hidden;
+  isolation: isolate;
+  --paper: #f3f0e9;
+  --wipe-duration: 440;
+  --wipe-stagger: 60;
 }
-
-.bc-transition[data-phase="splash"],
-.bc-transition[data-phase="leave"],
-.bc-transition[data-phase="enter"] {
-  visibility: visible;
-  pointer-events: auto;
+#bc-boot {
+  background: var(--paper);
+  pointer-events: none;
 }
-
+/* If component startup fails, let Streamlit show its own recovery controls. */
+#bc-boot, .bc-transition[data-phase="splash"]:not([data-wired]) {
+  animation: bc-uncover 0s 8s forwards;
+}
+@keyframes bc-uncover { to { visibility: hidden } }
+.bc-transition[data-phase="idle"] {
+  visibility: hidden;
+  pointer-events: none;
+}
 .bc-tile {
   position: absolute;
   left: 0;
+  top: calc(var(--row) * 20%);
   width: 100%;
   height: calc(20% + 1px);
-  background: var(--t-bg);
-  clip-path: inset(0% 100% 0% 0%);
-  box-shadow: inset 0 -1px 0 rgba(34, 27, 24, 0.07);
+  background: var(--paper);
   overflow: hidden;
-  will-change: clip-path;
+  clip-path: inset(0 0 0 0);
 }
-
-.bc-tile:nth-child(even) { background: #ede6da; }
-.bc-tile:nth-child(1) { top: 0%; --d: 0ms; }
-.bc-tile:nth-child(2) { top: 20%; --d: 60ms; }
-.bc-tile:nth-child(3) { top: 40%; --d: 120ms; }
-.bc-tile:nth-child(4) { top: 60%; --d: 180ms; }
-.bc-tile:nth-child(5) { top: 80%; --d: 240ms; }
-
-.bc-transition[data-phase="splash"] .bc-tile {
-  clip-path: inset(0% 0% 0% 0%);
-}
-
-/* CSS fallback when GSAP is not driving the tiles */
-.bc-transition[data-engine="css"][data-phase="leave"] .bc-tile {
-  clip-path: inset(0% 0% 0% 0%);
-  transition: clip-path 520ms var(--ease-in-out, cubic-bezier(0.77, 0, 0.175, 1)) var(--d);
-}
-
-.bc-transition[data-engine="css"][data-phase="enter"] .bc-tile {
-  clip-path: inset(0% 0% 0% 100%);
-  transition: clip-path 560ms var(--ease-in-out, cubic-bezier(0.77, 0, 0.175, 1)) var(--d);
-}
-
-.bc-transition[data-engine="css"][data-phase="enter"] .bc-tile-mark {
-  opacity: 0;
-  transform: translate(-50%, calc(-50% - 14px)) scale(0.96);
-  transition: opacity 280ms ease, transform 280ms ease;
-}
-
+.bc-tile:nth-child(1) { --row: 0 }
+.bc-tile:nth-child(2) { --row: 1 }
+.bc-tile:nth-child(3) { --row: 2 }
+.bc-tile:nth-child(4) { --row: 3 }
+.bc-tile:nth-child(5) { --row: 4 }
+.bc-transition[data-phase="idle"] .bc-tile { clip-path: inset(0 100% 0 0) }
 .bc-tile-mark {
-  position: fixed;
-  top: 50%;
+  position: absolute;
   left: 50%;
+  top: calc(50vh - var(--row, 0) * 20vh);
+  top: calc(50dvh - var(--row, 0) * 20dvh);
   transform: translate(-50%, -50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
   pointer-events: none;
-  will-change: transform, opacity;
 }
-
-.bc-tile-mark svg {
-  width: clamp(56px, 8vw, 84px);
-  height: auto;
-}
-
+.bc-tile-mark > svg { width: clamp(74px, 10vw, 110px); height: auto; display: block }
 .bc-tile-word {
-  font: 900 clamp(22px, 3vw, 32px)/1 'Archivo', 'DM Sans', sans-serif;
-  letter-spacing: -0.04em;
-  color: #1f1917;
+  font: 900 clamp(34px, 5vw, 62px)/1 Arial, sans-serif;
+  color: #221b18;
+  letter-spacing: -.065em;
+  -webkit-text-stroke: .024em;
+  padding-right: .065em;
 }
-
-.bc-tile-sub {
-  font: 700 18px/1 'Caveat', cursive;
-  color: #c52e21;
+.bc-streams { display: flex; width: 56%; gap: 5px; margin-top: 6px }
+.bc-streams i { flex: 1; height: 6px; background: #15803d; border-radius: 5px }
+.bc-streams i:nth-child(2) { background: #1d4ed8; animation-delay: 100ms }
+.bc-streams i:nth-child(3) { background: #c52e21; animation-delay: 200ms }
+.bc-streams i:nth-child(4) { background: #221b18; animation-delay: 300ms }
+@media (prefers-reduced-motion: no-preference) {
+  #bc-boot .bc-streams i, .bc-transition[data-phase="splash"] .bc-streams i {
+    animation-name: bc-loading;
+    animation-duration: 1s;
+    animation-iteration-count: infinite;
+  }
+  @keyframes bc-loading { 0%, 45%, 100% { opacity: 1 } 22% { opacity: .42 } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bc-transition { --wipe-duration: 0; --wipe-stagger: 0 }
 }

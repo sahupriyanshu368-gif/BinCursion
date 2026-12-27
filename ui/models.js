@@ -214,8 +214,29 @@ function buildBin(tools, parent, stream) {
   return { root, body, lid }
 }
 
+// Keep offscreen GPU work out of the first reveal. Controls are still bound at
+// mount so keyboard navigation and direct jumps can bring a scene into view.
+function nearViewport(element, signal) {
+  return new Promise(resolve => {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) finish()
+    }, { rootMargin: "420px 0px" })
+    function finish() {
+      observer.disconnect()
+      signal.removeEventListener("abort", finish)
+      resolve()
+    }
+    observer.observe(element)
+    signal.addEventListener("abort", finish, { once: true })
+  })
+}
+
 async function modelScene(canvas, width, height, build) {
   const signal = canvas.closest(".shell").listeners.signal
+  if (canvas.closest(".sc-stage, .van-stage")) {
+    await nearViewport(canvas, signal)
+    if (signal.aborted || !canvas.isConnected) return
+  }
   let renderer
   try {
     const T = await import("https://esm.sh/three@0.170.0")

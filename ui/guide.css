@@ -1039,67 +1039,14 @@
 }
 
 .page .bin-tile:active { cursor: grabbing; }
-/* Hide static fallback images while WebGL initializes so there is ZERO double-load flash! */
+/* Keep the stills in the layout so switching renderers never changes the shelf height. */
 .bin-tile img {
   width: 80%;
   height: auto;
   pointer-events: none;
-  opacity: 0;
   visibility: hidden;
 }
-.model-unavailable .bin-tile img {
-  opacity: 1;
-  visibility: visible;
-}
-
-/* Individual circular loading spinner + percentage buffer per bin */
-.bin-loader {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  pointer-events: none;
-  transition: opacity 220ms var(--ease-out);
-}
-.bin-loader svg {
-  width: 44px;
-  height: 44px;
-  transform: rotate(-90deg);
-  margin: 0;
-}
-.bin-loader .ring-bg {
-  fill: none;
-  stroke: rgba(34, 27, 24, 0.10);
-  stroke-width: 3.2;
-}
-.bin-loader .ring-fg {
-  fill: none;
-  stroke: var(--red);
-  stroke-width: 3.2;
-  stroke-linecap: round;
-  stroke-dasharray: 88;
-  stroke-dashoffset: 80;
-  transition: stroke-dashoffset 90ms linear;
-}
-.bin-tile[data-bin="Wet"] .ring-fg { stroke: var(--wet); }
-.bin-tile[data-bin="Dry"] .ring-fg { stroke: var(--dry); }
-.bin-tile[data-bin="Sanitary"] .ring-fg { stroke: var(--sanitary); }
-.bin-tile[data-bin="Special care"] .ring-fg { stroke: var(--special); }
-.bin-pct {
-  font-style: normal;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-}
-.webgl-ready .bin-loader,
-.model-unavailable .bin-loader {
-  opacity: 0;
-  display: none;
-}
+.bin-shelf.model-unavailable:not(.webgl-ready) .bin-tile img { visibility: visible; }
 
 .bin-tile span {
   display: block;

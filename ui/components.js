@@ -296,13 +296,7 @@ function initDesignSystem(root) {
         const replay = document.createElement("button")
         replay.type = "button"
         replay.textContent = "Replay 5-strip wipe"
-        replay.onclick = () => {
-          const cur = root.closest(".shell")?.querySelector(".bc-transition") || document.querySelector(".bc-transition")
-          if (!cur) return
-          cur.dataset.phase = "in"
-          setTimeout(() => { cur.dataset.phase = "out" }, 420)
-          setTimeout(() => { cur.dataset.phase = "idle" }, 1050)
-        }
+        replay.onclick = () => root.closest(".shell")?.replayTransition?.()
         box.append(replay)
       } else if (s.preview_class === "surf-radial") {
         box.innerHTML = `<strong>Click stream to switch radial tint</strong>`

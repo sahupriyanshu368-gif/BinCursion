@@ -110,22 +110,10 @@ function setupMotion(shell) {
   loadGsapRuntime().then(({ gsap, ScrollTrigger }) => {
     if (!gsap || !shell.isConnected || signal?.aborted) return
 
-    if (shell.querySelector(".schemes-page, .sorter-page") && matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const scroller = shell.closest(".stMain") || undefined
     const context = gsap.context(() => {
-      // 1. Subtle first-paint hero entrance for above-the-fold copy
-      const heroBits = shell.querySelectorAll(
-        ".hero-copy h1, .hero-copy #intro, .hero-copy #search, .sc-hero h1, .sc-hero > .sc-inner > p, .rk-hero h1, .mp-hero h1, .art-hero h1, .bins-hero h1"
-      )
-      if (heroBits.length) {
-        gsap.fromTo(
-          heroBits,
-          { opacity: 0, y: 18 },
-          { opacity: 1, y: 0, duration: 0.58, stagger: 0.075, delay: 0.08, ease: "power3.out", overwrite: "auto", clearProps: "transform,opacity" }
-        )
-      }
-
-      // 2. Scroll-triggered section & card reveals (only elements currently below the fold)
+      // The curtain owns first paint. Late imports must never hide visible copy.
       const revealSelectors = [
         ".analytics-inner",
         ".van-band .scene-heading",
@@ -173,7 +161,7 @@ function setupMotion(shell) {
         })
       }
 
-      // 3. Smooth left-to-right fill on scenario meters
+      // Smooth left-to-right fill on scenario meters
       const meters = Array.from(shell.querySelectorAll(".scenario-line i"))
       if (ScrollTrigger && meters.length) {
         ScrollTrigger.batch(meters, {

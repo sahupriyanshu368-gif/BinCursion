@@ -1,162 +1,116 @@
 function setupTransitions(shell) {
   const overlay = shell.querySelector(".bc-transition")
-  if (!overlay || overlay.dataset.wired === "1") return
+  if (!overlay || overlay.dataset.wired) return
   overlay.dataset.wired = "1"
 
+  const { signal } = shell.listeners
   const tiles = Array.from(overlay.querySelectorAll(".bc-tile"))
-  const marks = Array.from(overlay.querySelectorAll(".bc-tile-mark"))
-  let navTimer = null
-  let activeTl = null
+  const closed = "inset(0% 0% 0% 0%)"
+  const open = "inset(0% 100% 0% 0%)"
+  const boot = document.getElementById("bc-boot")
+  const expired = boot && getComputedStyle(boot).visibility === "hidden"
+  boot?.remove()
 
-  const settleIdle = () => {
-    clearTimeout(navTimer)
-    activeTl?.kill()
-    activeTl = null
+  let release
+  shell.revealed = new Promise(resolve => { release = resolve })
+  let timer, timeline
+  let animations = []
+  let generation = 0
+
+  function cancel() {
+    generation++
+    clearTimeout(timer)
+    timeline?.kill()
+    timeline = null
+    animations.forEach(animation => animation.cancel())
+    animations = []
+  }
+
+  function idle() {
+    cancel()
     overlay.dataset.phase = "idle"
-    overlay.style.opacity = ""
+    tiles.forEach(tile => tile.style.removeProperty("clip-path"))
+    release()
   }
 
-  const runReveal = (holdMs = 140) => {
-    clearTimeout(navTimer)
-    // Hard safety cap so the curtain can never stall even if CDN is blocked
-    navTimer = setTimeout(settleIdle, holdMs + 1350)
-
-    const finishWithCss = () => {
-      if (overlay.dataset.phase !== "splash") return
-      overlay.dataset.engine = "css"
-      void overlay.offsetWidth
-      setTimeout(() => {
-        if (overlay.dataset.phase !== "splash") return
-        overlay.dataset.phase = "enter"
-        clearTimeout(navTimer)
-        navTimer = setTimeout(settleIdle, 860)
-      }, holdMs)
+  // A single completion path for the animation, the timeout and interrupted loads.
+  function wipe(phase, done, instant = false) {
+    cancel()
+    const token = generation
+    const leaving = phase === "leave"
+    const from = leaving ? open : closed
+    const to = leaving ? closed : open
+    const style = getComputedStyle(overlay)
+    const duration = instant ? 0 : Number(style.getPropertyValue("--wipe-duration"))
+    const stagger = Number(style.getPropertyValue("--wipe-stagger"))
+    overlay.dataset.phase = phase
+    function finish() {
+      if (generation !== token || signal.aborted) return
+      cancel()
+      tiles.forEach(tile => { tile.style.clipPath = to })
+      done()
     }
-
-    const playGsap = gsap => {
-      if (!gsap || overlay.dataset.phase !== "splash") {
-        if (!gsap) finishWithCss()
-        return
-      }
-      overlay.dataset.engine = "gsap"
-      overlay.dataset.phase = "enter"
-      activeTl?.kill()
-      gsap.set(tiles, { clipPath: "inset(0% 0% 0% 0%)" })
-      gsap.set(marks, { opacity: 1, y: 0, scale: 1 })
-      activeTl = gsap.timeline({
-        delay: holdMs / 1000,
-        onComplete: () => {
-          gsap.set(marks, { clearProps: "transform,opacity" })
-          settleIdle()
-        }
-      })
-      activeTl
-        .to(marks, {
-          opacity: 0,
-          y: -14,
-          scale: 0.96,
-          duration: 0.3,
-          ease: "power2.in"
-        }, 0)
-        .to(tiles, {
-          clipPath: "inset(0% 0% 0% 100%)",
-          duration: 0.64,
-          stagger: 0.06,
-          ease: "power4.inOut"
-        }, 0.12)
-    }
-
-    if (window.__bcMotionCache?.gsap) {
-      playGsap(window.__bcMotionCache.gsap)
-    } else if (typeof loadGsapRuntime === "function") {
-      let settled = false
-      const fallbackTimer = setTimeout(() => {
-        if (!settled) { settled = true; finishWithCss() }
-      }, 320)
-      loadGsapRuntime().then(({ gsap }) => {
-        if (settled) return
-        settled = true
-        clearTimeout(fallbackTimer)
-        playGsap(gsap)
-      }).catch(() => {
-        if (settled) return
-        settled = true
-        clearTimeout(fallbackTimer)
-        finishWithCss()
-      })
-    } else {
-      finishWithCss()
-    }
-  }
-
-  let splashed = false
-  let pendingRoute = false
-  try {
-    splashed = sessionStorage.getItem("bc.splashed") === "1"
-    pendingRoute = sessionStorage.getItem("bc.route_wipe") === "1"
-    sessionStorage.removeItem("bc.route_wipe")
-  } catch { /* private mode fallback */ }
-
-  // Always play splash and 5-strip transitions per explicit user requirement (even if OS reduced-motion is set)
-  window.addEventListener("pageshow", event => {
-    if (event.persisted) settleIdle()
-  }, { signal: shell.listeners.signal })
-
-  if (!splashed) {
-    try { sessionStorage.setItem("bc.splashed", "1") } catch {}
-    overlay.dataset.phase = "splash"
-    runReveal(420)
-  } else if (pendingRoute) {
-    overlay.dataset.phase = "splash"
-    runReveal(90)
-  } else {
-    overlay.dataset.phase = "idle"
-  }
-
-  shell.addEventListener("click", event => {
-    const link = event.target?.closest?.("a[href]")
-    if (!link || event.button !== 0 || link.hasAttribute("download")) return
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
-    if (link.target && link.target !== "_self") return
-    const href = link.getAttribute("href")
-    if (!href || !href.startsWith("/") || href.startsWith("//")) return
-    if (href.startsWith("/#") && ((window.location.pathname || "/").replace(/\/+$/, "") || "/") === "/") return
-    if (href === window.location.pathname + window.location.search) return
-
-    event.preventDefault()
-    if (overlay.dataset.phase === "leave") return
-    clearTimeout(navTimer)
-    try { sessionStorage.setItem("bc.route_wipe", "1") } catch {}
-    const go = () => { clearTimeout(navTimer); window.location.assign(href) }
+    if (!duration) return finish()
+    timer = setTimeout(finish, duration + (tiles.length - 1) * stagger + 400)
+    // Never wait for a CDN. Cold loads use the same geometry and timing natively.
     const gsap = window.__bcMotionCache?.gsap
     if (gsap) {
-      overlay.dataset.engine = "gsap"
-      overlay.dataset.phase = "leave"
-      activeTl?.kill()
-      gsap.set(tiles, { clipPath: "inset(0% 100% 0% 0%)" })
-      gsap.set(marks, { opacity: 0, y: 12, scale: 0.96 })
-      navTimer = setTimeout(go, 1050)
-      activeTl = gsap.timeline({ onComplete: go })
-      activeTl
-        .to(tiles, {
-          clipPath: "inset(0% 0% 0% 0%)",
-          duration: 0.54,
-          stagger: 0.05,
-          ease: "power4.inOut"
-        }, 0)
-        .to(marks, {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          duration: 0.34,
-          ease: "power3.out"
-        }, 0.16)
+      timeline = gsap.timeline({ onComplete: finish })
+      timeline.fromTo(tiles, { clipPath: from }, {
+        clipPath: to, duration: duration / 1000, stagger: stagger / 1000, ease: "power2.inOut"
+      })
     } else {
-      overlay.dataset.engine = "css"
-      void overlay.offsetWidth
-      overlay.dataset.phase = "leave"
-      clearTimeout(navTimer)
-      navTimer = setTimeout(go, 780)
+      animations = tiles.map((tile, index) => tile.animate(
+        [{ clipPath: from }, { clipPath: to }],
+        { duration, delay: index * stagger, fill: "both", easing: "cubic-bezier(.65,0,.35,1)" }
+      ))
+      animations.at(-1).onfinish = finish
     }
-  })
+  }
+
+  function reveal() {
+    wipe("enter", idle)
+  }
+
+  // renderPage runs synchronously after setup. Give it a frame to apply the saved
+  // language, mount the hero and request fonts. A slow resource cannot lock the UI.
+  if (expired) idle()
+  else {
+    const token = generation
+    const start = () => {
+      if (token === generation && !signal.aborted) reveal()
+    }
+    timer = setTimeout(start, 1800)
+    requestAnimationFrame(() => {
+      if (token !== generation) return
+      Promise.allSettled([document.fonts.ready, shell.heroReady]).then(() => requestAnimationFrame(start))
+    })
+  }
+
+  shell.replayTransition = () => {
+    if (overlay.dataset.phase === "idle") wipe("leave", reveal)
+  }
+  window.addEventListener("pageshow", event => { if (event.persisted) idle() }, { signal })
+  signal.addEventListener("abort", idle, { once: true })
+
+  shell.addEventListener("click", event => {
+    const link = event.target.closest?.("a[href]")
+    if (!link || event.defaultPrevented || event.button !== 0 || link.hasAttribute("download")) return
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    if (link.target && link.target !== "_self") return
+    const href = link.getAttribute("href")
+    if (!href.startsWith("/") || href.startsWith("//")) return
+    const url = new URL(href, location.href)
+    if (url.origin !== location.origin) return
+    if (url.href === location.href && !url.hash) event.preventDefault()
+    if (url.pathname === location.pathname) return
+    event.preventDefault()
+    if (overlay.dataset.phase === "leave" || overlay.dataset.phase === "covered") return
+    wipe("leave", () => {
+      overlay.dataset.phase = "covered"
+      // The browser may cancel a document request while keeping this page alive.
+      timer = setTimeout(idle, 8000)
+      window.location.assign(url.href)
+    }, event.detail === 0)
+  }, { signal })
 }

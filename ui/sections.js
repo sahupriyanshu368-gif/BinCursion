@@ -206,5 +206,7 @@ function setupHomeCivic(parentElement) {
     }
   }
 
-  initRealMap()
+  nearViewport(mapEl, navShell.listeners.signal).then(() => {
+    if (!navShell.listeners.signal.aborted && mapEl.isConnected) initRealMap()
+  })
 }

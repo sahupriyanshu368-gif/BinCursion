@@ -182,14 +182,26 @@ def hero_stats_html():
     )
 
 
-def transition_html(mark):
-    tile = (
-        '<div class="bc-tile"><div class="bc-tile-mark">'
+def loader_mark(mark):
+    return (
+        '<div class="bc-tile-mark">'
         f'{mark}<span class="bc-tile-word">BinCursion</span>'
-        '<span class="bc-tile-sub">Know your bin, right at the source</span>'
-        '</div></div>'
+        '<span class="bc-streams"><i></i><i></i><i></i><i></i></span></div>'
     )
-    return '<div class="bc-transition" data-phase="idle" aria-hidden="true">' + (tile * 5) + '</div>'
+
+
+def transition_html(mark):
+    tile = '<div class="bc-tile">' + loader_mark(mark) + '</div>'
+    return '<div class="bc-transition" data-phase="splash" aria-hidden="true">' + tile * 5 + '</div>'
+
+
+def with_startup_cover(document: bytes) -> bytes:
+    """Paint the same mark before Streamlit opens its socket and mounts the component."""
+    cover = (
+        f'<style>{asset("transition.css")}</style>'
+        f'<div id="bc-boot" aria-hidden="true">{loader_mark(asset("mark.svg"))}</div>'
+    )
+    return document.replace(b"<body>", b"<body>" + cover.encode(), 1)
 
 
 def _screen_signature(name):
@@ -528,16 +540,40 @@ class PagePathMiddleware:
                     query = scope.get("query_string", b"").decode("latin-1")
                     await RedirectResponse(destination + ("?" + query if query else ""))(scope, receive, send)
                     return
-                if path == "404" or path not in ROUTES:
-                    # Serve the same interactive app shell with a genuine missing-page status.
-                    async def missing(message):
-                        if message["type"] == "http.response.start" and message["status"] == 200:
-                            message = {**message, "status": 404}
-                        await send(message)
-
-                    await self.app(scope, receive, missing)
-                    return
+                return await self.page_document(scope, receive, send, path == "404" or path not in ROUTES)
         await self.app(scope, receive, send)
+
+    async def page_document(self, scope, receive, send, missing):
+        # Only the small HTML entry document is rewritten. Let Streamlit serve its
+        # JS, styles, data streams, and static media without buffering or rewriting.
+        excluded = {b"if-none-match", b"if-modified-since", b"accept-encoding", b"range"}
+        headers = [(k, v) for k, v in scope["headers"] if k.lower() not in excluded]
+        start = None
+        body = bytearray()
+
+        async def respond(message):
+            nonlocal start
+            if message["type"] == "http.response.start" and message["status"] == 200:
+                if missing:
+                    message = {**message, "status": 404}
+                fields = dict(message["headers"])
+                if (scope["method"] == "GET" and b"text/html" in fields.get(b"content-type", b"")
+                        and b"content-encoding" not in fields):
+                    start = message
+                    return
+            if start is not None and message["type"] == "http.response.body":
+                body.extend(message.get("body", b""))
+                if message.get("more_body"):
+                    return
+                content = with_startup_cover(bytes(body))
+                stale = {b"content-length", b"etag", b"last-modified", b"cache-control", b"accept-ranges"}
+                fields = [(k, v) for k, v in start["headers"] if k.lower() not in stale]
+                fields.extend([(b"content-length", str(len(content)).encode()), (b"cache-control", b"no-store")])
+                await send({**start, "headers": fields})
+                message = {**message, "body": content}
+            await send(message)
+
+        await self.app({**scope, "headers": headers}, receive, respond)
 
 
 def main():

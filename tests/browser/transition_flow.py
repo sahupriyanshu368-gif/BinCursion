@@ -6,6 +6,70 @@ from guide_flow import BASE
 
 def idle(page):
     expect(page.locator(".bc-transition")).to_have_attribute("data-phase", "idle", timeout=15000)
+    expect(page.locator(".bc-transition")).to_be_hidden()
+    expect(page.locator("#bc-boot")).to_have_count(0)
+
+
+def check_boot_and_recovery(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    # Hold the optional renderer indefinitely. The four real images must remain usable.
+    stalled = []
+    page.route("https://esm.sh/three**", lambda route: stalled.append(route))
+    page.route("https://esm.sh/gsap**", lambda route: route.abort())
+    page.add_init_script("""
+      window.wipes = []
+      const animate = Element.prototype.animate
+      Element.prototype.animate = function(frames, options) {
+        if (this.classList.contains("bc-tile")) {
+          window.wipes.push([frames[0].clipPath, frames[1].clipPath, options.delay])
+        }
+        return animate.call(this, frames, options)
+      }
+    """)
+    for load in [lambda: page.goto(BASE + "/"), page.reload]:
+        document = load().text()
+        assert document.index('id="bc-boot"') < document.index('id="root"')
+        idle(page)
+        assert page.evaluate("wipes.map(row => row[2])") == [0, 60, 120, 180, 240]
+        assert page.evaluate("wipes.every(([a,b]) => !a.includes('100%') && b.includes('100%'))")
+        expect(page.locator(".bin-tile img:visible")).to_have_count(4)
+        expect(page.locator(".hero-stage")).to_have_attribute("data-intro", "complete")
+        expect(page.locator(".hero-copy h1")).to_have_css("opacity", "1")
+        assert page.locator(".stMain").evaluate("el => el.scrollTop") == 0
+        page.locator(".stMain").evaluate("el => el.scrollTop = 1500")
+    assert stalled
+    page.locator(".stMain").evaluate("el => el.scrollTop = 0")
+    page.locator(".bin-tile").first.tap()
+    expect(page.locator(".bin-tile").first).to_have_attribute("aria-pressed", "true")
+
+    # An HTTP 204 cancels a navigation without destroying the source document.
+    # Rapid clicks should cause one request, then release the mask for a retry.
+    attempts = []
+
+    def cancel(route):
+        attempts.append(route.request.url)
+        route.fulfill(status=204)
+
+    page.route(BASE + "/bins", cancel)
+    page.locator(".explore-link").evaluate("""link => {
+      for(let i=0;i<2;i++) link.dispatchEvent(new MouseEvent('click', {
+        bubbles:true, cancelable:true, detail:1
+      }))
+    }""")
+    expect(page.locator(".bc-transition")).to_have_attribute("data-phase", "covered")
+    assert page.evaluate("wipes.slice(5).map(row => row[2])") == [0, 60, 120, 180, 240]
+    assert page.evaluate("wipes.slice(5).every(([a,b]) => a.includes('100%') && !b.includes('100%'))")
+    idle(page)
+    assert attempts == [BASE + "/bins"]
+    page.unroute(BASE + "/bins", cancel)
+    page.locator(".explore-link").tap()
+    page.wait_for_url(BASE + "/bins")
+    idle(page)
+    expect(page.locator("#bins-switcher")).to_be_visible()
+    assert not errors, errors
+    page.close()
 
 
 with sync_playwright() as pw:
@@ -72,6 +136,9 @@ with sync_playwright() as pw:
     page.wait_for_url(BASE + "/")
     idle(page)
     expect(page.locator(".hero-band")).to_be_visible()
+    assert page.locator(".bc-transition").evaluate("el => getComputedStyle(el).getPropertyValue('--wipe-duration').trim()") == "0"
+    page.close()
+    check_boot_and_recovery(browser)
     browser.close()
     print("404, splash, strip transitions, history, mobile fallback and reduced motion passed")
 
