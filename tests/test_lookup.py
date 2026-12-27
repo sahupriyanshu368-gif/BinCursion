@@ -21,7 +21,7 @@ def test_condition_requires_a_matching_answer(query):
         assert result["handover"] == "unknown"
     result = response(dict(event, answer="yes"))
     assert result["sources"] and result["handover"] == "unknown"
-    assert result["category"] == ("Special care" if prompt["id"] in {"BC-W138", "BC-W153"} else "Dry")
+    assert result["category"] == ("Special care" if prompt["id"] in {"BC-W138", "BC-W153", "BC-W156", "BC-W157"} else "Dry")
 
 
 @pytest.mark.parametrize("query", [

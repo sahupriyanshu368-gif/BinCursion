@@ -21,7 +21,7 @@ PRESET_BASKETS: tuple[dict[str, str], ...] = (
     {
         "id": "morning-chai",
         "title": "Morning chai & kitchen",
-        "subtitle": "Daily Bhopal breakfast & fruit prep",
+        "subtitle": "Breakfast and fruit prep",
         "items": "Banana peel, Tea leaves, Onion peel, Delivery box, Newspaper, खिचड़ी",
     },
     {
@@ -48,7 +48,7 @@ KITCHEN_CHECKLIST_BULLETS: tuple[dict[str, str], ...] = (
     {
         "id": "chk-wet-drain",
         "stream": "wet",
-        "en": "Drain tea leaves and watery food scraps in a strainer before dropping peels and leftovers into the Green wet bin.",
+        "en": "Drain tea leaves and food scraps before putting them in the green bin.",
         "hi": "चाय की पत्ती और गीले खाने का पानी छन्नी में निथारकर ही फलों के छिलके व बचा खाना हरे डिब्बे में डालें।",
         "fix_what_en": "Separate liquid before binning wet waste.",
         "fix_how_en": "Keep a small sink strainer beside your cutting board. Shake off water and peel off any plastic sticker or rubber band.",
@@ -60,7 +60,7 @@ KITCHEN_CHECKLIST_BULLETS: tuple[dict[str, str], ...] = (
     {
         "id": "chk-dry-prep",
         "stream": "dry",
-        "en": "Empty, rinse and dry bottles, milk cartons and jars, then flatten clean cardboard boxes before placing in the Blue dry bin.",
+        "en": "Empty and dry bottles and jars. Flatten clean cardboard for the blue bin.",
         "hi": "बोतलें, डिब्बे और जार खाली करके धोकर सुखाएँ तथा साफ़ गत्ते को चपटा करके नीले डिब्बे में रखें।",
         "fix_what_en": "Keep all recyclables clean, dry and flat.",
         "fix_how_en": "Swish empty milk pouches or juice bottles with a little water, turn upside down to dry, and fold delivery cartons flat.",
@@ -72,19 +72,19 @@ KITCHEN_CHECKLIST_BULLETS: tuple[dict[str, str], ...] = (
     {
         "id": "chk-packaging-check",
         "stream": "unknown",
-        "en": "Inspect food-stained or greasy delivery boxes and multi-layer wrappers separately; never mix oil-soaked paper with clean dry recyclables.",
+        "en": "Keep greasy packaging apart from clean paper until you verify where it goes.",
         "hi": "तेल लगे पिज़्ज़ा बॉक्स या खाने से सने रैपर अलग जाँचें; चिकनाई लगा कागज़ कभी साफ़ सूखे कचरे में न मिलाएँ।",
         "fix_what_en": "Stop grease from ruining an entire dry recycling batch.",
         "fix_how_en": "Tear off the clean top lid of a pizza box for the Blue bin. Keep the oily, cheese-stained bottom piece separate and check local guidance.",
-        "fix_bin_en": "Hold oily/contaminated packaging in Verify First — never toss into clean Dry.",
+        "fix_bin_en": "Keep stained packaging separate and check local guidance.",
         "fix_what_hi": "तेल और चिकनाई को साफ़ सूखे कागज़ में मिलने से रोकें।",
         "fix_how_hi": "पिज़्ज़ा बॉक्स का साफ़ ऊपरी हिस्सा फाड़कर नीले डिब्बे में डालें और तेल लगा निचला हिस्सा अलग रखें।",
-        "fix_bin_hi": "तेल सने डिब्बे को 'सत्यापित करें' में अलग रखें — साफ़ सूखे डिब्बे में न डालें।",
+        "fix_bin_hi": "तेल सने डिब्बे को 'सत्यापित करें' में अलग रखें। साफ़ सूखे डिब्बे में न डालें।",
     },
     {
         "id": "chk-sanitary-wrap",
         "stream": "sanitary",
-        "en": "Keep spare newspaper near the covered Red bin and wrap every used sanitary pad or diaper securely before disposal.",
+        "en": "Wrap used pads and diapers securely before putting them in the red bin.",
         "hi": "ढक्कन वाले लाल डिब्बे के पास पुराना अखबार रखें और हर इस्तेमाल किए पैड या डायपर को अच्छी तरह लपेटकर डालें।",
         "fix_what_en": "Protect sanitation workers with secure paper wrapping.",
         "fix_how_en": "Fold used pads or diapers tight, wrap completely in spare newspaper or its disposal pouch, and mark if needed before closing the lid.",
@@ -96,7 +96,7 @@ KITCHEN_CHECKLIST_BULLETS: tuple[dict[str, str], ...] = (
     {
         "id": "chk-special-isolate",
         "stream": "special-care",
-        "en": "Store spent batteries, fused CFL bulbs and expired medicines dry and high out of children's reach in a separate Black special-care box.",
+        "en": "Keep spent batteries, old bulbs and expired medicines separate and out of reach of children.",
         "hi": "पुरानी बैटरी, खराब सीएफ़एल (CFL) बल्ब और एक्सपायर्ड दवाइयाँ बच्चों से दूर अलग सूखे काले डिब्बे में रखें।",
         "fix_what_en": "Isolate domestic toxic items from kitchen bins.",
         "fix_how_en": "Keep spent cells in a dry lidded box on a high shelf so terminals do not touch. Keep bulbs padded so glass never shatters.",
@@ -108,7 +108,7 @@ KITCHEN_CHECKLIST_BULLETS: tuple[dict[str, str], ...] = (
     {
         "id": "chk-handover-confirm",
         "stream": "all",
-        "en": "Hand over segregated Wet and Dry streams separately at collection, inform crew about wrapped sanitary packets, and confirm your locality timings.",
+        "en": "Hand over wet, dry and wrapped sanitary waste separately. Check local collection times.",
         "hi": "गाड़ी आने पर गीला और सूखा कचरा अलग-अलग दें, लपेटे गए सैनिटरी पैकेट की जानकारी दें और अपने इलाके का समय पक्का करें।",
         "fix_what_en": "Keep your home segregation intact at doorstep handover.",
         "fix_how_en": "Empty Green into the wet hopper and Blue into the dry hopper separately. Hand wrapped sanitary packets separately and hold batteries back for authorised pickup.",

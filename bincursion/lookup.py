@@ -45,9 +45,25 @@ THERMOMETER = Condition(
     "No, digital or unknown type",
     "The mercury thermometer rule does not cover digital or unidentified thermometers.",
 )
+SYRINGE = Condition(
+    "Is this a used household syringe without an attached needle?",
+    "BC-W157",
+    "Yes, there is no needle attached",
+    "No, a needle is attached",
+    "This rule only covers a household syringe without a needle. A syringe with a needle needs a separate check.",
+)
+INSULIN_SYRINGE = Condition(
+    "Is this a used household insulin syringe with the needle attached?",
+    "BC-W156",
+    "Yes, an insulin syringe with a needle",
+    "No, it doesn’t match",
+    "This rule only covers a household insulin syringe with its needle attached.",
+)
 PROMPTS = {
     normalize(alias): condition
     for condition, aliases in (
+        (SYRINGE, ("syringe", "used syringe", "सिरिंज", "इंजेक्शन सिरिंज", "इस्तेमाल की हुई सिरिंज")),
+        (INSULIN_SYRINGE, ("insulin syringe", "used insulin syringe", "syringe with needle", "used syringe with needle", "इंसुलिन सिरिंज", "सुई वाली सिरिंज")),
         (PIZZA, ("pizza box", "piza box", "पिज्जा बॉक्स", "पिज़्ज़ा बॉक्स", "pizza ka dabba")),
         (BULB, ("bulb", "light bulb", "बल्ब", "cfl bulb", "सीएफएल बल्ब")),
         (GLASS, ("glass bottle", "कांच की बोतल", "काँच की बोतल", "kanch ki bottle")),

@@ -10,6 +10,10 @@ def check_conditions():
         search = page.locator("#search input")
         badge = page.locator(".stream-badge")
         for item, answer, expected in [
+            ("used syringe", "no", "Unknown"),
+            ("used syringe", "unsure", "Unknown"),
+            ("used syringe", "yes", "Special care"),
+            ("insulin syringe", "yes", "Special care"),
             ("Pizza box", "no", "Unknown"),
             ("pizza box", "yes", "Dry"),
             ("बल्ब", "unsure", "Unknown"),
@@ -32,6 +36,11 @@ def check_conditions():
                 expect(page.locator(".source-links a").first).to_be_visible()
             page.locator(".reset-btn").tap()
 
+        search.fill("सिरिंज")
+        expect(page.locator(".condition-check h2")).to_contain_text("syringe")
+        page.locator("#lang-toggle").tap()
+        expect(page.locator(".condition-check h2")).to_contain_text("सुई")
+        page.locator("#lang-toggle").tap()
         page.goto(BASE + "/articles?view=checks")
         expect(page.locator("#scenario-summary")).to_contain_text("224 scenarios")
         expect(page.locator(".scenario-line")).to_have_count(4)

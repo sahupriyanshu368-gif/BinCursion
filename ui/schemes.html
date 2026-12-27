@@ -1,63 +1,112 @@
 <div class="schemes-page">
-  <section class="sc-hero">
+  <section class="sc-hero" aria-labelledby="sc-heading">
     <div class="sc-inner">
-      <a class="sc-back" href="/" target="_self" data-i18n="bins.back">← Back to Ward 48 search</a>
-      <span class="sc-eyebrow" data-i18n="schemes.eyebrow">Official National Frameworks · MoEF&amp;CC &amp; MoHUA</span>
-      <h1 data-i18n="schemes.title">Government schemes &amp; waste rules</h1>
-      <p data-i18n="schemes.sub">Every disposal decision in BinCursion traces back to dated Indian rules. Inspect resident obligations, Polluter Pays mandates, and submit anonymous mis-sort or rule-gap feedback directly to our steward queue.</p>
-
-      <div class="sc-tabs" id="sc-tabs" role="tablist" aria-label="Select government framework"></div>
+      <div class="sc-intro">
+        <h1 id="sc-heading" data-i18n="schemes.title">A cleaner city starts at home</h1>
+        <p data-i18n="schemes.sub">Learn which items to keep separate, check your sorting habits or report a problem in your neighbourhood.</p>
+        <nav class="sc-jumps" aria-label="Household tools">
+          <a href="#readiness-audit" data-i18n="schemes.audit_link">Check my home ↓</a>
+          <a href="#report" data-i18n="schemes.report_link">Report a problem</a>
+        </nav>
+      </div>
+      <div class="sc-scene" aria-hidden="true">
+        <svg viewBox="0 0 620 384">
+          <circle cx="322" cy="215" r="205" fill="#ffcb5a"/>
+          <path fill="#fff" d="M16 78h164q-3-25-40-25c-9-56-82-52-87 2q-34-6-37 23M429 83h178q-6-28-42-26c-8-53-79-56-89-1q-35-2-47 27"/>
+          <path stroke="#261f1a" stroke-linecap="round" fill="none" stroke-width="4" d="M170 89q12-5 21 7 2-16 18-16m-1-25q9-3 15 7 4-13 15-13m184-22q9-2 15 8 3-13 15-15"/>
+        </svg>
+        <img class="sc-office" src="/app/static/civic/municipal-office.webp" width="1200" height="800" alt="">
+      </div>
     </div>
   </section>
 
-  <section class="sc-body">
-    <div class="sc-inner sc-grid">
-      <article class="sc-dossier" id="sc-dossier" aria-live="polite">
-        <div class="sc-dossier-top">
-          <span class="sc-code" id="sc-code">SWM Rules, 2026</span>
-          <span class="sc-eff" id="sc-eff">In force from 1 April 2026</span>
+  <section class="sc-body" aria-labelledby="sc-rules-heading">
+    <div class="sc-inner">
+      <h2 id="sc-rules-heading" data-i18n="schemes.read_rules">Choose a rule or scheme</h2>
+      <div class="sc-tabs" id="sc-tabs" role="tablist" aria-labelledby="sc-rules-heading"></div>
+      <article class="sc-dossier" id="sc-dossier" role="tabpanel" aria-live="polite">
+        <div>
+          <span class="sc-code" id="sc-code"></span>
+          <h3 id="sc-title"></h3>
+          <p class="sc-summary" id="sc-summary"></p>
+          <p class="sc-agency" id="sc-agency"></p>
+          <p class="sc-eff" id="sc-eff"></p>
+          <a id="sc-source" target="_blank" rel="noopener noreferrer"></a>
         </div>
-        <h2 id="sc-title">Solid Waste Management Rules, 2026</h2>
-        <p class="sc-agency" id="sc-agency"></p>
-        <p class="sc-summary" id="sc-summary"></p>
-
-        <div class="sc-check-head">
-          <h3 data-i18n="schemes.check_title">Household compliance checklist</h3>
-          <span class="sc-progress" id="sc-progress">0 / 4 checked</span>
-        </div>
-        <div class="sc-checklist" id="sc-checklist"></div>
-
-        <div class="sc-foot">
-          <a id="sc-source" href="https://swm.cpcb.gov.in/images/solid-waste-management-rules-2026.pdf#page=81" target="_blank" rel="noopener noreferrer" data-i18n="schemes.gazette">Official Gazette PDF ↗</a>
-          <a class="sc-try" href="/bins" target="_self" data-i18n="schemes.open_bins">Open 3D bin studio →</a>
+        <div>
+          <div class="sc-check-head">
+            <h3 data-i18n="schemes.check_title">What you can do</h3>
+            <span class="sc-progress" id="sc-progress" role="status"></span>
+          </div>
+          <div class="sc-checklist" id="sc-checklist"></div>
+          <a class="sc-try" href="/bins" target="_self" data-i18n="schemes.open_bins">Explore the bins →</a>
         </div>
       </article>
+    </div>
+  </section>
 
-      <aside class="sc-feedback-box">
-        <div class="fb-head">
-          <span class="fb-eyebrow" data-i18n="schemes.fb_eyebrow">Anonymous Steward Queue</span>
-          <h2 data-i18n="schemes.fb_title">Flag a rule or report a Ward 48 mis-sort</h2>
-          <p data-i18n="schemes.fb_sub">Residents and sanitation workers can log missing items or recurring bin contamination. Zero raw searches, GPS or photos are stored.</p>
+  <section class="readiness-band" id="readiness-audit" aria-labelledby="rd-heading" tabindex="-1">
+    <div class="sc-inner rd-grid">
+      <div>
+        <span class="sc-sticker" data-i18n="schemes.rd_eyebrow">Household readiness audit</span>
+        <h2 id="rd-heading" data-i18n="schemes.rd_title">How ready is your home?</h2>
+        <p data-i18n="schemes.rd_sub">Tick the habits you follow. Your score will show where to start.</p>
+        <div class="rd-checks" id="rd-checks"></div>
+        <div class="rd-actions">
+          <button type="button" id="rd-calc-btn" data-i18n="schemes.rd_btn">Check my score →</button>
+          <a href="/sorter" target="_self" data-i18n="schemes.rd_sorter">Get the weekly checklist →</a>
         </div>
+      </div>
+      <div class="rd-outcome" aria-live="polite">
+        <div class="rd-badge-box" id="rd-badge-box">
+          <svg viewBox="0 0 220 220" aria-hidden="true">
+            <circle cx="110" cy="110" r="99" fill="#fffdf7" stroke="#eadfce" stroke-width="18"/>
+            <circle id="rd-ring" cx="110" cy="110" r="99" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 110 110)" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="18"/>
+          </svg>
+          <strong id="rd-score">0%</strong>
+          <span id="rd-grade"></span>
+        </div>
+        <div class="rd-report" id="rd-report"></div>
+        <div class="rd-handover">
+          <span data-i18n="schemes.pickup">Pickup times and authorised drop-off points remain unverified.</span>
+          <a data-i18n="schemes.portal" href="https://www.bmconline.gov.in/sap/bc/ui5_ui5/sap/zbmcprdhome/index.html" target="_blank" rel="noopener noreferrer">Check the municipal portal ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
 
+  <section class="sc-feedback-box" id="report" aria-labelledby="fb-heading" tabindex="-1">
+    <div class="sc-inner">
+      <div class="fb-head">
+        <span class="sc-sticker" data-i18n="schemes.fb_eyebrow">Anonymous reports</span>
+        <h2 id="fb-heading" data-i18n="schemes.fb_title">Spot a sorting problem?</h2>
+        <p data-i18n="schemes.fb_sub">Residents and collection workers can flag a sorting problem.</p>
         <div class="fb-stats" id="fb-stats">
-          <div><strong id="fb-total">0</strong><span>Total</span></div>
-          <div><strong id="fb-open">0</strong><span>Open</span></div>
-          <div><strong id="fb-worker">0</strong><span>Worker reports</span></div>
+          <div><strong id="fb-total">0</strong><span data-i18n="schemes.total">Total reports</span></div>
+          <div><strong id="fb-open">0</strong><span data-i18n="schemes.open">Open</span></div>
+          <div><strong id="fb-worker">0</strong><span data-i18n="schemes.worker">Worker reports</span></div>
         </div>
-
+        <a href="#steward-review" data-i18n="schemes.review_link">Steward access</a>
+        <svg class="fb-plane" viewBox="0 0 360 144" fill="none" aria-hidden="true">
+          <path d="M0 119C120 191 194 17 115 41S117 192 265 65" stroke="#fff5dd" stroke-width="3" stroke-linecap="round" stroke-dasharray="8 9"/>
+          <path d="M210 40L352 4L280 113L268 73L234 92L243 57Z" fill="#fffdf8"/>
+          <path d="M352 4L243 57L234 92L268 73Z" fill="#efb077"/>
+          <path d="M352 4L234 92L268 73Z" fill="#ad492b"/>
+        </svg>
+      </div>
+      <div>
         <form id="fb-form">
-          <label>Report type
+          <label><span data-i18n="schemes.type">Report type</span>
             <select id="fb-type">
               <option value="resident_flag">Resident rule flag</option>
               <option value="worker_missort">Sanitation worker mis-sort report</option>
               <option value="unknown_item">Missing / Unknown item</option>
             </select>
           </label>
-          <label>Reason
+          <label><span data-i18n="schemes.reason">Reason</span>
             <select id="fb-reason">
               <option value="recurring_missort">Recurring bin mis-sort</option>
-              <option value="missing_item">Item missing from Ward 48 catalog</option>
+              <option value="missing_item">Missing item</option>
               <option value="wrong_category">Possible wrong category</option>
               <option value="unclear_prep">Unclear preparation instruction</option>
               <option value="hazard_concern">Hazard or safety concern</option>
@@ -65,7 +114,7 @@
             </select>
           </label>
           <div class="fb-row">
-            <label>Stream
+            <label><span data-i18n="schemes.stream">Waste stream</span>
               <select id="fb-stream">
                 <option value="Wet">Wet (Green)</option>
                 <option value="Dry">Dry (Blue)</option>
@@ -74,63 +123,35 @@
                 <option value="Unknown">Unknown</option>
               </select>
             </label>
-            <label>Rule ID (optional)
+            <label><span data-i18n="schemes.rule">Rule ID (optional)</span>
               <input type="text" id="fb-rule" maxlength="24" placeholder="e.g. BC-W160">
             </label>
           </div>
-          <label>Short note (no personal info)
-            <textarea id="fb-note" rows="2" maxlength="220" placeholder="Example: Greasy foil-lined boxes frequently mixed into blue dry bins"></textarea>
+          <label><span data-i18n="schemes.note">Short note (optional)</span>
+            <textarea id="fb-note" rows="2" maxlength="220" data-i18n-placeholder="schemes.example"></textarea>
           </label>
           <button type="submit" class="fb-submit" data-i18n="schemes.fb_submit">Submit anonymous report →</button>
         </form>
         <div class="fb-status" id="fb-status" aria-live="polite"></div>
-      </aside>
-    </div>
-  </section>
-
-  <section class="readiness-band" id="readiness-audit" aria-labelledby="rd-heading">
-    <div class="sc-inner">
-      <div class="rd-card">
-        <div class="rd-head">
-          <div>
-            <span class="fb-eyebrow" data-i18n="schemes.rd_eyebrow">HLT-WM-07 · Source Segregation Check</span>
-            <h2 id="rd-heading" data-i18n="schemes.rd_title">Ward 48 Household Readiness Audit</h2>
-            <p data-i18n="schemes.rd_sub">Tick the habits your household already follows to compute your live source-segregation score and see priority safety fixes backed by SWM Rules, 2026.</p>
-          </div>
-          <div class="rd-badge-box" id="rd-badge-box">
-            <strong id="rd-score">0%</strong>
-            <span id="rd-grade">Check your setup</span>
-          </div>
-        </div>
-        <div class="rd-grid">
-          <div class="rd-checks" id="rd-checks"></div>
-          <div class="rd-report" id="rd-report" aria-live="polite">
-            <p class="rd-hint">Toggle any habit on the left and click <strong>Calculate readiness</strong> to generate your Ward 48 action plan.</p>
-          </div>
-        </div>
-        <div class="rd-actions">
-          <button type="button" class="rd-calc-btn" id="rd-calc-btn" data-i18n="schemes.rd_btn">Calculate Ward 48 readiness →</button>
-          <a class="sc-try" href="/sorter" target="_self" data-i18n="schemes.rd_sorter">Print fridge chart in Sorter →</a>
-        </div>
       </div>
     </div>
   </section>
 
-  <section class="steward-band" id="steward-review" aria-labelledby="steward-heading">
+  <section class="steward-band" id="steward-review" tabindex="-1" aria-labelledby="steward-heading">
     <div class="sc-inner">
       <div class="steward-card">
         <div class="steward-head">
           <div>
-            <span class="fb-eyebrow" data-i18n="schemes.st_eyebrow">Restricted Steward Review</span>
-            <h2 id="steward-heading" data-i18n="schemes.st_title">Ward 48 Steward Queue</h2>
+            <span class="sc-sticker" data-i18n="schemes.st_eyebrow">Restricted Steward Review</span>
+            <h2 id="steward-heading" data-i18n="schemes.st_title">Steward review queue</h2>
             <p data-i18n="schemes.st_sub">Review anonymous resident flags and sanitation worker mis-sort reports, update review status, and record a short resolution note. Passcode verification runs on the server.</p>
           </div>
-          <button type="button" class="st-lock-btn" id="st-lock" hidden>Lock queue</button>
+          <button type="button" class="st-lock-btn" id="st-lock" data-i18n="schemes.lock" hidden>Lock queue</button>
         </div>
 
         <form class="st-auth-form" id="st-auth-form">
-          <label for="st-passcode">Steward passcode
-            <input type="password" id="st-passcode" maxlength="64" autocomplete="off" placeholder="Enter Ward 48 steward passcode">
+          <label for="st-passcode"><span data-i18n="schemes.passcode">Steward passcode</span>
+            <input type="password" id="st-passcode" maxlength="64" autocomplete="off" placeholder="••••••••">
           </label>
           <button type="submit" class="st-unlock-btn" data-i18n="schemes.st_unlock">Unlock review queue →</button>
         </form>
@@ -138,32 +159,32 @@
 
         <div class="st-workbench" id="st-workbench" hidden>
           <div class="st-kpis">
-            <div><strong id="st-k-total">0</strong><span>Total</span></div>
-            <div><strong id="st-k-open">0</strong><span>Open</span></div>
-            <div><strong id="st-k-reviewed">0</strong><span>Reviewed</span></div>
-            <div><strong id="st-k-resolved">0</strong><span>Resolved</span></div>
-            <div><strong id="st-k-worker">0</strong><span>Worker mis-sorts</span></div>
+            <div><strong id="st-k-total">0</strong><span data-i18n="schemes.total">Total</span></div>
+            <div><strong id="st-k-open">0</strong><span data-i18n="schemes.open">Open</span></div>
+            <div><strong id="st-k-reviewed">0</strong><span data-i18n="schemes.reviewed">Reviewed</span></div>
+            <div><strong id="st-k-resolved">0</strong><span data-i18n="schemes.resolved">Resolved</span></div>
+            <div><strong id="st-k-worker">0</strong><span data-i18n="schemes.worker">Worker mis-sorts</span></div>
           </div>
 
           <div class="st-telemetry" id="st-telemetry">
             <div class="st-tel-head">
-              <span class="fb-eyebrow">Privacy-Safe Lookup Telemetry</span>
-              <small>Aggregate outcome counts only — zero raw search text stored</small>
+              <strong data-i18n="schemes.queue_stats">Search outcomes</strong>
+              <small data-i18n="schemes.privacy">Counts only. Search text is never stored.</small>
             </div>
             <div class="st-tel-grid">
-              <div><strong id="st-t-lookups">0</strong><span>Total lookups</span></div>
-              <div><strong id="st-t-resolved">0</strong><span>Verified matches</span></div>
-              <div><strong id="st-t-unknown">0</strong><span>Safe Unknowns</span></div>
-              <div><strong id="st-t-cond">0</strong><span>Condition checks</span></div>
-              <div><strong id="st-t-rate">0%</strong><span>Safe-Unknown rate</span></div>
+              <div><strong id="st-t-lookups">0</strong><span data-i18n="schemes.lookups">Total lookups</span></div>
+              <div><strong id="st-t-resolved">0</strong><span data-i18n="schemes.matches">Verified matches</span></div>
+              <div><strong id="st-t-unknown">0</strong><span data-i18n="schemes.unknown">Safe Unknowns</span></div>
+              <div><strong id="st-t-cond">0</strong><span data-i18n="schemes.checks">Condition checks</span></div>
+              <div><strong id="st-t-rate">0%</strong><span data-i18n="schemes.unknown_rate">Safe-Unknown rate</span></div>
             </div>
           </div>
 
           <div class="st-filters" id="st-filters" role="group" aria-label="Filter reports by status">
-            <button type="button" class="st-filter-btn" data-filter="all" aria-pressed="true">All</button>
-            <button type="button" class="st-filter-btn" data-filter="open" aria-pressed="false">Open</button>
-            <button type="button" class="st-filter-btn" data-filter="reviewed" aria-pressed="false">Reviewed</button>
-            <button type="button" class="st-filter-btn" data-filter="resolved" aria-pressed="false">Resolved</button>
+            <button type="button" class="st-filter-btn" data-filter="all" data-i18n="schemes.all" aria-pressed="true">All</button>
+            <button type="button" class="st-filter-btn" data-filter="open" data-i18n="schemes.open" aria-pressed="false">Open</button>
+            <button type="button" class="st-filter-btn" data-filter="reviewed" data-i18n="schemes.reviewed" aria-pressed="false">Reviewed</button>
+            <button type="button" class="st-filter-btn" data-filter="resolved" data-i18n="schemes.resolved" aria-pressed="false">Resolved</button>
           </div>
 
           <div class="st-queue" id="st-queue" aria-live="polite"></div>

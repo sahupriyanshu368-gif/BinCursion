@@ -79,3 +79,10 @@ def test_all_preset_baskets_parse_and_sort_cleanly():
         for bullet in res["checklist_bullets"]:
             assert "step 1" not in bullet["en"].lower()
             assert bullet["hi"].strip()
+
+
+def test_syringe_requires_confirmation_in_a_basket():
+    result = sort_basket("used syringe, syringe with needle, used diaper, expired paracetamol")
+    assert result["needs_check_count"] == 2
+    unknown = next(bucket for bucket in result["buckets"] if bucket["key"] == "unknown")
+    assert all(item["rule_id"] is None and item["status"] == "condition" for item in unknown["items"])

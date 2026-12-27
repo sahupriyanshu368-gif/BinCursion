@@ -1,49 +1,20 @@
 <div class="sorter-page" data-filter="all">
-  <!-- SECTION 1: FULL-BLEED INTERACTIVE 3D KITCHEN ROOM WITH DRAG-INTO-BIN -->
-  <section class="sr-kitchen-world" id="sr-kitchen-world" aria-labelledby="sr-world-title">
-    <div class="sr-world-hud">
-      <div class="sr-world-head">
-        <h1 id="sr-world-title" data-i18n="sorter.title">Sort your whole kitchen in seconds.</h1>
-        <p class="sr-world-sub" data-i18n="sorter.sub">Drag kitchen waste straight into the 3D bins below, check off your daily habits, and print a clean weekly diary template for your fridge.</p>
-      </div>
-      <div class="sr-world-status">
-        <span aria-live="polite" class="sr-world-counter" id="sr-world-counter">0 / 7 sorted</span>
-        <button type="button" class="sr-world-reset" id="sr-world-reset">Reset kitchen ↻</button>
-      </div>
-    </div>
-
-    <div class="sr-world-stage" id="sr-world-stage">
-      <!-- Live edge-to-edge Three.js 3D Kitchen + Fridge + Chopping Counter + 4 Interactive Bins -->
-      <canvas id="sr-kitchen-canvas" aria-hidden="true" aria-label="Interactive full-width 3D kitchen with refrigerator, chopping counter, and four waste bins"></canvas>
-
-      <button type="button" id="sr-fridge" aria-expanded="true" aria-label="Fridge door"></button>
-      <!-- Interactive draggable / tappable scattered kitchen items positioned over counter, fridge & shelf -->
-      <div class="sr-scattered-layer" id="sr-scattered-layer" aria-label="Kitchen waste items to sort"></div>
-
-      <!-- 4 Invisible + Accessible Bin Drop Zones synced over the 4 3D bins -->
-      <div class="sr-drop-zones" id="sr-drop-zones" role="group" aria-label="Drop targets for the four waste bins">
-        <button type="button" class="sr-drop-zone" data-bin-zone="wet" aria-label="Drop into Green Wet bin">
-          <span class="sr-zone-tag">Wet · Green</span>
-        </button>
-        <button type="button" class="sr-drop-zone" data-bin-zone="dry" aria-label="Drop into Blue Dry bin">
-          <span class="sr-zone-tag">Dry · Blue</span>
-        </button>
-        <button type="button" class="sr-drop-zone" data-bin-zone="sanitary" aria-label="Drop into Red Sanitary bin">
-          <span class="sr-zone-tag">Sanitary · Red</span>
-        </button>
-        <button type="button" class="sr-drop-zone" data-bin-zone="special-care" aria-label="Drop into Black Special care bin">
-          <span class="sr-zone-tag">Special care · Black</span>
-        </button>
-      </div>
-
-      <!-- Instant drop feedback ribbon -->
-      <div class="sr-drop-feedback" id="sr-drop-feedback" aria-live="polite" hidden></div>
-    </div>
-  </section>
-
-  <!-- SECTION 2: WOODEN CLIPBOARD — DIRECT KITCHEN GARBAGE SORTING CHECKLIST + BLANK WEEKLY DIARY PRINT -->
-  <section class="sr-board-section" aria-labelledby="sr-board-title">
+  <section class="sr-board-section" aria-labelledby="sr-title">
     <div class="sr-inner">
+      <header class="sr-intro">
+        <h1 id="sr-title" data-i18n="sorter.title">Ready for pickup?</h1>
+        <svg class="sr-underline" viewBox="0 0 410 25" aria-hidden="true">
+          <path d="M6 19Q115 -2 403 11M122 20Q200 12 336 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="6"/>
+        </svg>
+        <p data-i18n="sorter.sub">Check how you sort waste at home. Mark what you already do and print a weekly sheet for the fridge.</p>
+      </header>
+      <div class="sr-props" aria-hidden="true">
+        <img src="/app/static/routine/chai.webp" alt="">
+        <img src="/app/static/routine/cardboard.webp" alt="">
+        <svg viewBox="0 0 120 100">
+          <path d="M8 12C20 86 88 57 63 29S22 98 110 81M97 66L110 81L93 94" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
       <div class="sr-clipboard-wrap">
         <span class="sr-side-tab sr-side-top" aria-hidden="true">WEEKLY</span>
         <span class="sr-side-tab sr-side-bot" aria-hidden="true">SORT</span>
@@ -59,11 +30,9 @@
             <div class="sr-sheet-head">
               <div class="sr-title-row">
                 <h2 class="sr-board-title" id="sr-board-title" data-i18n="sorter.board_title">Kitchen Garbage Sorting</h2>
-                <span class="sr-hand-badge" aria-hidden="true">Daily home habit check ✎</span>
+                <span class="sr-hand-badge" role="status" id="sr-tally"></span>
               </div>
-              <p class="sr-print-meta">Weekly Kitchen Fridge Template · Mark ✓ or ✗ each day · SWM Rules 2026</p>
 
-              <!-- Stream filter pills immediately above the checklist -->
               <div class="sr-stream-bar" id="sr-stream-bar" role="tablist" aria-label="Filter checklist by waste stream">
                 <button type="button" class="sr-stream-arrow" data-step="-1" aria-label="Previous stream">←</button>
                 <button type="button" class="sr-stream-pill" role="tab" data-stream="all" aria-selected="true" data-i18n="sorter.tab_all">All Bins</button>
@@ -75,7 +44,6 @@
               </div>
             </div>
 
-            <!-- Interactive Checklist directly under stream tabs (NO fridge diagram inside) -->
             <div class="sr-checklist-block">
               <div class="sr-checklist-head">
                 <p data-i18n="sorter.chk_sub">Tick ✓ what you already do, or tap ✗ to reveal exact prep &amp; disposal instructions.</p>
@@ -85,14 +53,13 @@
               <ul class="sr-checklist" id="sr-checklist" aria-label="Kitchen Garbage Sorting checklist"></ul>
             </div>
 
-            <!-- Bottom Clipboard CTA Bar -->
             <div class="sr-board-foot">
               <button type="button" class="sr-pdf-cta" id="sr-print">
                 <span data-i18n="sorter.print_pdf">Print weekly sheet</span>
                 <span aria-hidden="true">↗</span>
               </button>
               <div class="sr-board-links">
-                <button type="button" class="sr-link-btn" id="sr-download-tpl">Download weekly sheet ↓</button>
+                <button type="button" class="sr-link-btn" id="sr-download-tpl" data-i18n="sorter.download">Download weekly sheet ↓</button>
                 <button type="button" class="sr-link-btn" id="sr-copy" data-i18n="sorter.copy">Copy template text</button>
               </div>
             </div>
@@ -102,19 +69,17 @@
     </div>
   </section>
 
-  <!-- SECTION 3: ANTI-CARD DIAGONAL SKEWED BAND — DAILY KITCHEN MOMENTS (BIN POP-OUT + LIVE SORTING) -->
   <section class="sr-moments-band" id="sr-moments-band" aria-labelledby="sr-moments-title">
     <div class="sr-inner">
       <div class="sr-moments-head">
         <div>
-          <span class="sr-hand-kicker">Pick a real kitchen moment ↓</span>
+
           <h2 id="sr-moments-title" data-i18n="sorter.presets_title">Daily kitchen moments</h2>
           <p data-i18n="sorter.presets_sub">Tap any everyday moment to pop open the right bin and exact steps.</p>
         </div>
         <div class="sr-presets" id="sr-presets" role="group" aria-label="Daily kitchen moments"></div>
       </div>
 
-      <!-- Open editorial visual stage: Pop-out tilted BinCursion bins on left + clean steps on right (NO card grid) -->
       <div class="sr-moment-stage" id="sr-moment-stage" aria-live="polite">
         <div class="sr-moment-visual" id="sr-moment-visual"></div>
         <div class="sr-moment-guide" id="sr-moment-guide">
@@ -123,7 +88,6 @@
         </div>
       </div>
 
-      <!-- Optional collapsible custom-item checker (keeps multi-item English/Hindi backend accessible without clutter) -->
       <details class="sr-custom-drawer" id="sr-custom-drawer">
         <summary>Have your own list of items? Type up to 25 items in English or Hindi</summary>
         <form class="sr-form" id="sr-form">
@@ -141,19 +105,17 @@
     </div>
   </section>
 
-  <!-- SECTION 4: ANTI-CARD CLICK-TO-EXPLORE 4 BINS (CLOSED UNTIL CLICKED!) -->
   <section class="sr-explorer-band" id="sr-output" aria-labelledby="sr-explore-title">
     <div class="sr-inner">
       <div class="sr-toolbar" id="sr-toolbar">
         <div>
-          <span class="sr-hand-kicker">Tap any bin to peek inside ⤵</span>
+
           <h2 id="sr-explore-title" data-i18n="sorter.plan_title">Explore what goes inside each bin</h2>
           <p data-i18n="sorter.plan_sub">Click a bin below to reveal its sub-categories, prep operations, and real examples.</p>
         </div>
         <div class="sr-kpis" id="sr-kpis"></div>
       </div>
 
-      <!-- 4 Playful Angled Bin Triggers (click to open detail drawer below) -->
       <div class="sr-bin-lineup" id="sr-bin-lineup" role="tablist" aria-label="Choose a bin to inspect">
         <button type="button" class="sr-bin-pick" role="tab" data-pick-bin="wet" aria-selected="false">
           <img src="/app/static/bins/green.webp" alt="Green Wet Bin" width="321" height="520" loading="lazy">
@@ -177,13 +139,10 @@
         </button>
       </div>
 
-      <!-- Click-to-reveal rich diagonal bin breakdown (hidden until user clicks a bin!) -->
       <div class="sr-bin-reveal" id="sr-bin-reveal" aria-live="polite" hidden></div>
 
-      <!-- Compact live basket breakdown (shown when user runs custom/moment sort) -->
       <div class="sr-buckets" id="sr-buckets"></div>
 
-      <!-- Clean locality-agnostic municipal handover line -->
       <div class="sr-handover" id="sr-handover">
         <strong>Municipal handover &amp; pickup timings</strong>
         <span>Confirm your locality’s exact pickup schedule and authorised hazardous drop-off points directly with your municipal corporation before handover (timings are currently unverified).</span>

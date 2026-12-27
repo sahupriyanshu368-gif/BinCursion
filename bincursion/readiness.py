@@ -90,7 +90,7 @@ READINESS_CHECKS: tuple[ReadinessCheck, ...] = (
         severity="high",
         rule_id="BC-W153",
         legal_basis="BinCursion Safe-Unknown Policy · Zero unsafe guesses",
-        fix_action="Use BinCursion search or flag missing items in the Ward 48 Steward Queue rather than tossing unknown items into Wet/Dry.",
+        fix_action="Look up unfamiliar items in BinCursion. If you find no match, send a report for review.",
         why_it_matters="Power banks, chargers, and broken mercury glass can spark fires or poison handlers when forced into wrong bins.",
     ),
     ReadinessCheck(
@@ -102,7 +102,7 @@ READINESS_CHECKS: tuple[ReadinessCheck, ...] = (
         severity="medium",
         rule_id="BC-W036",
         legal_basis="Ward 48 Household Behaviour Practice · SWM Rules, 2026",
-        fix_action="Print the 1-page Ward 48 Fridge Chart from BinCursion's Kitchen Basket Sorter (/sorter) in English & Hindi.",
+        fix_action="Print the weekly sheet from Sorter and put it where everyone at home can see it.",
         why_it_matters="Most household mis-sorts happen when multiple people toss waste into the nearest bin without shared visual cues.",
     ),
 )

@@ -40,6 +40,8 @@ def test_catalog_items_and_aliases_are_reachable(rule):
     ("dahi dabba", "Dry"),
     ("स्टील की थाली", "Dry"),
     ("अचार की बरनी", "Dry"),
+    ("used diaper", "Sanitary"),
+    ("expired paracetamol", "Special care"),
     ("sanitary napkin", "Sanitary"),
     ("पैंट डायपर", "Sanitary"),
     ("ट्यूबलाइट", "Special care"),

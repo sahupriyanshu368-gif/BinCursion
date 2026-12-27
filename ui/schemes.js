@@ -1,7 +1,72 @@
+// Keep the original publication titles and source links available in both languages.
+const SCHEME_HINDI = {
+  "swm-2026": {
+    code: "ठोस कचरा, 2026",
+    title: "ठोस अपशिष्ट प्रबंधन नियम, 2026",
+    effective: "1 अप्रैल 2026 से लागू",
+    agency: "पर्यावरण, वन और जलवायु परिवर्तन मंत्रालय",
+    summary: "कचरा घर पर ही चार तरह से अलग करें। इससे सफ़ाईकर्मी गीला और सूखा कचरा अलग रख सकते हैं।",
+    actions: [
+      "गीला, सूखा, सैनिटरी और विशेष देखभाल वाला कचरा अलग रखें।",
+      "काग़ज़, गत्ते और प्लास्टिक पर तेल या खाना न लगा रहने दें।",
+      "पैड और डायपर अच्छी तरह लपेटकर अलग दें।",
+      "सड़क, नाली या खुली जगह में कचरा न फेंकें।"
+    ]
+  },
+  "sbm-u-2": {
+    code: "स्वच्छ भारत 2.0",
+    title: "स्वच्छ भारत मिशन शहरी 2.0",
+    effective: "2021 से 2026 तक",
+    agency: "आवासन और शहरी कार्य मंत्रालय",
+    summary: "मिशन शहरों को घर से कचरा उठाने, छँटाई और खाद बनाने के केंद्र खोलने और पुराने कचरा स्थलों की सफ़ाई में मदद देता है।",
+    actions: [
+      "कचरा लेने वाली गाड़ी में अलग-अलग कचरा अलग ही दें।",
+      "कचरा न उठे तो नगर निगम के पोर्टल पर बताएँ।",
+      "गीले कचरे में प्लास्टिक और सूखे कचरे में खाना न मिलाएँ।"
+    ]
+  },
+  "battery-2022": {
+    code: "बैटरी, 2022",
+    title: "बैटरी अपशिष्ट प्रबंधन नियम, 2022",
+    effective: "24 अगस्त 2022 को अधिसूचित",
+    agency: "पर्यावरण मंत्रालय और केंद्रीय प्रदूषण नियंत्रण बोर्ड",
+    summary: "पुरानी बैटरियों के संग्रह और रीसायक्लिंग की ज़िम्मेदारी उत्पादकों और आयातकों की है। बैटरियाँ जलाना या लैंडफिल में डालना मना है।",
+    actions: [
+      "पुरानी बैटरी गीले या सूखे कचरे में न डालें।",
+      "बैटरियाँ अलग, सूखे और बिना धातु वाले डिब्बे में रखें।",
+      "उन्हें अधिकृत संग्रह केंद्र या निर्माता के वापसी केंद्र पर दें।"
+    ]
+  },
+  "ewaste-2022": {
+    code: "ई-कचरा, 2022",
+    title: "ई-कचरा प्रबंधन नियम, 2022",
+    effective: "1 अप्रैल 2023 से लागू",
+    agency: "पर्यावरण मंत्रालय और केंद्रीय प्रदूषण नियंत्रण बोर्ड",
+    summary: "इन नियमों में फ़ोन, केबल और लैंप समेत 106 श्रेणियों के इलेक्ट्रॉनिक सामान के लिए संग्रह और रीसायक्लिंग की व्यवस्था है।",
+    actions: [
+      "चार्जर, फ़ोन या खराब उपकरणों को सामान्य प्लास्टिक न समझें।",
+      "ई-कचरा घर के गीले और सूखे कचरे से अलग रखें।",
+      "पुष्टि के बाद ही अधिकृत रीसायक्लर या निर्माता के वापसी केंद्र को दें।"
+    ]
+  }
+}
+
+const REPORT_HINDI = {
+  resident_flag: "निवासी की रिपोर्ट", worker_missort: "सफ़ाईकर्मी की रिपोर्ट", unknown_item: "सूची से गायब वस्तु",
+  recurring_missort: "बार-बार गलत छँटाई", missing_item: "सूची में वस्तु नहीं है",
+  wrong_category: "श्रेणी गलत लगती है", unclear_prep: "तैयारी का तरीका अस्पष्ट है",
+  hazard_concern: "सुरक्षा की चिंता", local_handover_change: "संग्रह में बदलाव की पुष्टि",
+  Wet: "गीला (हरा)", Dry: "सूखा (नीला)", Sanitary: "सैनिटरी (लाल)",
+  "Special care": "विशेष देखभाल (काला)", Unknown: "अज्ञात"
+}
+
 function renderPage({ parentElement, data, setStateValue }) {
   const root = parentElement.querySelector(".schemes-page")
   if (!root) return
 
+  const shell = root.closest(".shell")
+  const hi = () => shell.dataset.lang === "hi"
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)")
   const find = s => root.querySelector(s)
   const raw = find("#schemes-civic-data")
   let civic = {}
@@ -41,7 +106,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     try { readinessDef = JSON.parse(rdRaw.textContent) } catch { readinessDef = { checks: [] } }
   }
 
-  const state = root.schemesState ??= { seq: 0, activeId: schemes[0]?.id || "", lastStewardSig: "", readinessAnswers: {} }
+  const state = root.schemesState ??= { seq: 0, activeId: schemes[0]?.id || "", lastStewardSig: "", readinessAnswers: {}, schemeChecks: {}, score: null }
 
   function sendEvent(payload) {
     state.seq++
@@ -52,33 +117,37 @@ function renderPage({ parentElement, data, setStateValue }) {
     const sc = schemes.find(x => x.id === id) || schemes[0]
     if (!sc) return
     state.activeId = sc.id
+    const copy = hi() ? SCHEME_HINDI[sc.id] : null
+    const answers = state.schemeChecks[id] ??= []
     for (const btn of tabsWrap.querySelectorAll(".sc-tab-btn")) {
-      btn.setAttribute("aria-selected", btn.dataset.id === sc.id ? "true" : "false")
+      const selected = btn.dataset.id === sc.id
+      btn.setAttribute("aria-selected", String(selected))
+      btn.tabIndex = selected ? 0 : -1
+      if (selected) dossier.setAttribute("aria-labelledby", btn.id)
     }
-    if (codeNode) codeNode.textContent = sc.code
-    if (effNode) effNode.textContent = sc.effective
-    if (titleNode) titleNode.textContent = sc.title
-    if (agencyNode) agencyNode.textContent = `${sc.agency} · ${sc.stream_focus}`
-    if (summaryNode) summaryNode.textContent = sc.summary
-    if (srcNode) {
-      srcNode.href = sc.source_url
-      srcNode.textContent = `${sc.source_label} ↗`
-    }
+    codeNode.textContent = copy?.code ?? sc.code
+    effNode.textContent = copy?.effective ?? sc.effective
+    titleNode.textContent = copy?.title ?? sc.title
+    agencyNode.textContent = copy?.agency ?? sc.agency
+    summaryNode.textContent = copy?.summary ?? sc.summary
+    srcNode.href = sc.source_url
+    srcNode.textContent = (hi() ? "आधिकारिक स्रोत देखें" : sc.source_label) + " ↗"
 
     if (listNode) {
       listNode.replaceChildren()
       const updateProgress = () => {
         const boxes = Array.from(listNode.querySelectorAll("input[type='checkbox']"))
         const done = boxes.filter(b => b.checked).length
-        if (progNode) progNode.textContent = `${done} / ${boxes.length} checked`
+        if (progNode) progNode.textContent = `${done} / ${boxes.length} ${hi() ? "पूरे" : "checked"}`
       }
-      for (const actionText of sc.resident_actions) {
+      for (const [index,actionText] of (copy?.actions ?? sc.resident_actions).entries()) {
         const label = document.createElement("label")
         label.className = "sc-check-item"
         const cb = document.createElement("input")
         cb.type = "checkbox"
+        cb.checked = Boolean(answers[index])
         cb.onchange = () => {
-          label.classList.toggle("checked", cb.checked)
+          answers[index] = cb.checked
           updateProgress()
         }
         const span = document.createElement("span")
@@ -89,7 +158,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       updateProgress()
     }
 
-    if (animate && dossier && typeof bcAnimateSwap === "function") {
+    if (animate && !reduced.matches && dossier && typeof bcAnimateSwap === "function") {
       bcAnimateSwap(dossier, { y: 12, duration: 0.42 })
     }
   }
@@ -104,16 +173,22 @@ function renderPage({ parentElement, data, setStateValue }) {
     if (noticeNode && data?.seq === state.seq) {
       if (steward?.error) {
         noticeNode.dataset.tone = "error"
-        noticeNode.textContent = steward.error
-        window.bcToast?.(steward.error, { type: "error", title: "Steward access" })
+        noticeNode.textContent = hi() ? (unlocked ? "रिपोर्ट अपडेट नहीं हो सकी।" : "पासकोड जाँचकर दोबारा कोशिश करें।") : steward.error
+        window.bcToast?.(noticeNode.textContent, { type: "error", title: hi() ? "समीक्षक" : "Steward access" })
       } else if (steward?.message) {
         noticeNode.dataset.tone = "ok"
-        noticeNode.textContent = steward.message
-        window.bcToast?.(steward.message, { type: "success", title: "Steward queue" })
+        noticeNode.textContent = hi()
+          ? (steward.updated ? "रिपोर्ट अपडेट हुई।" : unlocked ? "समीक्षा सूची खुल गई।" : "समीक्षा सूची बंद है।")
+          : steward.message
+        window.bcToast?.(noticeNode.textContent, { type: "success", title: hi() ? "समीक्षा सूची" : "Steward queue" })
       }
     }
 
-    if (!unlocked) return
+    if (!unlocked) {
+      queueWrap.replaceChildren()
+      state.lastStewardSig = ""
+      return
+    }
 
     if (steward.telemetry) {
       const t = steward.telemetry
@@ -132,7 +207,7 @@ function renderPage({ parentElement, data, setStateValue }) {
     }
 
     const reports = Array.isArray(steward.reports) ? steward.reports : []
-    const sig = JSON.stringify([activeFilter, reports.map(r => [r.id, r.status, r.resolution_note])])
+    const sig = JSON.stringify([hi(), activeFilter, reports.map(r => [r.id, r.status, r.resolution_note])])
     if (sig === state.lastStewardSig) return
     state.lastStewardSig = sig
 
@@ -141,8 +216,9 @@ function renderPage({ parentElement, data, setStateValue }) {
       const empty = document.createElement("div")
       empty.className = "st-empty"
       empty.textContent = activeFilter === "all"
-        ? "No reports logged yet. Submit an anonymous resident or worker report above to test the steward workflow."
+        ? "There are no reports to review yet."
         : `No ${activeFilter} reports in the queue right now.`
+      if (hi()) empty.textContent = "इस सूची में अभी कोई रिपोर्ट नहीं है।"
       queueWrap.append(empty)
       return
     }
@@ -171,10 +247,10 @@ function renderPage({ parentElement, data, setStateValue }) {
         tags.append(span)
       }
       addPill(`#${r.id}`)
-      addPill(`Ward ${r.ward}`)
-      addPill(typeLabels[r.report_type] || r.report_type)
-      addPill(`${r.stream} · ${r.rule_id}`)
-      addPill(r.status, r.status)
+      addPill(r.ward === "other" ? (hi() ? "अन्य इलाका" : "Other locality") : `${hi() ? "वार्ड" : "Ward"} ${r.ward}`)
+      addPill(hi() ? REPORT_HINDI[r.report_type] : typeLabels[r.report_type] || r.report_type)
+      addPill(`${hi() ? REPORT_HINDI[r.stream] : r.stream} · ${r.rule_id}`)
+      addPill(shell.bcT("schemes." + r.status, r.status), r.status)
 
       const time = document.createElement("span")
       time.className = "st-time"
@@ -183,14 +259,15 @@ function renderPage({ parentElement, data, setStateValue }) {
 
       const note = document.createElement("p")
       note.className = "st-note"
-      note.textContent = `${r.reason}: ${r.note || "No note added."}`
+      const reason = Array.from(find("#fb-reason").options).find(o => o.value === r.reason)
+      note.textContent = [reason?.textContent || r.reason,r.note].filter(Boolean).join(" · ")
 
       card.append(top, note)
 
       if (r.resolution_note) {
         const resLine = document.createElement("p")
         resLine.className = "st-res-line"
-        resLine.textContent = `Steward note: ${r.resolution_note}`
+        resLine.textContent = `${hi() ? "समीक्षक" : "Steward"} · ${r.resolution_note}`
         card.append(resLine)
       }
 
@@ -200,7 +277,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       resInput.type = "text"
       resInput.className = "st-res-input"
       resInput.maxLength = 220
-      resInput.placeholder = "Resolution note (e.g. Verified against SWM Rules 2026)"
+      resInput.placeholder = hi() ? "समाधान लिखें" : "Add a resolution note"
       resInput.value = r.resolution_note || ""
       resInput.setAttribute("aria-label", `Resolution note for report ${r.id}`)
 
@@ -219,18 +296,70 @@ function renderPage({ parentElement, data, setStateValue }) {
       }
 
       controls.append(resInput)
-      if (r.status !== "reviewed") controls.append(makeBtn("Mark reviewed", "reviewed"))
-      if (r.status !== "resolved") controls.append(makeBtn("Mark resolved", "resolved", "is-resolve"))
-      if (r.status !== "open") controls.append(makeBtn("Reopen", "open"))
+      if (r.status !== "reviewed") controls.append(makeBtn(hi() ? "समीक्षित" : "Mark reviewed", "reviewed"))
+      if (r.status !== "resolved") controls.append(makeBtn(hi() ? "हल हो गया" : "Mark resolved", "resolved", "is-resolve"))
+      if (r.status !== "open") controls.append(makeBtn(hi() ? "फिर खोलें" : "Reopen", "open"))
 
       card.append(controls)
       queueWrap.append(card)
       rows.push(card)
     }
 
-    if (typeof bcAnimateSwap === "function" && rows.length) {
+    if (!reduced.matches && typeof bcAnimateSwap === "function" && rows.length) {
       bcAnimateSwap(rows.slice(0, 12), { y: 12, duration: 0.4, stagger: 0.045 })
     }
+  }
+
+  function renderScore() {
+    const rd = state.score
+    const count = Object.values(state.readinessAnswers).filter(Boolean).length
+    const total = readinessDef.checks.length
+    rdScore.textContent = rd ? rd.score + "%" : count + "/" + total
+    rdGrade.textContent = rd
+      ? (hi() ? {low:"अच्छी तैयारी",moderate:"अच्छी प्रगति",high:"पहले सुरक्षा"}[rd.risk_level]
+              : {low:"Well prepared",moderate:"Making progress",high:"Safety first"}[rd.risk_level])
+      : (hi() ? "आदतें चुनीं" : "habits checked")
+    rdBadgeBox.dataset.risk = rd?.risk_level || ""
+    find("#rd-ring").setAttribute("stroke-dashoffset", 100 - (rd ? rd.score : 100 * count / total))
+    rdReport.replaceChildren()
+    const hint = document.createElement("p")
+    hint.className = "rd-hint"
+    if (!rd) {
+      hint.textContent = hi() ? "सुरक्षा की आदतों के ज़्यादा अंक हैं। स्कोर देखकर जानें कि पहले क्या सुधारें।" :
+        "Safety checks carry more weight. Check your score to see what to work on first."
+    } else if (rd.priority_fixes.length) {
+      hint.textContent = hi() ? "पहले ये आदतें अपनाएँ" : "Start with these changes"
+    } else {
+      hint.textContent = hi() ? "सभी छह आदतें पूरी हैं।" : "You checked all six habits."
+    }
+    rdReport.append(hint)
+    for (const fix of rd?.priority_fixes ?? []) {
+      const check = readinessDef.checks.find(c => c.key === fix.key)
+      const box = document.createElement("div")
+      box.className = "rd-fix-item"
+      box.dataset.sev = fix.severity
+      const stream = hi() ? REPORT_HINDI[fix.stream] : fix.stream
+      const instruction = hi() ? check.title_hi : fix.fix_action
+      box.innerHTML = `<b>${stream} · ${fix.rule_id}</b><p>${instruction}</p><small>${fix.legal_basis}</small>`
+      rdReport.append(box)
+    }
+  }
+
+  function translateControls() {
+    Array.from(tabsWrap.children).forEach((btn,i) => {
+      btn.textContent = hi() ? SCHEME_HINDI[schemes[i].id].code : schemes[i].code
+    })
+    for (const option of form.querySelectorAll("option")) {
+      option.dataset.english ??= option.textContent
+      option.textContent = hi() ? REPORT_HINDI[option.value] : option.dataset.english
+    }
+    rdChecksWrap.querySelectorAll("strong").forEach((label,i) => {
+      const check = readinessDef.checks[i]
+      label.textContent = hi() ? check.title_hi : check.title_en
+    })
+    renderScore()
+    renderScheme(state.activeId)
+    if (state.steward?.authorized) renderStewardQueue(state.steward)
   }
 
   if (!root.ready) {
@@ -243,18 +372,46 @@ function renderPage({ parentElement, data, setStateValue }) {
         btn.role = "tab"
         btn.className = "sc-tab-btn"
         btn.dataset.id = sc.id
+        btn.id = "sc-tab-" + sc.id
+        btn.setAttribute("aria-controls","sc-dossier")
         btn.textContent = sc.code
         btn.onclick = () => renderScheme(sc.id, true)
         tabsWrap.append(btn)
       }
     }
-    renderScheme(state.activeId, false)
+    tabsWrap.onkeydown = event => {
+      const tabs = Array.from(tabsWrap.children)
+      const index = tabs.indexOf(event.target)
+      const next = {ArrowRight:index+1, ArrowLeft:index-1, Home:0, End:tabs.length-1}[event.key]
+      if (next === undefined || index < 0) return
+      event.preventDefault()
+      const target = tabs[(next + tabs.length) % tabs.length]
+      target.click()
+      target.focus()
+    }
+
+    // The component lives in a shadow root, so native fragment scrolling misses its IDs.
+    function jump(hash,animate) {
+      if (!["#report","#steward-review","#readiness-audit"].includes(hash)) return
+      const target = find(hash)
+      target.focus({preventScroll:true})
+      target.scrollIntoView({behavior:animate && !reduced.matches ? "smooth" : "instant"})
+    }
+    for (const link of root.querySelectorAll('a[href^="#"]')) {
+      link.onclick = event => {
+        event.preventDefault()
+        history.replaceState(history.state, "", link.hash)
+        jump(link.hash,true)
+      }
+    }
+    window.addEventListener("hashchange", () => jump(location.hash,false), {signal:shell.listeners.signal})
+    if (location.hash) requestAnimationFrame(() => jump(location.hash,false))
 
     if (form) {
       form.onsubmit = event => {
         event.preventDefault()
         sendEvent({
-          ward: "48",
+          ward: BHOPAL_LOCALITIES[shell.querySelector("#locality-select").value]?.ward || "other",
           report_type: find("#fb-type").value,
           reason: find("#fb-reason").value,
           stream: find("#fb-stream").value,
@@ -297,18 +454,16 @@ function renderPage({ parentElement, data, setStateValue }) {
         cb.onchange = () => {
           state.readinessAnswers[chk.key] = cb.checked
           label.classList.toggle("is-on", cb.checked)
+          state.score = null
+          renderScore()
         }
-        const textWrap = document.createElement("div")
-        const strong = document.createElement("strong")
-        strong.textContent = chk.title_en
-        const small = document.createElement("small")
-        small.textContent = `${chk.title_hi} · ${chk.stream}`
-        textWrap.append(strong, small)
-        label.append(cb, textWrap)
+        label.append(cb, document.createElement("strong"))
         rdChecksWrap.append(label)
       }
     }
 
+    translateControls()
+    shell.addEventListener("bc-lang-change", translateControls, {signal:shell.listeners.signal})
     if (rdCalcBtn) {
       rdCalcBtn.onclick = () => sendEvent({ action: "evaluate_readiness", answers: { ...state.readinessAnswers } })
     }
@@ -329,53 +484,22 @@ function renderPage({ parentElement, data, setStateValue }) {
   if (data && data.seq === state.seq && data.submitted && statusNode) {
     const rec = data.submitted
     const msg = rec.duplicate
-      ? `Report #${rec.id} already logged in this hour (duplicate-safe).`
-      : `Report #${rec.id} logged anonymously to Ward 48 steward queue.`
+      ? (hi() ? `रिपोर्ट #${rec.id} पहले ही दर्ज हो चुकी है।` : `Report #${rec.id} was already logged this hour.`)
+      : (hi() ? `गुमनाम रिपोर्ट #${rec.id} दर्ज हुई।` : `Anonymous report #${rec.id} is ready for review.`)
     statusNode.textContent = msg
-    window.bcToast?.(msg, { type: rec.duplicate ? "info" : "success", title: "Ward 48 Report" })
+    window.bcToast?.(msg, {type:rec.duplicate ? "info" : "success", title:hi() ? "रिपोर्ट" : "Report"})
     if (!rec.duplicate && find("#fb-note")) find("#fb-note").value = ""
     if (typeof bcAnimateSwap === "function") bcAnimateSwap(statusNode, { y: 8, duration: 0.34 })
   }
 
   if (data && data.seq === state.seq && data.readiness && rdReport) {
-    const rd = data.readiness
-    if (rdScore) rdScore.textContent = `${rd.score}%`
-    if (rdGrade) rdGrade.textContent = rd.grade
-    if (rdBadgeBox) rdBadgeBox.dataset.risk = rd.risk_level
-    rdReport.replaceChildren()
-    const hl = document.createElement("p")
-    hl.className = "rd-headline"
-    hl.textContent = rd.headline
-    rdReport.append(hl)
-    if (!rd.priority_fixes.length) {
-      const ok = document.createElement("p")
-      ok.className = "rd-hint"
-      ok.textContent = "All 6 source-segregation checks passed! Keep sharing the fridge chart with your household."
-      rdReport.append(ok)
-    } else {
-      for (const fix of rd.priority_fixes.slice(0, 4)) {
-        const box = document.createElement("div")
-        box.className = "rd-fix-item"
-        box.dataset.sev = fix.severity
-        box.innerHTML =
-          `<b>${fix.severity} · ${fix.stream} (${fix.rule_id})</b>` +
-          `<p>${fix.fix_action}</p>` +
-          `<small>${fix.legal_basis}</small>`
-        rdReport.append(box)
-      }
-    }
-    const note = document.createElement("small")
-    note.className = "rd-hint"
-    note.textContent = rd.handover_note
-    rdReport.append(note)
-    window.bcToast?.(
-      `${rd.grade} (${rd.score}%) — ${rd.priority_fixes.length} priority fix(es) generated.`,
-      { type: rd.risk_level === "low" ? "success" : "warning", title: "Ward 48 Readiness" }
-    )
-    if (typeof bcAnimateSwap === "function") bcAnimateSwap(rdReport, { y: 10, duration: 0.35 })
+    state.score = data.readiness
+    renderScore()
+    if (innerWidth <= 760) rdBadgeBox.scrollIntoView({block:"center",behavior:reduced.matches?"instant":"smooth"})
   }
 
   if (data && data.steward) {
+    state.steward = data.steward
     renderStewardQueue(data.steward)
   }
 }

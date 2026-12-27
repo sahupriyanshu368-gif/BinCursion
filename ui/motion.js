@@ -110,6 +110,7 @@ function setupMotion(shell) {
   loadGsapRuntime().then(({ gsap, ScrollTrigger }) => {
     if (!gsap || !shell.isConnected || signal?.aborted) return
 
+    if (shell.querySelector(".schemes-page, .sorter-page") && matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const scroller = shell.closest(".stMain") || undefined
     const context = gsap.context(() => {
       // 1. Subtle first-paint hero entrance for above-the-fold copy

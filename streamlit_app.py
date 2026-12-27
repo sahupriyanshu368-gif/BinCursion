@@ -122,7 +122,7 @@ HOME_SETUP = {
     "wet": (
         "Keep the green bin near the kitchen counter",
         "Put fruit peels, loose tea leaves and leftover food here. Remove wrappers and drain excess liquid first.",
-        "Green wheeled bin on the kitchen floor in front of the counter",
+        "Green bin tucked under a kitchen counter between wooden cabinets",
     ),
     "dry": (
         "Choose a sheltered balcony corner",
@@ -132,12 +132,12 @@ HOME_SETUP = {
     "sanitary": (
         "Keep wrapping paper near the bathroom bin",
         "Wrap used pads and diapers securely before putting them in a separate covered bin. Keep them apart from recyclables.",
-        "Red wheeled bin between a washbasin and a stool with newspapers",
+        "Small red bin beside a washbasin and a stool with folded paper",
     ),
     "special-care": (
         "Set aside a dry shelf for spent batteries",
         "Keep spent batteries separate from household waste and out of children’s reach. Verify the collection point before handover.",
-        "Black wheeled bin below a high shelf with a closed battery box",
+        "Compact black bin beside a closed battery box on a dry shelf",
     ),
 }
 
@@ -205,10 +205,8 @@ def transition_html(mark):
 
 def _screen_signature(name):
     files = ["mark.svg", "navbar.html", "ward.html", "footer.html", "preview.html", "tokens.css", "navbar.css", "transition.css", "toast.css", "footer.css", "motion.js", "transition.js", "toast.js", "navbar.js", name + ".html", name + ".css", name + ".js"]
-    if name in {"guide", "bins", "sorter", "journey"}:
+    if name in {"guide", "bins", "journey"}:
         files.append("models.js")
-    if name == "sorter":
-        files.append("kitchen.js")
     if name == "journey":
         files.append("vehicle.js")
     if name == "guide":
@@ -238,7 +236,7 @@ def _build_screen(name, _sig):
         js_files.append("not_found.js")
     else:
         js_files.append(name + ".js")
-    if name in {"guide", "bins", "sorter", "journey"}:
+    if name in {"guide", "bins", "journey"}:
         js_files.append("models.js")
     context = asset("ward.html")
     if name == "guide":
@@ -253,7 +251,6 @@ def _build_screen(name, _sig):
     elif name == "bins":
         body = body.replace("{{catalog_json}}", catalog_payload_json())
     elif name == "sorter":
-        js_files.append("kitchen.js")
         body = body.replace("{{sorter_presets_json}}", sorter_presets_json())
     elif name == "journey":
         js_files.append("vehicle.js")
@@ -329,7 +326,7 @@ def schemes_response(event, *, session=None, db_path=None):
                 store["steward_authorized"] = False
                 authorized = False
                 result["steward"]["authorized"] = False
-                result["steward"]["error"] = "Passcode not recognised. Check BINCURSION_STEWARD_CODE."
+                result["steward"]["error"] = "Passcode not recognised. Check it and try again."
         elif action == "steward_lock":
             store["steward_authorized"] = False
             authorized = False

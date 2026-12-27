@@ -233,14 +233,25 @@ function renderPage({ parentElement, data, setStateValue }) {
   }
 
   function askCondition(prompt) {
+    state.prompt = prompt
     setActiveBin("")
     const card = make("div", undefined, "clarify-card condition-check")
     const header = make("div", undefined, "stage-header", card)
     make("span", t("res.cond_pill", "Condition check · Verify before sorting"), "stage-pill", header)
     action(t("res.clear", "Clear"), () => { clear(); search("") }, "stage-clear", header)
-    make("h2", prompt.question, undefined, card)
+    const hindi = {
+      "BC-W074": ["क्या डिब्बा साफ़, सूखा और बिना कोटिंग का है?", "हाँ, तेल या खाना नहीं लगा है", "नहीं, दाग या कोटिंग है"],
+      "BC-W138": ["क्या यह खराब हो चुका घुमावदार CFL बल्ब है?", "हाँ, घुमावदार CFL है", "नहीं, दूसरे तरह का है"],
+      "BC-W110": ["क्या पेय की काँच की बोतल साफ़, खाली और साबुत है?", "हाँ, तीनों बातें सही हैं", "नहीं"],
+      "BC-W153": ["क्या यह घर में इस्तेमाल होने वाला टूटा पारा थर्मामीटर है?", "हाँ, पारा वाला है और टूट गया है", "नहीं, डिजिटल है या पता नहीं"],
+      "BC-W157": ["क्या यह घर में इस्तेमाल हुई सिरिंज है जिसमें सुई नहीं लगी है?", "हाँ, सुई नहीं लगी है", "नहीं, सुई लगी है"],
+      "BC-W156": ["क्या यह घर में इस्तेमाल हुई इंसुलिन सिरिंज है जिसमें सुई लगी है?", "हाँ, सुई लगी इंसुलिन सिरिंज है", "नहीं"]
+    }[prompt.id]
+    const translated = page.closest(".shell").dataset.lang === "hi" && hindi
+    const [question, yes, no] = translated || [prompt.question, prompt.yes, prompt.no]
+    make("h2", question, undefined, card)
     const choices = make("div", undefined, "clarify-actions", card)
-    for (const [answer, label] of [["yes", prompt.yes], ["no", prompt.no], ["unsure", t("res.not_sure", "I’m not sure")]]) {
+    for (const [answer, label] of [["yes", yes], ["no", no], ["unsure", t("res.not_sure", "I’m not sure")]]) {
       action(label, () => send({
         answer, id: prompt.id, confirmed: answer === "yes"
       }), "option", choices).dataset.answer = answer
@@ -326,6 +337,10 @@ function renderPage({ parentElement, data, setStateValue }) {
     shellNode.addEventListener("bc-lang-change", event => {
       lang = event.detail.lang
       updateCopy()
+      if (state.prompt && results.querySelector(".condition-check")) {
+        results.replaceChildren()
+        askCondition(state.prompt)
+      }
     }, { signal })
     updateCopy()
 
@@ -693,6 +708,8 @@ function renderPage({ parentElement, data, setStateValue }) {
         showOtherWard()
       }
     }, { signal })
+    const selectedLocality = shellNode.querySelector("#locality-select")?.value
+    if (BHOPAL_LOCALITIES[selectedLocality]?.ward === "other") showOtherWard()
     const otherBtn = find("#other")
     if (otherBtn) otherBtn.onclick = () => {
       shellNode.bcSetLocality?.("other")
@@ -703,7 +720,6 @@ function renderPage({ parentElement, data, setStateValue }) {
       confirmBtn.onclick = () => {
         shellNode.bcSetLocality?.("arera-48")
         activateWard48()
-        send()
         input.focus()
       }
     }
@@ -717,7 +733,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       if (input.value.trim().length < 2) {
         clear()
         const panel = make("div", undefined, "stage-panel")
-        make("p", "Enter at least two characters to search.", "result-heading", panel)
+        make("p", lang === "hi" ? "खोजने के लिए कम से कम दो अक्षर लिखें।" : "Enter at least two characters to search.", "result-heading", panel)
         input.focus()
         return
       }

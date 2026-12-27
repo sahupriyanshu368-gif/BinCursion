@@ -248,6 +248,8 @@ a{color:inherit}
 
 /* Dev launcher pill */
 .dev{position:fixed;bottom:18px;right:18px;left:auto;z-index:40;margin:0}
+.shell:has(> :is(.sorter-page,.schemes-page)){position:relative}
+:is(.sorter-page,.schemes-page) ~ .dev{position:absolute}
 .dev .dev-open{
   display:inline-flex;align-items:center;gap:8px;background:#302522;color:white;text-decoration:none;
   font:600 14px 'DM Sans',sans-serif;border-radius:16px;min-height:42px;padding:0 16px;
@@ -294,17 +296,30 @@ a{color:inherit}
   .topbar .loc-popover{right:3dvw;top:calc(100% + 6px)}
   .brand{font-size:21px;gap:5px}.brand svg{width:32px;height:32px}
 }
+@media(max-width:560px){
+  .nav-right,.location{min-width:0;flex-shrink:1}
+  #area{min-width:0;max-width:100%}
+  #area .chevron{flex-shrink:0}
+  #ward-label{font-size:15px;white-space:normal;text-wrap:balance}
+  [data-lang=hi] #ward-label{font-size:13px;line-height:1.25}
+}
 @media(max-width:480px){
   .bar{gap:4px}.bar .menu{width:34px;flex-shrink:0}.brand{font-size:17px;gap:4px}.brand svg{width:28px;height:28px}
   .lang-toggle{min-height:30px;padding:2px;font-size:10.5px}
   .lang-toggle .lang-opt{padding:4px 6px}
-  #area{gap:4px;min-width:0;padding:4px 6px 4px 5px;border-radius:12px}
+  #area{gap:4px;padding:4px 6px 4px 5px;border-radius:12px}
   #area .pin{width:24px;height:24px;padding:4px;border-radius:8px}
   .loc-kicker{font-size:9.5px}
   #ward-label{font-size:13.5px}
+  [data-lang=hi] #ward-label{font-size:12px}
   .dev{bottom:12px;right:12px;left:auto}
 }
 @media(max-width:365px){
   #area .pin{display:none}
   .brand{font-size:17px}
+}
+@media(max-width:345px){
+  .bar .brand{font-size:15px;gap:2px}
+  .bar .brand svg{width:23px;height:23px}
+  .lang-toggle .lang-opt{padding-inline:4px}
 }

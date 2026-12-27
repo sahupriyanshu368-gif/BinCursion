@@ -18,18 +18,18 @@ def check_sorter():
         page.locator(".sr-bucket").first.wait_for(timeout=15000)
         expect(page.locator("#sr-board-title")).to_have_text("Kitchen Garbage Sorting")
 
-        # 1. Full-bleed 3D Kitchen interaction: select Banana peel -> drop into Green Wet bin
-        page.locator('[data-item-id="banana"]').click()
-        page.locator('[data-bin-zone="wet"]').click()
-        expect(page.locator("#sr-world-counter")).to_contain_text("1 / 7")
-        expect(page.locator("#sr-drop-feedback")).to_be_visible()
-
-        # The game also works without a pointer.
-        page.locator('[data-item-id="tomato"]').press("Enter")
-        page.locator('[data-bin-zone="wet"]').press("Space")
-        expect(page.locator("#sr-world-counter")).to_contain_text("2 / 7")
-        page.locator("#sr-world-reset").click()
-        expect(page.locator(".sr-item-token")).to_have_count(7)
+        board = page.locator(".sr-clipboard-wrap")
+        expect(page.locator(".sorter-page canvas")).to_have_count(0)
+        expect(board).to_be_in_viewport(ratio=0.32)
+        assert board.evaluate("el => new DOMMatrix(getComputedStyle(el).transform).b < -0.04")
+        page.locator(".stMain").evaluate("el => el.scrollTop = 460")
+        expect(board).to_have_css("transform", "none")
+        page.emulate_media(reduced_motion="reduce")
+        page.locator(".stMain").evaluate("el => el.scrollTop = 0")
+        expect(board).to_have_css("transform", "none")
+        page.emulate_media(reduced_motion="no-preference")
+        page.locator('.sr-stream-pill[data-stream="all"]').press("End")
+        expect(page.locator('.sr-stream-pill[data-stream="special-care"]')).to_be_focused()
         for stream in ("wet", "dry", "sanitary", "special-care"):
             page.locator(f'.sr-stream-pill[data-stream="{stream}"]').click()
             expect(page.locator(".sr-chk-row")).to_have_count(3)

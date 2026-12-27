@@ -91,12 +91,14 @@ function setupBar(shell) {
   if (!bar || !menu) return signal
 
   const currentPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/"
+  const directMatch = Array.from(shell.querySelectorAll("#links .nav-top-link"))
+    .some(link => link.getAttribute("href") === currentPath)
   shell.querySelectorAll("#links a[href]").forEach(link => {
     const href = (link.getAttribute("href") || "/").replace(/\/+$/, "") || "/"
     if (href === currentPath) {
       link.setAttribute("aria-current", "page")
       const parentGroup = link.closest(".nav-group")?.querySelector(".nav-drop-btn")
-      if (parentGroup) parentGroup.dataset.groupActive = "true"
+      if (parentGroup && !directMatch) parentGroup.dataset.groupActive = "true"
     } else {
       link.removeAttribute("aria-current")
     }
