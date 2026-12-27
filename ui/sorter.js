@@ -83,6 +83,7 @@ function renderPage({ parentElement, data, setStateValue }) {
       try {
         await navigator.clipboard.writeText(state.lastChecklist)
         copyBtn.textContent = "Copied ✓"
+        window.bcToast?.("Ward 48 sorting checklist copied to clipboard.", { type: "success", title: "Checklist copied" })
         setTimeout(() => { copyBtn.textContent = "Copy checklist" }, 1800)
       } catch {
         copyBtn.textContent = "Press Ctrl+C to copy"

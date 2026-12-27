@@ -32,13 +32,13 @@
   --stream-special: #1f2937;
   --stream-special-bg: #f3f4f6;
 
-  /* Typography Families */
+  /* Typography Families (Caveat + Kalam for authentic bilingual EN/HI handwritten feel) */
   --font-display: 'Anton', Impact, sans-serif;
-  --font-hero: 'Archivo', 'DM Sans', sans-serif;
-  --font-ui: 'DM Sans', system-ui, sans-serif;
+  --font-hero: 'Archivo', 'Noto Sans Devanagari', 'DM Sans', sans-serif;
+  --font-ui: 'DM Sans', 'Noto Sans Devanagari', system-ui, sans-serif;
   --font-serif: 'Fraunces', Georgia, serif;
   --font-italic: 'Instrument Serif', Georgia, serif;
-  --font-hand: 'Caveat', cursive;
+  --font-hand: 'Caveat', 'Kalam', cursive;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   /* Architectural Layout, Elevation & Nested Radii */

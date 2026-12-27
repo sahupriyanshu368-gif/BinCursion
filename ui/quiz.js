@@ -168,7 +168,20 @@ function renderPage({ parentElement }) {
         } else {
           streak = 0
         }
-        if (q.is_safety_trap && ok) safetyOk++
+        if (q.is_safety_trap && ok) {
+          safetyOk++
+          window.bcToast?.("Nice catch! Spotting contamination & hazard traps protects Ward 48 crews.", {
+            type: "success",
+            title: "Safety trap caught",
+            duration: 3000
+          })
+        } else if (q.is_safety_trap && !ok) {
+          window.bcToast?.("Tricky safety trap! Read the yellow prep box below before moving on.", {
+            type: "warning",
+            title: "Contamination alert",
+            duration: 3200
+          })
+        }
         history.push({ q, pick, ok })
 
         quizApp.querySelectorAll(".q-choice").forEach(b => {

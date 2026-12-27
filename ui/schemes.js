@@ -28,8 +28,20 @@ function renderPage({ parentElement, data, setStateValue }) {
   const workbench = find("#st-workbench")
   const filtersWrap = find("#st-filters")
   const queueWrap = find("#st-queue")
+  const rdRaw = find("#schemes-readiness-data")
+  const rdChecksWrap = find("#rd-checks")
+  const rdReport = find("#rd-report")
+  const rdScore = find("#rd-score")
+  const rdGrade = find("#rd-grade")
+  const rdBadgeBox = find("#rd-badge-box")
+  const rdCalcBtn = find("#rd-calc-btn")
 
-  const state = root.schemesState ??= { seq: 0, activeId: schemes[0]?.id || "", lastStewardSig: "" }
+  let readinessDef = { checks: [] }
+  if (rdRaw) {
+    try { readinessDef = JSON.parse(rdRaw.textContent) } catch { readinessDef = { checks: [] } }
+  }
+
+  const state = root.schemesState ??= { seq: 0, activeId: schemes[0]?.id || "", lastStewardSig: "", readinessAnswers: {} }
 
   function sendEvent(payload) {
     state.seq++
@@ -93,9 +105,11 @@ function renderPage({ parentElement, data, setStateValue }) {
       if (steward?.error) {
         noticeNode.dataset.tone = "error"
         noticeNode.textContent = steward.error
+        window.bcToast?.(steward.error, { type: "error", title: "Steward access" })
       } else if (steward?.message) {
         noticeNode.dataset.tone = "ok"
         noticeNode.textContent = steward.message
+        window.bcToast?.(steward.message, { type: "success", title: "Steward queue" })
       }
     }
 
@@ -271,6 +285,33 @@ function renderPage({ parentElement, data, setStateValue }) {
         btn.onclick = () => sendEvent({ action: "steward_filter", status: btn.dataset.filter })
       }
     }
+
+    if (rdChecksWrap && Array.isArray(readinessDef.checks)) {
+      rdChecksWrap.replaceChildren()
+      for (const chk of readinessDef.checks) {
+        const label = document.createElement("label")
+        label.className = "rd-check-row"
+        const cb = document.createElement("input")
+        cb.type = "checkbox"
+        cb.dataset.key = chk.key
+        cb.onchange = () => {
+          state.readinessAnswers[chk.key] = cb.checked
+          label.classList.toggle("is-on", cb.checked)
+        }
+        const textWrap = document.createElement("div")
+        const strong = document.createElement("strong")
+        strong.textContent = chk.title_en
+        const small = document.createElement("small")
+        small.textContent = `${chk.title_hi} · ${chk.stream}`
+        textWrap.append(strong, small)
+        label.append(cb, textWrap)
+        rdChecksWrap.append(label)
+      }
+    }
+
+    if (rdCalcBtn) {
+      rdCalcBtn.onclick = () => sendEvent({ action: "evaluate_readiness", answers: { ...state.readinessAnswers } })
+    }
   }
 
   if (data && data.summary) {
@@ -287,11 +328,51 @@ function renderPage({ parentElement, data, setStateValue }) {
 
   if (data && data.seq === state.seq && data.submitted && statusNode) {
     const rec = data.submitted
-    statusNode.textContent = rec.duplicate
+    const msg = rec.duplicate
       ? `Report #${rec.id} already logged in this hour (duplicate-safe).`
       : `Report #${rec.id} logged anonymously to Ward 48 steward queue.`
+    statusNode.textContent = msg
+    window.bcToast?.(msg, { type: rec.duplicate ? "info" : "success", title: "Ward 48 Report" })
     if (!rec.duplicate && find("#fb-note")) find("#fb-note").value = ""
     if (typeof bcAnimateSwap === "function") bcAnimateSwap(statusNode, { y: 8, duration: 0.34 })
+  }
+
+  if (data && data.seq === state.seq && data.readiness && rdReport) {
+    const rd = data.readiness
+    if (rdScore) rdScore.textContent = `${rd.score}%`
+    if (rdGrade) rdGrade.textContent = rd.grade
+    if (rdBadgeBox) rdBadgeBox.dataset.risk = rd.risk_level
+    rdReport.replaceChildren()
+    const hl = document.createElement("p")
+    hl.className = "rd-headline"
+    hl.textContent = rd.headline
+    rdReport.append(hl)
+    if (!rd.priority_fixes.length) {
+      const ok = document.createElement("p")
+      ok.className = "rd-hint"
+      ok.textContent = "All 6 source-segregation checks passed! Keep sharing the fridge chart with your household."
+      rdReport.append(ok)
+    } else {
+      for (const fix of rd.priority_fixes.slice(0, 4)) {
+        const box = document.createElement("div")
+        box.className = "rd-fix-item"
+        box.dataset.sev = fix.severity
+        box.innerHTML =
+          `<b>${fix.severity} · ${fix.stream} (${fix.rule_id})</b>` +
+          `<p>${fix.fix_action}</p>` +
+          `<small>${fix.legal_basis}</small>`
+        rdReport.append(box)
+      }
+    }
+    const note = document.createElement("small")
+    note.className = "rd-hint"
+    note.textContent = rd.handover_note
+    rdReport.append(note)
+    window.bcToast?.(
+      `${rd.grade} (${rd.score}%) — ${rd.priority_fixes.length} priority fix(es) generated.`,
+      { type: rd.risk_level === "low" ? "success" : "warning", title: "Ward 48 Readiness" }
+    )
+    if (typeof bcAnimateSwap === "function") bcAnimateSwap(rdReport, { y: 10, duration: 0.35 })
   }
 
   if (data && data.steward) {

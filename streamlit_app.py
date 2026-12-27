@@ -25,6 +25,7 @@ from bincursion.journey import journey_payload
 from bincursion.locality import resolve_locality
 from bincursion.lookup import response
 from bincursion.quiz import build_quiz_bank
+from bincursion.readiness import evaluate_readiness, readiness_payload
 from bincursion.sorter import PRESET_BASKETS, sort_basket
 from ui.components import catalog_view
 
@@ -66,6 +67,11 @@ def journey_payload_json():
 @cache
 def i18n_payload_json():
     return json.dumps(i18n_payload(), ensure_ascii=False).replace("</", "<\\/")
+
+
+@cache
+def readiness_payload_json():
+    return json.dumps(readiness_payload(), ensure_ascii=False).replace("</", "<\\/")
 
 
 @cache
@@ -239,7 +245,7 @@ def transition_html(mark):
 
 
 def _screen_signature(name):
-    files = ["mark.svg", "navbar.html", "footer.html", "preview.html", "tokens.css", "navbar.css", "transition.css", "footer.css", "motion.js", "transition.js", "navbar.js", name + ".html", name + ".css", name + ".js"]
+    files = ["mark.svg", "navbar.html", "footer.html", "preview.html", "tokens.css", "navbar.css", "transition.css", "toast.css", "footer.css", "motion.js", "transition.js", "toast.js", "navbar.js", name + ".html", name + ".css", name + ".js"]
     if name in {"guide", "bins"}:
         files.append("models.js")
     if name == "guide":
@@ -263,8 +269,8 @@ def _build_screen(name, _sig):
         )
     header = asset("navbar.html").replace("{{mark}}", mark)
     footer = asset("footer.html").replace("{{mark}}", mark)
-    css_files = ["tokens.css", "navbar.css", "transition.css", name + ".css"]
-    js_files = ["motion.js", "transition.js", "navbar.js"]
+    css_files = ["tokens.css", "navbar.css", "transition.css", "toast.css", name + ".css"]
+    js_files = ["motion.js", "transition.js", "toast.js", "navbar.js"]
     if name == "not_found":
         js_files.append("not_found.js")
     else:
@@ -293,7 +299,10 @@ def _build_screen(name, _sig):
     elif name == "quiz":
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{quiz_json}}", quiz_payload_json())
-    elif name in {"rankings", "map", "schemes"}:
+    elif name == "schemes":
+        context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
+        body = body.replace("{{civic_json}}", civic_payload_json()).replace("{{readiness_json}}", readiness_payload_json())
+    elif name in {"rankings", "map"}:
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{civic_json}}", civic_payload_json())
     elif name == "articles":
@@ -391,6 +400,8 @@ def schemes_response(event, *, session=None, db_path=None):
                 )
             except (TypeError, ValueError):
                 result["steward"]["error"] = "Could not update report status."
+        elif action == "evaluate_readiness":
+            result["readiness"] = evaluate_readiness(event.get("answers"))
         elif event.get("report_type"):
             try:
                 record = submit_report(

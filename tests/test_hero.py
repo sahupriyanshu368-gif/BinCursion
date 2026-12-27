@@ -111,11 +111,16 @@ def test_bilingual_ui_telemetry_and_visual_quiz_markup():
     schemes_html = (ROOT / "ui" / "schemes.html").read_text(encoding="utf-8")
 
     assert 'id="lang-toggle"' in navbar_html
+    assert 'id="nav-tools"' in navbar_html
+    assert 'id="nav-bhopal"' in navbar_html
     assert 'class="bin-lbl-text"' in guide_html
     assert 'data-hi="गीला कचरा"' in guide_html
     assert 'id="quiz-modes"' in quiz_html
     assert 'qz-bin-grid' in quiz_js
     assert 'id="st-telemetry"' in schemes_html
+    assert 'id="readiness-audit"' in schemes_html
+    assert "Kalam" in (ROOT / "ui" / "fonts.css").read_text(encoding="utf-8")
+    assert (ROOT / "ui" / "toast.js").exists() and (ROOT / "ui" / "toast.css").exists()
 
 
 def test_app_starts_cleanly():

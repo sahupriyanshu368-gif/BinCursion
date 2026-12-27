@@ -218,6 +218,12 @@ function renderPage({ parentElement, data, setStateValue }) {
     flagLink.href = "/schemes"
     flagLink.target = "_self"
 
+    window.bcToast?.("No verified Ward 48 rule matched. Never guess—verify before disposing.", {
+      type: "warning",
+      title: "Safe Unknown",
+      duration: 3600
+    })
+
     if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.44 })
   }
 
@@ -811,6 +817,15 @@ function renderPage({ parentElement, data, setStateValue }) {
     const studioLink = make("a", `Browse ${data.category} bin in 3D →`, "result-secondary-link", foot)
     studioLink.href = "/bins?stream=" + encodeURIComponent(data.category)
     studioLink.target = "_self"
+
+    if (data.category === "Special care" || data.category === "Sanitary") {
+      window.bcToast?.(
+        data.category === "Special care"
+          ? "Domestic hazardous item — keep dry and completely separate from kitchen bins."
+          : "Wrap securely in paper before placing in the Red Sanitary bin.",
+        { type: "error", title: `${data.category} safety reminder`, duration: 3800 }
+      )
+    }
 
     if (typeof bcAnimateSwap === "function") bcAnimateSwap(card, { y: 14, duration: 0.44 })
   } else if (state.query.trim()) {

@@ -418,6 +418,171 @@
   font-weight: 600;
 }
 
+/* Ward 48 Household Source-Segregation Readiness Audit */
+.readiness-band {
+  padding: 6px 0 28px;
+}
+
+.rd-card {
+  background: var(--card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card-lg);
+  box-shadow: var(--shadow-card);
+  padding: clamp(24px, 3.6vw, 38px);
+}
+
+.rd-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.rd-head h2 {
+  font-family: var(--font-hero);
+  font-size: clamp(24px, 2.8vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  margin: 0 0 8px;
+}
+
+.rd-head p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 62ch;
+}
+
+.rd-badge-box {
+  min-width: 148px;
+  padding: 12px 18px;
+  border-radius: 20px;
+  background: #faf5ee;
+  border: 1.5px solid var(--border-subtle);
+  text-align: center;
+}
+.rd-badge-box[data-risk="low"] { background: #eefaf1; border-color: rgba(21, 128, 61, 0.35); }
+.rd-badge-box[data-risk="moderate"] { background: #eff4ff; border-color: rgba(29, 78, 216, 0.30); }
+.rd-badge-box[data-risk="high"] { background: #fef0f0; border-color: rgba(185, 28, 28, 0.32); }
+
+.rd-badge-box strong {
+  display: block;
+  font: 900 30px/1.05 var(--font-hero);
+  color: var(--ink);
+}
+.rd-badge-box span {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.rd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.rd-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rd-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 16px;
+  background: #fcfaf5;
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+.rd-check-row:hover { border-color: rgba(197, 46, 33, 0.32); }
+.rd-check-row.is-on { background: #eefaf1; border-color: rgba(21, 128, 61, 0.32); }
+
+.rd-check-row input {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  accent-color: #15803d;
+  flex-shrink: 0;
+}
+
+.rd-check-row strong {
+  display: block;
+  font-size: 14.5px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.rd-check-row small {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.rd-report {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: #faf6ef;
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rd-hint { margin: 0; font-size: 14.5px; color: var(--muted); }
+.rd-headline { margin: 0; font: 700 15.5px/1.4 var(--font-ui); color: var(--ink); }
+
+.rd-fix-item {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--red);
+}
+.rd-fix-item[data-sev="high"] { border-left-color: #b45309; }
+.rd-fix-item[data-sev="medium"] { border-left-color: #1d4ed8; }
+.rd-fix-item b { display: block; font-size: 12px; text-transform: uppercase; color: var(--red); margin-bottom: 3px; }
+.rd-fix-item[data-sev="high"] b { color: #b45309; }
+.rd-fix-item[data-sev="medium"] b { color: #1d4ed8; }
+.rd-fix-item p { margin: 0; font-size: 13.5px; line-height: 1.45; color: var(--ink); }
+.rd-fix-item small { display: block; margin-top: 4px; font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); }
+
+.rd-actions {
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.rd-calc-btn {
+  min-height: 46px;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  background: var(--red);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 14.5px;
+  cursor: pointer;
+}
+.rd-calc-btn:hover { background: var(--red-deep); }
+
+@media (max-width: 860px) {
+  .rd-grid { grid-template-columns: 1fr; }
+}
+
 .st-workbench { margin-top: 22px; }
 
 .st-kpis {

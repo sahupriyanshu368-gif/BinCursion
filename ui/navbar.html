@@ -7,19 +7,57 @@
     <nav id="links" aria-label="Main">
       <a href="/" target="_self"><span data-i18n="nav.home">Home</span></a>
       <a href="/bins" target="_self"><span data-i18n="nav.bins">Bins</span></a>
-      <a href="/sorter" target="_self"><span data-i18n="nav.sorter">Sorter</span></a>
-      <a href="/journey" target="_self"><span data-i18n="nav.journey">Journey</span></a>
-      <a href="/rankings" target="_self"><span data-i18n="nav.rankings">Rankings</span></a>
-      <a href="/map" target="_self"><span data-i18n="nav.map">Map</span></a>
-      <a href="/schemes" target="_self"><span data-i18n="nav.schemes">Schemes</span></a>
-      <a href="/articles" target="_self"><span data-i18n="nav.articles">Guides</span></a>
-      <a href="/quiz" target="_self"><span data-i18n="nav.quiz">Quiz</span></a>
+
+      <div class="nav-group">
+        <button type="button" class="nav-drop-btn" data-panel="nav-tools" aria-expanded="false" aria-controls="nav-tools">
+          <span data-i18n="nav.tools">Tools</span>
+          <svg class="nav-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="panel nav-menu-panel" id="nav-tools" hidden>
+          <a class="nav-menu-item" href="/sorter" target="_self">
+            <strong data-i18n="nav.sorter">Kitchen Basket Sorter</strong>
+            <small>Sort up to 25 items &amp; print Ward 48 fridge chart</small>
+          </a>
+          <a class="nav-menu-item" href="/journey" target="_self">
+            <strong data-i18n="nav.journey">Waste Journey &amp; Impact</strong>
+            <small>Trace 3-stage recovery &amp; simulate mixing mistakes</small>
+          </a>
+          <a class="nav-menu-item" href="/quiz" target="_self">
+            <strong data-i18n="nav.quiz">Ward 48 Sorting Quiz</strong>
+            <small>Interactive 3D bin practice with safety clues</small>
+          </a>
+        </div>
+      </div>
+
+      <div class="nav-group">
+        <button type="button" class="nav-drop-btn" data-panel="nav-bhopal" aria-expanded="false" aria-controls="nav-bhopal">
+          <span data-i18n="nav.bhopal">Bhopal</span>
+          <svg class="nav-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="panel nav-menu-panel" id="nav-bhopal" hidden>
+          <a class="nav-menu-item" href="/map" target="_self">
+            <strong data-i18n="nav.map">Ward Coverage Map</strong>
+            <small>Satellite &amp; terrain view + colony disambiguation</small>
+          </a>
+          <a class="nav-menu-item" href="/rankings" target="_self">
+            <strong data-i18n="nav.rankings">Swachh Rankings</strong>
+            <small>Official 2023 to 2025–26 clean city leaderboard</small>
+          </a>
+          <a class="nav-menu-item" href="/schemes" target="_self">
+            <strong data-i18n="nav.schemes">Schemes &amp; Steward Queue</strong>
+            <small>SWM 2026, readiness check &amp; anonymous reports</small>
+          </a>
+          <a class="nav-menu-item" href="/articles" target="_self">
+            <strong data-i18n="nav.articles">Field Guides &amp; Audit</strong>
+            <small>6 resident guides, 11-site matrix &amp; 224-case audit</small>
+          </a>
+        </div>
+      </div>
     </nav>
     <div class="nav-right">
-      <button type="button" class="lang-toggle" id="lang-toggle" aria-label="Switch language between English and Hindi" aria-pressed="false" title="Toggle English / हिंदी">
+      <button type="button" class="lang-toggle" id="lang-toggle" data-active-lang="en" aria-label="Switch language between English and Hindi" aria-pressed="false" title="Switch English / हिंदी">
         <span class="lang-opt" data-lang="en">EN</span>
-        <span class="lang-sep" aria-hidden="true">/</span>
-        <span class="lang-opt" data-lang="hi">हिं</span>
+        <span class="lang-opt" data-lang="hi">हिंदी</span>
       </button>
       {{context}}
     </div>

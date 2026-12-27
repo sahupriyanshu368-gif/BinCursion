@@ -7,8 +7,13 @@ function setupBar(shell) {
   const currentPath = (window.location.pathname || "/").replace(/\/+$/, "") || "/"
   shell.querySelectorAll("#links a[href]").forEach(link => {
     const href = (link.getAttribute("href") || "/").replace(/\/+$/, "") || "/"
-    if (href === currentPath) link.setAttribute("aria-current", "page")
-    else link.removeAttribute("aria-current")
+    if (href === currentPath) {
+      link.setAttribute("aria-current", "page")
+      const parentGroup = link.closest(".nav-group")?.querySelector(".nav-drop-btn")
+      if (parentGroup) parentGroup.dataset.groupActive = "true"
+    } else {
+      link.removeAttribute("aria-current")
+    }
     if (href.startsWith("/#")) {
       link.addEventListener("click", event => {
         const targetId = href.slice(2)
@@ -61,7 +66,14 @@ function setupBar(shell) {
   try { savedLang = localStorage.getItem("bc_lang") || "en" } catch {}
   applyLang(savedLang)
   if (langBtn) {
-    langBtn.onclick = () => applyLang(shell.dataset.lang === "hi" ? "en" : "hi")
+    langBtn.onclick = () => {
+      const next = shell.dataset.lang === "hi" ? "en" : "hi"
+      applyLang(next)
+      shell.bcToast?.(
+        next === "hi" ? "हिंदी मोड चालू हो गया है — मुख्य लेबल और डिब्बे हिंदी में दिखेंगे।" : "Switched interface back to English mode.",
+        { type: "info", title: next === "hi" ? "भाषा: हिंदी" : "Language: English", duration: 2800 }
+      )
+    }
   }
   let active
   function close(restore = false) {
@@ -117,6 +129,7 @@ function setupBar(shell) {
 
 export default function mount(component) {
   const shell = component.parentElement.querySelector(".shell")
+  if (typeof setupToasts === "function") setupToasts(shell)
   shell.listeners ??= setupBar(shell)
   if (typeof setupTransitions === "function") setupTransitions(shell)
   if (typeof setupMotion === "function") setupMotion(shell)

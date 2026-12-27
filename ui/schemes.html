@@ -88,6 +88,34 @@
     </div>
   </section>
 
+  <section class="readiness-band" id="readiness-audit" aria-labelledby="rd-heading">
+    <div class="sc-inner">
+      <div class="rd-card">
+        <div class="rd-head">
+          <div>
+            <span class="fb-eyebrow">HLT-WM-07 · Source Segregation Check</span>
+            <h2 id="rd-heading">Ward 48 Household Readiness Audit</h2>
+            <p>Tick the habits your household already follows to compute your live source-segregation score and see priority safety fixes backed by SWM Rules, 2026.</p>
+          </div>
+          <div class="rd-badge-box" id="rd-badge-box">
+            <strong id="rd-score">0%</strong>
+            <span id="rd-grade">Check your setup</span>
+          </div>
+        </div>
+        <div class="rd-grid">
+          <div class="rd-checks" id="rd-checks"></div>
+          <div class="rd-report" id="rd-report" aria-live="polite">
+            <p class="rd-hint">Toggle any habit on the left and click <strong>Calculate readiness</strong> to generate your Ward 48 action plan.</p>
+          </div>
+        </div>
+        <div class="rd-actions">
+          <button type="button" class="rd-calc-btn" id="rd-calc-btn">Calculate Ward 48 readiness →</button>
+          <a class="sc-try" href="/sorter" target="_self">Print fridge chart in Sorter →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="steward-band" id="steward-review" aria-labelledby="steward-heading">
     <div class="sc-inner">
       <div class="steward-card">
@@ -145,4 +173,5 @@
   </section>
 
   <script type="application/json" id="schemes-civic-data">{{civic_json}}</script>
+  <script type="application/json" id="schemes-readiness-data">{{readiness_json}}</script>
 </div>
