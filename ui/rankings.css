@@ -340,7 +340,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
+  gap: 9px;
 }
 
 .ticket-stat-lbl {
@@ -391,7 +391,7 @@
 }
 
 @media (max-width: 560px) {
-  .rk-inner, .rankings-page ~ .dev { width: calc(100% - 28px); }
+  .rk-inner { width: calc(100% - 28px); }
   .rk-hero, .rk-body { padding-block: 28px; }
   .ticket-left { padding: 18px 18px; }
   .ticket-top-row { flex-wrap: wrap; gap: 8px; }

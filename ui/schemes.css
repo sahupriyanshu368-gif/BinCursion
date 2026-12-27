@@ -743,7 +743,7 @@
 }
 
 @media (max-width: 560px) {
-  .sc-inner, .schemes-page ~ .dev { width: calc(100% - 28px); }
+  .sc-inner { width: calc(100% - 28px); }
   .sc-hero, .sc-body { padding-block: 28px; }
   .sc-dossier, .sc-feedback-box, .steward-card { padding: 20px 18px; border-radius: 22px; }
   .fb-row { grid-template-columns: 1fr; }

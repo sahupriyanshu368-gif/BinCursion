@@ -1159,7 +1159,7 @@ button { border: 0; background: none; cursor: pointer; }
 }
 
 .catalog i { font: 20px/1 Phosphor; }
-.board { display: grid; align-items: center; grid-template-columns: 24% 52% 24%; padding: 28px 0 18px; gap: 8px; }
+.board { display: grid; align-items: center; grid-template-columns: 24fr 52fr 24fr; padding: 28px 0 18px; gap: 8px; }
 .intro { grid-column: 2; grid-row: 1; text-align: center; }
 .label { font: 700 22px var(--font-hand, Caveat, cursive); color: var(--red, #c52e21); display: inline-flex; align-items: center; gap: 8px; rotate: -2deg; }
 .intro h3 { font: 450 clamp(32px, 3.8vw, 52px)/1.05 var(--font-serif, Fraunces, Georgia); letter-spacing: -0.05em; margin: 10px 0; }
@@ -1429,6 +1429,7 @@ button { border: 0; background: none; cursor: pointer; }
   .ds-playground { grid-template-columns: 1fr; }
   .board { grid-template-columns: 1fr 1fr; }
   .intro { grid-column: 1 / -1; }
+  .wing.left { grid-area: auto; }
   .station { grid-template-columns: 1fr; }
   .controls, .notes { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
   .controls button, .notes button { width: auto; min-width: 112px; min-height: 52px; padding: 8px 14px; }
@@ -1454,6 +1455,8 @@ button { border: 0; background: none; cursor: pointer; }
 }
 
 @media (max-width: 640px) {
+  .board { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .wing { gap: 16px; }
   .ds-topbar { grid-template-columns: auto auto; }
   .ds-topbar-center { display: none; }
   .ds-hero { padding: 18px; }

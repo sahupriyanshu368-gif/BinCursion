@@ -120,24 +120,24 @@ def design_system_payload_json():
 
 HOME_SETUP = {
     "wet": (
-        "Keep a caddy by the kitchen counter",
+        "Keep the green bin near the kitchen counter",
         "Put fruit peels, loose tea leaves and leftover food here. Remove wrappers and drain excess liquid first.",
-        "Green food scrap caddy beside a chopping board",
+        "Green wheeled bin on the kitchen floor in front of the counter",
     ),
     "dry": (
         "Choose a sheltered balcony corner",
         "Empty bottles and let them dry. Flatten clean cardboard and keep it away from rain and food spills.",
-        "Blue bin with clean bottles and flattened cardboard on a covered balcony",
+        "Blue wheeled bin beside flattened cardboard on a covered balcony",
     ),
     "sanitary": (
         "Keep wrapping paper near the bathroom bin",
         "Wrap used pads and diapers securely before putting them in a separate covered bin. Keep them apart from recyclables.",
-        "Covered red pedal bin beside a washbasin and folded newspapers",
+        "Red wheeled bin between a washbasin and a stool with newspapers",
     ),
     "special-care": (
         "Set aside a dry shelf for spent batteries",
         "Keep spent batteries separate from household waste and out of children’s reach. Verify the collection point before handover.",
-        "Closed battery box on a high shelf beside two individually packed cells",
+        "Black wheeled bin below a high shelf with a closed battery box",
     ),
 }
 
@@ -477,6 +477,11 @@ def journey_page():
 
 
 @st.fragment
+def routine_page():
+    screen("routine")(key="routine_page")
+
+
+@st.fragment
 def quiz_page():
     screen("quiz")(key="quiz_page")
 
@@ -491,6 +496,7 @@ pages = [
     st.Page(bins_page, title="3D Bins & Categories · BinCursion", url_path="bins"),
     st.Page(sorter_page, title="Kitchen Basket Sorter · BinCursion", url_path="sorter"),
     st.Page(journey_page, title="Bhopal Waste Journey & Impact · BinCursion", url_path="journey"),
+    st.Page(routine_page, title="Daily Sorting Routine · BinCursion", url_path="routine"),
     st.Page(quiz_page, title="Ward 48 Sorting Quiz · BinCursion", url_path="quiz"),
     st.Page(rankings_page, title="Swachh Survekshan Rankings · BinCursion", url_path="rankings"),
     st.Page(map_page, title="Bhopal Ward Map · BinCursion", url_path="map"),

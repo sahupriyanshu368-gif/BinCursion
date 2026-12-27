@@ -1,4 +1,4 @@
-"""Playwright E2E check for /journey (Bhopal Lifecycle & Contamination Simulator) and /quiz."""
+"""Playwright E2E check for /journey (Bhopal Lifecycle & Contamination Simulator) /quiz and /routine."""
 
 from os import getenv
 
@@ -42,7 +42,7 @@ def check_journey_and_quiz():
         tools.click()
         expect(page.locator("#nav-tools")).to_be_visible()
         expect(tools_labels).to_have_text([
-            "Kitchen Basket Sorter", "Waste Journey & Impact", "Ward 48 Sorting Quiz",
+            "Kitchen Basket Sorter", "Waste Journey & Impact", "Ward 48 Sorting Quiz", "Daily Sorting Routine",
         ])
         bhopal.click()
         expect(page.locator("#nav-bhopal")).to_be_visible()
@@ -57,11 +57,25 @@ def check_journey_and_quiz():
         ])
         tools.click()
         expect(tools_labels).to_have_text([
-            "रसोई के कचरे की छँटाई", "कचरे का सफ़र और असर", "वार्ड 48 कचरा छँटाई क्विज़",
+            "रसोई के कचरे की छँटाई", "कचरे का सफ़र और असर", "वार्ड 48 कचरा छँटाई क्विज़", "रोज़ की कचरा छँटाई",
         ])
         page.locator("#lang-toggle").click()
         expect(page.locator("#lang-toggle")).to_have_attribute("aria-pressed", "false")
         expect(tools_labels.first).to_have_text("Kitchen Basket Sorter")
+
+        if not tools_labels.first.is_visible():
+            tools.click()
+        page.locator('#nav-tools a[href="/routine"]').click()
+        expect(page.locator(".routine h1")).to_have_text("A day of sorting at home")
+        expect(page.locator(".routine img")).to_have_count(5)
+        for image in page.locator(".routine img").all():
+            expect(image).to_have_js_property("complete", True)
+            assert image.evaluate("el => el.naturalWidth > 0")
+        page.locator("#lang-toggle").click()
+        expect(page.locator(".routine h1")).to_have_text("घर में दिन भर की छँटाई")
+        page.locator(".routine-next").click()
+        expect(page.locator(".routine-stop").last).to_be_in_viewport()
+        expect(page.locator(".routine-stop").last).to_contain_text("अगली सुबह")
 
         # Mobile zero-overflow check on /journey
         page.goto(BASE + "/journey")

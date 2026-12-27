@@ -321,7 +321,7 @@
 }
 
 @media (max-width: 560px) {
-  .art-inner, .articles-page ~ .dev { width: calc(100% - 28px); }
+  .art-inner { width: calc(100% - 28px); }
   .art-hero, .art-body { padding-block: 28px; }
   .scenario-report { padding: 20px 18px; border-radius: 22px; }
   .audit-scorecard { grid-template-columns: 1fr; gap: 10px; }

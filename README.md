@@ -32,6 +32,7 @@ A verified category and a local collection arrangement answer different question
 | [Bin studio](http://localhost:3016/bins?stream=Special%20care) | Rotate the selected bin, adjust the lid angle and filter all 169 catalog rules by category. |
 | [Sorter](http://localhost:3016/sorter) | Sort a full multi-item kitchen basket (up to 25 items), flag contamination risks and print a Ward 48 fridge chart. |
 | [Journey](http://localhost:3016/journey) | Trace each bin from kitchen prep to recovery and simulate how mixing mistakes contaminate an entire load. |
+| [Daily Sorting Routine](http://localhost:3016/routine) | Follow a household through four sorting decisions and the next collection in English or Hindi. |
 | [Quiz](http://localhost:3016/quiz) | Practice Ward 48 sorting with visual 3D bin cards, material clues, hazard traps and official legal citations. |
 | [Map](http://localhost:3016/map) | Explore Bhopal and check which areas have local guidance. Only Ward 48 has an active catalog. |
 | [Rankings](http://localhost:3016/rankings) | Compare saved cleanliness rankings for 2023, 2024–25 and 2025–26. |
@@ -101,6 +102,7 @@ Run the browser checks with the local app still running. Chromium needs access t
 .\.venv\Scripts\python.exe tests/browser/conditions_flow.py
 .\.venv\Scripts\python.exe tests/browser/sorter_flow.py
 .\.venv\Scripts\python.exe tests/browser/journey_flow.py
+.\.venv\Scripts\python.exe tests/browser/responsive_flow.py
 ```
 
 ### What the tests cover
@@ -111,6 +113,8 @@ Run the browser checks with the local app still running. Chromium needs access t
 | [Vehicle](tests/browser/vehicle_flow.py) | Loading hatches, rotation, touch, keyboard and static preview |
 | [Bin guide](tests/browser/showcase_flow.py) | Forward and reverse scrolling, category links, example search, small screens and static previews |
 | [Condition prompts](tests/browser/conditions_flow.py) | Positive, negative and unsure answers, citations, mobile layout and keyboard navigation in the audit |
+| [Journey and routine](tests/browser/journey_flow.py) | Contamination simulation, quiz, Tools menu and bilingual sorting story |
+| [Responsive layouts](tests/browser/responsive_flow.py) | Text collisions and horizontal overflow across 14 views from 360 to 2560 px. Set `BINCURSION_SHOTS` to a folder to save screenshots. |
 | [Catalog audit](bincursion/evaluation.py) | Whether the expected rule appears among the suggestions and whether unsupported queries stay unresolved |
 
 Run the audit independently from the project root.
@@ -177,6 +181,6 @@ BinCursion uses its own [SVG mark](ui/mark.svg), Google Fonts and Phosphor icons
 
 The yellow two-compartment van takes its proportions and colour from a [Bhopal collection vehicle photographed by Dainik Bhaskar](https://www.bhaskar.com/local/mp/bhopal/news/now-two-answers-will-have-to-be-given-while-giving-garbage-you-will-also-be-able-to-see-the-live-location-of-the-vehicle-129628377.html). The app renders its own 3D model and uses a still from that model as a fallback. The Hindi labels use [Mukta by Ek Type](https://fontsource.org/fonts/mukta), bundled under the [SIL Open Font License](static/fonts/Mukta-OFL.txt).
 
-Team s1mple used OpenAI Codex to help research and structure the catalog, implement Python search and validation, build the Streamlit interface and interactive Three.js models, write tests, run browser checks and prepare this README. Antigravity helped implement the original bin studio, civic pages, feedback tools and component library. The team is responsible for reviewing the submitted work and explaining its behaviour.
+Team s1mple used OpenAI Codex to help research and structure the catalog, implement Python search and validation, build the Streamlit interface and interactive Three.js models, write tests, run browser checks and prepare this README. Antigravity helped implement the original bin studio, civic pages, feedback tools and component library. OpenAI image generation supplied the four home bin scenes and the household object cutouts on the daily routine page. The team is responsible for reviewing the submitted work and explaining its behaviour.
 
 The application uses [Streamlit](https://streamlit.io/) and [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz). The local lookup runs against the versioned rules without calling a generative AI service.

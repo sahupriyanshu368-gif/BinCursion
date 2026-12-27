@@ -378,7 +378,7 @@
 }
 
 @media (max-width: 560px) {
-  .mp-inner, .map-page ~ .dev { width: calc(100% - 28px); }
+  .mp-inner { width: calc(100% - 28px); }
   .mp-hero, .mp-matrix-band { padding-block: 28px; }
   .mp-resolver { padding: 18px; }
 }

@@ -165,7 +165,7 @@
 .ht-tier { display: block; font-size: 13.5px; font-weight: 500; color: var(--muted); margin-top: 2px; }
 .ht-right { display: flex; align-items: center; justify-content: flex-end; gap: 32px; padding: 16px 28px; color: #ffffff; text-align: center; }
 .ht-metric-lbl { display: block; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.88); text-shadow: 0 1px 6px rgba(0,0,0,0.65); }
-.ht-metric-val { display: block; font-family: var(--font-display); font-size: clamp(32px, 3.6vw, 44px); line-height: 0.95; color: #ffffff; text-shadow: 0 4px 14px rgba(0,0,0,0.55); font-variant-numeric: tabular-nums; }
+.ht-metric-val { display: block; margin-top: 7px; font-family: var(--font-display); font-size: clamp(32px, 3.6vw, 44px); line-height: 0.95; color: #ffffff; text-shadow: 0 4px 14px rgba(0,0,0,0.55); font-variant-numeric: tabular-nums; }
 
 /* Real Interactive Satellite + Terrain Bhopal Map */
 .map-layer-bar {
