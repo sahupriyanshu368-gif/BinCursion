@@ -152,8 +152,8 @@ def screen(name):
             .replace("{{catalog_json}}", catalog_payload_json())
             .replace("{{civic_json}}", civic_payload_json())
         )
-        css_files.append("sections.css")
-        js_files.append("sections.js")
+        css_files.extend(["vehicle.css", "sections.css"])
+        js_files.extend(["vehicle.js", "sections.js"])
     elif name == "bins":
         context = '<a class="mode bins-back" href="/" target="_self">← Back to guide</a>'
         body = body.replace("{{catalog_json}}", catalog_payload_json())

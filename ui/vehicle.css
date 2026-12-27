@@ -1,0 +1,78 @@
+.van-band {
+  min-height: var(--screen);
+  padding: clamp(24px,3.5vh,60px) var(--gutter);
+  background: linear-gradient(172deg, #eef1ef, #fcfaf5 58%, #ede7de);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.van-instructions { color: var(--muted); margin: 16px 0 0; }
+.van-stage {
+  position: relative;
+  width: min(100%, 94svh, 1320px);
+  aspect-ratio: 11.7 / 6.24;
+  margin: 8px auto;
+}
+.van-still { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.van-stage.webgl-ready .van-still { display: none; }
+.van-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.van-stage canvas:active { cursor: grabbing; }
+.van-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.page .van-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  min-height: 44px;
+  font-weight: 600;
+  border: 1px solid #c9c4ba;
+  border-radius: 12px;
+  background: #ffffff85;
+  transition: background-color 160ms ease-out;
+}
+.van-controls [data-bay-btn="Wet"] { --chip: var(--wet); }
+.van-controls [data-bay-btn="Dry"] { --chip: var(--dry); }
+.van-controls :is([data-bay-btn="Dry"],[data-bay-btn="Wet"])::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--chip);
+}
+.van-view { display: flex; align-items: center; }
+.page .van-view button { background: transparent; border: 1px solid transparent; min-width: 44px; padding: 8px; }
+.van-view svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.van-caution a { text-underline-offset: 3px; }
+.page .van-controls button:hover { border-color: var(--ink); }
+.page .van-controls button[aria-pressed=true] {
+  color: white;
+  background: var(--chip,var(--ink));
+  border-color: transparent;
+}
+.van-controls [data-bay-btn][aria-pressed=true]::before { outline: 1px solid currentColor; }
+.page #van-reset { background: transparent; border-color: transparent; text-decoration: underline; text-underline-offset: 4px; }
+#van-detail { font-weight: 600; font-size: clamp(16px,1.4vw,22px); margin: 24px 0 8px; text-wrap: balance; }
+.van-caution { color: var(--muted); margin: 0; font-size: 14px; text-wrap: balance; }
+@media(max-width: 700px) {
+  .van-stage { width: 110%; margin: 12px -5%; }
+  .van-view { grid-column: 1/-1; justify-content: center; }
+  .van-controls { display: grid; grid-template-columns: 1fr 1fr; }
+  .page .van-controls button { padding: 8px 10px; font-size: 14px; }
+  .page .van-band h2 { font-size: clamp(32px,8.6vw,44px); text-wrap: balance; }
+  .van-instructions { text-wrap: balance; }
+  #van-detail { min-height: 4.5em; }
+}
